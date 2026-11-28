@@ -620,12 +620,12 @@ shNext.textContent='A registar o pedido...';
 function withTimeout(p){
 return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},15000);})]);
 }
-function fail(){
+function fail(e){
 if(window.turnstile)window.turnstile.reset();
 shNext.disabled=false;
 shBack.disabled=false;
 shNext.textContent='Tentar novamente';
-alert('Não foi possível registar o pedido. Verifica a ligação e tenta novamente. Nada foi enviado.');
+alert(e&&e.code==='LIMITE'?'Já tens 3 pedidos pendentes com este ID. Fala connosco pelo WhatsApp ou tenta mais tarde.':'Não foi possível registar o pedido. Verifica a ligação e tenta novamente. Nada foi enviado.');
 }
 var tk=(window.turnstile&&window.turnstile.getResponse())||'';
 if(!tk){shNext.disabled=false;shBack.disabled=false;shNext.textContent='Tentar novamente';alert('Confirma a verificação de segurança e tenta novamente.');return;}
@@ -639,7 +639,7 @@ return withTimeout(window.db.from('products').select('id,name').eq('game_id',r.d
 if(r.error)throw r.error;
 var found=r.data.filter(function(x){return pack.label?x.name===pack.label:x.name.indexOf(pack.d+' ')===0;})[0];
 if(!found)throw new Error('Pacote nao encontrado');
-return withTimeout(fetch('https://tgvyfodlmjheblzkeczx.supabase.co/functions/v1/create-order-secure',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({turnstileToken:tk,productId:found.id,playerId:order.playerId,zoneId:order.zoneId||null,payment:order.pay})}).then(function(res){return res.json().then(function(j){return res.ok?{data:j,error:null}:{data:null,error:new Error(j.error||'erro')};});}));
+return withTimeout(fetch('https://tgvyfodlmjheblzkeczx.supabase.co/functions/v1/create-order-secure',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({turnstileToken:tk,productId:found.id,playerId:order.playerId,zoneId:order.zoneId||null,payment:order.pay})}).then(function(res){return res.json().then(function(j){return res.ok?{data:j,error:null}:{data:null,error:Object.assign(new Error(j.error||'erro'),{code:j.code})};});}));
 })
 .then(function(r){
 if(r.error)throw r.error;
@@ -660,7 +660,7 @@ showView('pedidos');
 window.location.href=waLink(order);
 },function(e){
 console.warn('Supabase:',e);
-fail();
+fail(e);
 });
 }
 });
