@@ -281,6 +281,7 @@
         <div><span>ID</span><b id="sum-id">—</b></div>
         <div><span>Total</span><b id="sum-total">—</b></div>
       </div>
+      <div id="sum-aviso" role="note" style="margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"></div>
       <div class="al">Após confirmares, recebes um código KT. O pagamento é verificado antes do processamento. Vais ser redirecionado para o WhatsApp para enviar o pedido e o comprovativo. Ao confirmares, aceitas os Termos e a Política de reembolso (na aba Ajuda).</div>
     </div>
 <div id="turnstile-box" style="margin-top:14px">
@@ -601,6 +602,7 @@ showStep(3);
 sumPack.textContent=packLabel(state.game,state.pack);
 sumId.textContent=state.playerId+(state.zoneId?' ('+state.zoneId+')':'');
 sumTotal.textContent=fmtMZN(state.pack.p);
+$('#sum-aviso').textContent=(state.game.zone?'Confirma o ID do jogador e o Zone ID. ':'Confirma o ID do jogador. ')+'Um número errado pode enviar a recarga para outra conta.';
 shNext.textContent='Confirmar e abrir WhatsApp';
 shNext.disabled=true;
 } else {
