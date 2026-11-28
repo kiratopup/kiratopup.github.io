@@ -493,7 +493,7 @@ var el=$('#sh-payinfo');if(!el||!state.pay)return;
 var c=PAYMENT[state.pay]||{};
 var label=state.pay==='mpesa'?'M-Pesa':'e-Mola';
 if(c.num){
-el.innerHTML='Envia <b>'+fmtMZN(state.pack.p)+'</b> por '+label+' para <b>'+c.num+'</b>'+(c.name?' ('+c.name+')':'')+'. Guarda o comprovativo e envia-o no WhatsApp.';
+el.innerHTML='Envia <b>'+fmtMZN(state.pack.p)+'</b> por '+label+' para <b>'+c.num+'</b>'+(c.name?' ('+c.name+')':'')+'.';
 }else{
 el.textContent='Depois de confirmares, enviamos no WhatsApp o número para pagares por '+label+'.';
 }
