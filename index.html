@@ -332,7 +332,6 @@ function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 function fmtMZN(n){return n.toLocaleString('pt-MZ')+' MT';}
 function hasPrice(g){return g.packs.some(function(p){return p.p>0;});}
-function newCode(){var y=new Date().getFullYear();var rnd=Math.random().toString(36).slice(2,7).toUpperCase();return 'KIRA-'+y+'-'+rnd;}
 function waLink(o){
 var pay=o.pay==='mpesa'?'M-Pesa':'e-Mola';
 var msg='Olá KIRA TOP UP! Quero confirmar o meu pedido:\n\n'
@@ -646,6 +645,7 @@ return r.data;
 .then(function(data){
 order.code=data.order_code;
 order.total=Number(data.price_mt);
+if(window.turnstile)window.turnstile.reset();
 shBack.disabled=false;
 var arr=loadOrders();
 arr.unshift(order);
