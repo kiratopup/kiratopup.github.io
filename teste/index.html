@@ -60,6 +60,7 @@
 </header>
 <!-- CONTEÚDO PRINCIPAL COM VIEWS -->
 <main id="app" class="w">
+<div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
 
   <!-- ===== VIEW: INÍCIO ===== -->
   <section data-view="inicio" class="view on">
@@ -250,7 +251,8 @@
 
     <div class="pg" id="sh-pg"><i class="on"></i><i></i><i></i></div>
 
-    <div data-step="1">
+    <div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
+<div data-step="1">
       <p class="grp">1. Escolhe o pacote</p>
       <div class="pk" id="sh-packs"></div>
     </div>
@@ -740,16 +742,21 @@ if(confirm('Apagar todo o histórico de pedidos? Isto só apaga neste dispositiv
 });
 }
  // KIRA: ler preços e pacotes do Supabase
+function avisoReserva(mostrar){
+$$('.kira-reserva').forEach(function(el){el.style.display=mostrar?'block':'none';});
+}
 function syncCatalog(){
-if(/[?&]reserva=1(&|$)/.test(location.search))return; // SÓ TESTE
-if(!window.db)return;
+if(/[?&]reserva=1(&|$)/.test(location.search)){avisoReserva(true);return;} // SÓ TESTE
+if(!window.db){avisoReserva(true);return;}
+var espera=setTimeout(function(){avisoReserva(true);},10000);
+function falhou(){clearTimeout(espera);avisoReserva(true);}
 Promise.all([
 window.db.from('games').select('id,slug,name,category').eq('is_active',true),
 window.db.from('products').select('id,game_id,name,price_mt,is_active').order('id')
 ]).then(function(res){
-if(res[0].error||res[1].error){console.warn('Supabase:',res[0].error||res[1].error);return;}
+if(res[0].error||res[1].error){console.warn('Supabase:',res[0].error||res[1].error);falhou();return;}
 var dbGames=res[0].data||[],dbProducts=res[1].data||[];
-if(!dbGames.length||!dbProducts.length)return;
+if(!dbGames.length||!dbProducts.length){falhou();return;}
 var novos=[];
 GAMES.forEach(function(g){
 var dg=dbGames.filter(function(x){return x.slug===g.id;})[0];
@@ -769,7 +776,8 @@ return;
 rest.forEach(function(x){packs.push({d:parseInt(x.name,10)||0,p:Number(x.price_mt),label:x.name});});
 if(packs.length)novos.push(Object.assign({},g,{name:dg.name,cat:dg.category||g.cat,packs:packs}));
 });
-if(!novos.length)return;
+if(!novos.length){falhou();return;}
+clearTimeout(espera);avisoReserva(false);
 GAMES=novos;
 var ffEl=$('#ff-packs');if(ffEl)ffEl.innerHTML='';
 renderFFQuick();
@@ -777,7 +785,7 @@ var feat=$('#featured-games');
 if(feat)feat.parentNode.replaceChild(feat.cloneNode(false),feat);
 renderFeatured();
 renderGames();
-}).catch(function(e){console.warn('Supabase:',e);});
+}).catch(function(e){console.warn('Supabase:',e);falhou();});
 }
 document.addEventListener('DOMContentLoaded',syncCatalog);
 document.addEventListener('DOMContentLoaded',refreshStatus);
