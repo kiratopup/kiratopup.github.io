@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TESTE · Administração</title>
+<style>
+:root{--bg:#0f0b1a;--card:#1a1428;--card2:#221a33;--txt:#f3f0ff;--mut:#a79cc4;--acc:#7c3aed;--err:#f87171;--ok:#34d399;--warn:#fbbf24;--line:#2d2445}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:20px;margin:0}
+h2{font-size:17px;margin:28px 0 12px}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.card{background:var(--card);border-radius:14px;padding:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#120e20;color:var(--txt);font-size:15px}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+button.warn{background:#92400e}
+button.bad{background:#7f1d1d}
+button.good{background:#065f46}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.full{width:100%}
+.login{max-width:420px;margin:40px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:22px;margin-top:4px}
+.stat span{color:var(--mut);font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.order,.prod{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
+.order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.code{font-weight:700;font-size:15px}
+.badge{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--card2);color:var(--mut)}
+.badge.pendente{color:var(--warn)}
+.badge.pago{color:#60a5fa}
+.badge.entregue{color:var(--ok)}
+.badge.cancelado{color:var(--err)}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0}
+.grid2 span:nth-child(odd){color:var(--mut)}
+.muted{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+.toast.ok{color:var(--ok)}
+.toast.err{color:var(--err)}
+.banner{background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:12px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bar{height:10px;background:var(--acc);border-radius:6px}
+.bar-val{text-align:right;color:var(--mut)}
+.real{border:1px dashed var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">TESTE com dados reais: alterações bloqueadas</div>
+<main>
+
+  <!-- LOGIN -->
+  <section id="login-box" class="card login" hidden>
+    <h1>KIRA TOP UP · Administração</h1>
+    <p class="sub">Área privada. Só para o responsável da loja.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="username">
+      <label for="password">Palavra-passe</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+      <div class="row" style="margin-top:16px"><button type="submit" id="login-btn" class="full">Entrar</button></div>
+      <div id="login-msg" class="muted" role="status" style="min-height:20px;margin-top:10px"></div>
+    </form>
+  </section>
+
+  <!-- MFA: configurar código -->
+  <section id="mfa-enroll" class="card login" hidden>
+    <h1>Verificação em dois passos</h1>
+    <p class="sub">Faz isto uma vez. Usa o Google Authenticator ou o Microsoft Authenticator.</p>
+    <div style="background:#fff;border-radius:12px;padding:10px;display:inline-block"><img id="mfa-qr" alt="QR code" width="200" height="200"></div>
+    <p class="muted">Não consegues ler o QR? Escreve este código na app:</p>
+    <p><code id="mfa-secret" style="word-break:break-all"></code></p>
+    <form id="mfa-enroll-form" autocomplete="off">
+      <label for="mfa-code-1">Código de 6 dígitos da app</label>
+      <input id="mfa-code-1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div class="row" style="margin-top:16px"><button type="submit" class="full">Confirmar</button></div>
+      <div id="mfa-enroll-msg" class="muted" role="status" style="min-height:20px;margin-top:10px"></div>
+    </form>
+  </section>
+
+  <!-- MFA: pedir código -->
+  <section id="mfa-verify" class="card login" hidden>
+    <h1>Verificação</h1>
+    <p class="sub">Escreve o código de 6 dígitos da tua app de autenticação.</p>
+    <form id="mfa-verify-form" autocomplete="off">
+      <label for="mfa-code-2">Código</label>
+      <input id="mfa-code-2" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div class="row" style="margin-top:16px"><button type="submit" class="full">Entrar</button></div>
+      <div id="mfa-verify-msg" class="muted" role="status" style="min-height:20px;margin-top:10px"></div>
+    </form>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost full" id="mfa-cancel">Cancelar e sair</button></div>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="panel" hidden>
+    <header>
+      <div>
+        <h1>KIRA TOP UP · Painel</h1>
+        <p class="sub" id="who"></p>
+      </div>
+      <div class="row">
+        <button type="button" class="ghost" id="refresh-btn">Atualizar</button>
+        <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
+      </div>
+    </header>
+
+    <h2>Resumo</h2>
+    <div class="stats">
+      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
+      <div class="stat"><span>Pendentes</span><b id="st-pend">0</b></div>
+      <div class="stat"><span>Pagas</span><b id="st-pago">0</b></div>
+      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
+      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
+      <div class="stat"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+    </div>
+
+    <h2>Encomendas</h2>
+    <div class="filters">
+      <div><label for="f-search">Pesquisar</label><input id="f-search" placeholder="Código, ID ou WhatsApp"></div>
+      <div><label for="f-status">Estado</label>
+        <select id="f-status">
+          <option value="">Todos</option>
+          <option value="pendente">Pendente</option>
+          <option value="pago">Pago</option>
+          <option value="entregue">Entregue</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div><label for="f-period">Período</label>
+        <select id="f-period">
+          <option value="all">Tudo</option>
+          <option value="1">Hoje</option>
+          <option value="7">Últimos 7 dias</option>
+          <option value="30">Últimos 30 dias</option>
+        </select>
+      </div>
+    </div>
+    <div id="orders"></div>
+
+    <h2>Produtos e preços</h2>
+    <div id="products"></div>
+
+    <h2>Simulação de tráfego</h2>
+    <div class="banner">DADOS SIMULADOS — NÃO REPRESENTAM VISITAS REAIS</div>
+    <div class="card real" style="margin-bottom:12px">
+      <strong>Estatísticas reais</strong>
+      <p class="muted" style="margin:6px 0 0">Ainda não configurado. Para medir visitas reais é preciso ligar uma ferramenta de análise, com aviso de privacidade. Até lá, não mostramos números.</p>
+    </div>
+    <div class="row"><button type="button" id="sim-btn">Gerar simulação de 10.000 visitantes</button></div>
+    <div id="sim-out" style="margin-top:14px"></div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://tgvyfodlmjheblzkeczx.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_pRwONHqgNXRA18Ex_uk8bA_lsFjKb_S";
+  // Sessão só dura enquanto a aba estiver aberta: ao fechar o navegador, é preciso entrar outra vez
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+
+  var STATUS_LABEL = { pendente: 'Pendente', pago: 'Pago', entregue: 'Entregue', cancelado: 'Cancelado' };
+  var ORDERS = [];
+  var PRODUCTS = [];
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'cls') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function fmt(n) { return Number(n || 0).toLocaleString('pt-MZ') + ' MT'; }
+  function fmtDate(s) { return new Date(s).toLocaleString('pt-MZ', { dateStyle: 'short', timeStyle: 'short' }); }
+
+  var toastTimer = null;
+  function toast(text, kind) {
+    var t = $('toast');
+    t.textContent = text;
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  var SECTIONS = ['login-box', 'mfa-enroll', 'mfa-verify', 'panel'];
+  var pendingFactorId = null;
+
+  function showSection(which) {
+    var target = which === 'login' ? 'login-box' : which;
+    SECTIONS.forEach(function (s) { $(s).hidden = s !== target; });
+  }
+
+  async function isAdminMember() {
+    var r = await db.rpc('is_admin_member');
+    if (r.error) throw r.error;
+    return r.data === true;
+  }
+
+  async function startEnrollment() {
+    var f = await db.auth.mfa.listFactors();
+    if (f.error) throw f.error;
+    var stale = (f.data.totp || []).filter(function (x) { return x.status !== 'verified'; });
+    for (var i = 0; i < stale.length; i++) {
+      await db.auth.mfa.unenroll({ factorId: stale[i].id });
+    }
+    var e = await db.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'KIRA admin' });
+    if (e.error) throw e.error;
+    pendingFactorId = e.data.id;
+    $('mfa-qr').src = e.data.totp.qr_code;
+    $('mfa-secret').textContent = e.data.totp.secret;
+    $('mfa-enroll-msg').textContent = '';
+    showSection('mfa-enroll');
+    $('mfa-code-1').focus();
+  }
+
+  async function enter() {
+    try {
+      var s = await db.auth.getSession();
+      if (!s.data.session) { showSection('login'); return; }
+
+      if (!(await isAdminMember())) {
+        await db.auth.signOut();
+        showSection('login');
+        $('login-msg').textContent = 'Esta conta não tem acesso de administrador.';
+        return;
+      }
+
+      var aal = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal.error) throw aal.error;
+
+      if (aal.data.currentLevel !== 'aal2') {
+        var f = await db.auth.mfa.listFactors();
+        if (f.error) throw f.error;
+        var verified = (f.data.totp || []).filter(function (x) { return x.status === 'verified'; })[0];
+        if (verified) {
+          pendingFactorId = verified.id;
+          $('mfa-verify-msg').textContent = '';
+          showSection('mfa-verify');
+          $('mfa-code-2').focus();
+        } else {
+          await startEnrollment();
+        }
+        return;
+      }
+
+      $('who').textContent = 'Sessão iniciada como ' + s.data.session.user.email;
+      showSection('panel');
+      await loadAll();
+    } catch (e) {
+      console.warn('Admin:', e);
+      showSection('login');
+      $('login-msg').textContent = 'Não foi possível verificar a sessão. Tenta novamente.';
+    }
+  }
+
+  async function loadAll() {
+    try {
+      var o = await db.from('orders')
+        .select('id,order_code,created_at,player_id,zone_id,customer_name,customer_whatsapp,price_mt,status,payment_method,products(name,games(name))')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (o.error) throw o.error;
+      var p = await db.from('products')
+        .select('id,name,price_mt,is_active,games(name)')
+        .order('id');
+      if (p.error) throw p.error;
+      ORDERS = o.data || [];
+      PRODUCTS = p.data || [];
+      render();
+    } catch (e) {
+      console.warn('Dados:', e);
+      toast('Não foi possível carregar os dados. Verifica a ligação.', 'err');
+    }
+  }
+
+  function renderStats() {
+    var c = { pendente: 0, pago: 0, entregue: 0, cancelado: 0 };
+    ORDERS.forEach(function (o) { if (c[o.status] !== undefined) c[o.status]++; });
+    $('st-total').textContent = ORDERS.length;
+    $('st-pend').textContent = c.pendente;
+    $('st-pago').textContent = c.pago;
+    $('st-ent').textContent = c.entregue;
+    $('st-canc').textContent = c.cancelado;
+    $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
+  }
+
+  function filteredOrders() {
+    var q = $('f-search').value.trim().toLowerCase();
+    var st = $('f-status').value;
+    var period = $('f-period').value;
+    var since = null;
+    if (period !== 'all') {
+      since = new Date();
+      if (period === '1') since.setHours(0, 0, 0, 0);
+      else since = new Date(Date.now() - Number(period) * 86400000);
+    }
+    return ORDERS.filter(function (o) {
+      if (st && o.status !== st) return false;
+      if (since && new Date(o.created_at) < since) return false;
+      if (q) {
+        var hay = [o.order_code, o.player_id, o.customer_whatsapp].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function orderCard(o) {
+    var prod = o.products || {};
+    var game = prod.games || {};
+    var zone = o.zone_id ? ' (zona ' + o.zone_id + ')' : '';
+    var actions = [];
+    var options = [
+      { s: 'pago', label: 'Marcar pago', cls: 'warn' },
+      { s: 'entregue', label: 'Marcar entregue', cls: 'good' },
+      { s: 'cancelado', label: 'Cancelar', cls: 'bad' },
+      { s: 'pendente', label: 'Voltar a pendente', cls: 'ghost' }
+    ];
+    options.forEach(function (opt) {
+      if (opt.s === o.status) return;
+      actions.push(el('button', {
+        type: 'button', cls: opt.cls, text: opt.label,
+        'data-order': String(o.id), 'data-status': opt.s
+      }));
+    });
+    return el('article', { cls: 'order' }, [
+      el('div', { cls: 'order-head' }, [
+        el('span', { cls: 'code', text: o.order_code }),
+        el('span', { cls: 'badge ' + o.status, text: STATUS_LABEL[o.status] || o.status })
+      ]),
+      el('div', { cls: 'grid2' }, [
+        el('span', { text: 'Jogo' }), el('span', { text: (game.name || '—') + ' · ' + (prod.name || '—') }),
+        el('span', { text: 'ID' }), el('span', { text: (o.player_id || '—') + zone }),
+        el('span', { text: 'Valor' }), el('span', { text: fmt(o.price_mt) }),
+        el('span', { text: 'Pagamento' }), el('span', { text: o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—')) }),
+        el('span', { text: 'WhatsApp' }), el('span', { text: o.customer_whatsapp || '—' }),
+        el('span', { text: 'Data' }), el('span', { text: fmtDate(o.created_at) })
+      ]),
+      el('div', { cls: 'row' }, actions)
+    ]);
+  }
+
+  function renderOrders() {
+    var box = $('orders');
+    box.textContent = '';
+    var list = filteredOrders();
+    if (!list.length) {
+      box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
+      return;
+    }
+    list.slice(0, 100).forEach(function (o) { box.appendChild(orderCard(o)); });
+    if (list.length > 100) box.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + list.length + '. Usa os filtros para afinar.' }));
+  }
+
+  function renderProducts() {
+    var box = $('products');
+    box.textContent = '';
+    if (!PRODUCTS.length) {
+      box.appendChild(el('div', { cls: 'empty', text: 'Não há produtos.' }));
+      return;
+    }
+    PRODUCTS.forEach(function (p) {
+      var game = (p.games && p.games.name) || '—';
+      box.appendChild(el('div', { cls: 'prod' }, [
+        el('div', { cls: 'order-head' }, [
+          el('span', { cls: 'code', text: p.name }),
+          el('span', { cls: 'badge ' + (p.is_active ? 'entregue' : 'cancelado'), text: p.is_active ? 'Ativo' : 'Inativo' })
+        ]),
+        el('div', { cls: 'muted', text: game }),
+        el('div', { cls: 'row', style: 'margin-top:10px' }, [
+          el('span', { text: fmt(p.price_mt) }),
+          el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
+          el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) })
+        ])
+      ]));
+    });
+  }
+
+  function render() {
+    renderStats();
+    renderOrders();
+    renderProducts();
+  }
+
+  async function setStatus(orderId, status) {
+    toast('TESTE: alterações bloqueadas nesta cópia.', 'err'); return; // SÓ TESTE
+    var o = ORDERS.find(function (x) { return String(x.id) === String(orderId); });
+    if (!o) return;
+    var ref = null;
+    if (status === 'pago') {
+      ref = prompt('Referência da transação M-Pesa ou e-Mola (mínimo 4 caracteres):', '');
+      if (ref === null) return;
+      ref = ref.trim();
+      if (ref.length < 4) { toast('A referência tem de ter pelo menos 4 caracteres.', 'err'); return; }
+    }
+    if (!confirm('Mudar ' + o.order_code + ' para "' + STATUS_LABEL[status] + '"?')) return;
+    var r = await db.rpc('admin_set_status', { p_order_id: o.id, p_status: status, p_payment_ref: ref });
+    if (r.error) { toast(r.error.message || 'Erro ao mudar o estado.', 'err'); return; }
+    toast('Estado atualizado.', 'ok');
+    await loadAll();
+  }
+
+  async function changePrice(productId) {
+    toast('TESTE: alterações bloqueadas nesta cópia.', 'err'); return; // SÓ TESTE
+    var p = PRODUCTS.find(function (x) { return String(x.id) === String(productId); });
+    if (!p) return;
+    var v = prompt('Novo preço em MT para ' + p.name + ':', String(p.price_mt));
+    if (v === null) return;
+    var price = Number(v.replace(',', '.'));
+    if (!isFinite(price) || price < 0) { toast('Preço inválido.', 'err'); return; }
+    var r = await db.rpc('admin_update_product', { p_id: p.id, p_price: price, p_active: p.is_active });
+    if (r.error) { toast(r.error.message || 'Erro ao alterar o preço.', 'err'); return; }
+    toast('Preço atualizado.', 'ok');
+    await loadAll();
+  }
+
+  async function toggleProduct(productId) {
+    toast('TESTE: alterações bloqueadas nesta cópia.', 'err'); return; // SÓ TESTE
+    var p = PRODUCTS.find(function (x) { return String(x.id) === String(productId); });
+    if (!p) return;
+    if (!confirm((p.is_active ? 'Desativar ' : 'Ativar ') + p.name + '?')) return;
+    var r = await db.rpc('admin_update_product', { p_id: p.id, p_price: p.price_mt, p_active: !p.is_active });
+    if (r.error) { toast(r.error.message || 'Erro ao alterar o produto.', 'err'); return; }
+    toast('Produto atualizado.', 'ok');
+    await loadAll();
+  }
+
+  $('login-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var btn = $('login-btn');
+    btn.disabled = true;
+    $('login-msg').textContent = 'A verificar...';
+    try {
+      var r = await db.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('password').value
+      });
+      if (r.error) throw r.error;
+      $('password').value = '';
+      $('login-msg').textContent = '';
+      await enter();
+    } catch (e) {
+      console.warn('Login:', e);
+      $('login-msg').textContent = 'Email ou palavra-passe incorretos, ou sem ligação.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  var manualLogout = false;
+
+  $('mfa-enroll-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('mfa-enroll-msg').textContent = 'A verificar...';
+    try {
+      var r = await db.auth.mfa.challengeAndVerify({
+        factorId: pendingFactorId,
+        code: $('mfa-code-1').value.trim()
+      });
+      if (r.error) throw r.error;
+      $('mfa-code-1').value = '';
+      await enter();
+    } catch (e) {
+      console.warn('MFA:', e);
+      $('mfa-enroll-msg').textContent = 'Código incorreto. Confirma a hora do telemóvel e tenta de novo.';
+    }
+  });
+
+  $('mfa-verify-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('mfa-verify-msg').textContent = 'A verificar...';
+    try {
+      var r = await db.auth.mfa.challengeAndVerify({
+        factorId: pendingFactorId,
+        code: $('mfa-code-2').value.trim()
+      });
+      if (r.error) throw r.error;
+      $('mfa-code-2').value = '';
+      await enter();
+    } catch (e) {
+      console.warn('MFA:', e);
+      $('mfa-verify-msg').textContent = 'Código incorreto ou expirado. Usa o código atual da app.';
+    }
+  });
+
+  $('mfa-cancel').addEventListener('click', async function () {
+    manualLogout = true;
+    await db.auth.signOut();
+    manualLogout = false;
+    showSection('login');
+  });
+
+  $('logout-btn').addEventListener('click', async function () {
+    manualLogout = true;
+    await db.auth.signOut();
+    manualLogout = false;
+    showSection('login');
+    $('login-msg').textContent = 'Sessão terminada.';
+  });
+
+  $('refresh-btn').addEventListener('click', loadAll);
+
+  ['f-search', 'f-status', 'f-period'].forEach(function (id) {
+    $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);
+  });
+
+  $('orders').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-order]');
+    if (b) setStatus(b.getAttribute('data-order'), b.getAttribute('data-status'));
+  });
+
+  $('products').addEventListener('click', function (ev) {
+    var p = ev.target.closest('button[data-price]');
+    if (p) { changePrice(p.getAttribute('data-price')); return; }
+    var t = ev.target.closest('button[data-toggle]');
+    if (t) toggleProduct(t.getAttribute('data-toggle'));
+  });
+
+  // ---- Simulação: só no navegador, sem rede e sem base de dados ----
+  function rng(seed) {
+    var x = seed >>> 0;
+    return function () {
+      x ^= x << 13; x >>>= 0;
+      x ^= x >>> 17;
+      x ^= x << 5; x >>>= 0;
+      return x / 4294967296;
+    };
+  }
+
+  function pickW(r, list) {
+    var t = r(), acc = 0;
+    for (var i = 0; i < list.length; i++) {
+      acc += list[i][1];
+      if (t < acc) return list[i][0];
+    }
+    return list[list.length - 1][0];
+  }
+
+  var SIM_DEVICES = [['Android', 0.52], ['iPhone', 0.28], ['Computador', 0.14], ['Tablet', 0.06]];
+  var SIM_PAGES = [['Início', 0.40], ['Free Fire', 0.22], ['PUBG Mobile', 0.08], ['MLBB', 0.08], ['Pedidos', 0.12], ['Ajuda', 0.10]];
+  var SIM_REGIONS = [['Região A', 0.5], ['Região B', 0.3], ['Região C', 0.2]];
+
+  function simulate(n) {
+    var r = rng(20261128);
+    var days = new Array(30).fill(0);
+    var hours = new Array(24).fill(0);
+    var devices = {}, pages = {}, regions = {};
+    var views = 0;
+    for (var i = 0; i < n; i++) {
+      days[Math.floor(r() * 30)]++;
+      var h = r() < 0.35 ? 18 + Math.floor(r() * 5) : Math.floor(r() * 24);
+      hours[h]++;
+      var dev = pickW(r, SIM_DEVICES);
+      devices[dev] = (devices[dev] || 0) + 1;
+      var reg = pickW(r, SIM_REGIONS);
+      regions[reg] = (regions[reg] || 0) + 1;
+      var pv = 1 + Math.floor(r() * 4);
+      views += pv;
+      for (var k = 0; k < pv; k++) {
+        var pg = pickW(r, SIM_PAGES);
+        pages[pg] = (pages[pg] || 0) + 1;
+      }
+    }
+    return { n: n, views: views, days: days, hours: hours, devices: devices, pages: pages, regions: regions };
+  }
+
+  function barBlock(title, entries, maxKeep) {
+    var max = 1;
+    entries.forEach(function (e) { if (e[1] > max) max = e[1]; });
+    var box = el('div', { cls: 'card', style: 'margin-bottom:12px' }, [el('strong', { text: title })]);
+    entries.slice(0, maxKeep || entries.length).forEach(function (e) {
+      box.appendChild(el('div', { cls: 'bar-row' }, [
+        el('span', { text: e[0] }),
+        el('div', { cls: 'bar', style: 'width:' + Math.round((e[1] / max) * 100) + '%' }),
+        el('span', { cls: 'bar-val', text: e[1].toLocaleString('pt-MZ') })
+      ]));
+    });
+    return box;
+  }
+
+  function sortedEntries(obj) {
+    return Object.keys(obj).map(function (k) { return [k, obj[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+  }
+
+  function renderSimulation() {
+    var out = $('sim-out');
+    out.textContent = '';
+    var d = simulate(10000);
+    out.appendChild(el('div', { cls: 'banner', text: 'SIMULAÇÃO: ' + d.n.toLocaleString('pt-MZ') + ' visitantes fictícios' }));
+    out.appendChild(el('div', { cls: 'stats', style: 'margin-bottom:12px' }, [
+      el('div', { cls: 'stat' }, [el('span', { text: 'Visitantes simulados' }), el('b', { text: d.n.toLocaleString('pt-MZ') })]),
+      el('div', { cls: 'stat' }, [el('span', { text: 'Páginas vistas simuladas' }), el('b', { text: d.views.toLocaleString('pt-MZ') })])
+    ]));
+    out.appendChild(barBlock('Visitantes por dia (últimos 30 dias, simulado)',
+      d.days.map(function (v, i) { return ['Dia ' + (i + 1), v]; }).reverse().reverse(), 30));
+    out.appendChild(barBlock('Visitantes por hora (simulado)',
+      d.hours.map(function (v, i) { return [String(i).padStart(2, '0') + 'h', v]; })));
+    out.appendChild(barBlock('Dispositivos (simulado)', sortedEntries(d.devices)));
+    out.appendChild(barBlock('Páginas mais vistas (simulado)', sortedEntries(d.pages)));
+    out.appendChild(barBlock('Origem ilustrativa (simulado)', sortedEntries(d.regions)));
+  }
+
+  $('sim-btn').addEventListener('click', renderSimulation);
+
+  db.auth.onAuthStateChange(function (event) {
+    if (event === 'SIGNED_OUT' && !manualLogout) showSection('login');
+  });
+
+  showSection('login');
+  enter();
+})();
+</script>
+</body>
+</html>
