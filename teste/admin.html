@@ -109,6 +109,7 @@ button.good{background:#065f46}
       </div>
       <div class="row">
         <button type="button" class="ghost" id="refresh-btn">Atualizar</button>
+        <button type="button" class="ghost" id="export-btn">Descarregar cópia</button>
         <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
       </div>
     </header>
@@ -523,6 +524,62 @@ button.good{background:#065f46}
   });
 
   $('refresh-btn').addEventListener('click', loadAll);
+
+  // ---- Cópia dos pedidos (CSV): só lê os dados ----
+  function csvCell(v) {
+    var t = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // evita que a folha de cálculo execute fórmulas
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+
+  function toCsv(head, rows) {
+    return '﻿' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
+  }
+
+  async function fetchAllOrders() {
+    var all = [], last = 0;
+    while (true) {
+      var r = await db.from('orders')
+        .select('id,order_code,created_at,player_id,zone_id,customer_name,customer_whatsapp,price_mt,status,payment_method,products(name,games(name))')
+        .gt('id', last).order('id').limit(500);
+      if (r.error) throw r.error;
+      if (!r.data.length) return all;
+      all = all.concat(r.data);
+      last = r.data[r.data.length - 1].id;
+    }
+  }
+
+  function ordersCsv(list) {
+    return toCsv(['Código', 'Data (UTC)', 'Jogo', 'Pacote', 'ID do jogador', 'Zone ID', 'Valor (MT)', 'Pagamento', 'Estado', 'Nome', 'WhatsApp'],
+      list.map(function (o) {
+        var p = o.products || {};
+        return [o.order_code, o.created_at, (p.games || {}).name, p.name, o.player_id, o.zone_id, o.price_mt, o.payment_method, o.status, o.customer_name, o.customer_whatsapp];
+      }));
+  }
+
+  function download(name, text) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    var a = el('a', { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  $('export-btn').addEventListener('click', async function () {
+    var btn = $('export-btn');
+    btn.disabled = true;
+    try {
+      var list = await fetchAllOrders();
+      download('kira-pedidos-' + new Date().toISOString().slice(0, 10) + '.csv', ordersCsv(list));
+      toast('Cópia criada: ' + list.length + ' pedidos. Os pagamentos ainda não estão incluídos.', 'ok');
+    } catch (e) {
+      console.warn('Cópia:', e);
+      toast('Não foi possível criar a cópia.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
     $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);
