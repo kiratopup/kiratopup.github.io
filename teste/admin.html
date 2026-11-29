@@ -34,7 +34,14 @@ button.good{background:#065f46}
 .order,.prod{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code{font-weight:700;font-size:15px}
-.group{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:15px;font-weight:700}
+.sec{margin-bottom:10px}
+.sec summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::before{content:"▸";color:var(--mut);width:14px}
+.sec[open] summary::before{content:"▾"}
+.sec summary .badge{margin-left:auto;background:var(--bg);font-size:14px}
+.sec-body{padding-top:10px}
+.sec-body .empty{padding:10px}
 .order{border-left:5px solid var(--line)}
 .order.pendente{border-left-color:var(--warn)}
 .order.pago{border-left-color:#60a5fa}
@@ -385,6 +392,8 @@ button.good{background:#065f46}
     ]);
   }
 
+  var OPEN = { pendente: true, pago: false, entregue: false, cancelado: false };
+
   function renderOrders() {
     var box = $('orders');
     box.textContent = '';
@@ -396,19 +405,24 @@ button.good{background:#065f46}
     var rank = function (o) { var i = STATUS_ORDER.indexOf(o.status); return i < 0 ? STATUS_ORDER.length : i; };
     // ordenação estável: dentro de cada estado, os mais recentes continuam primeiro
     var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });
-    var last = null;
-    sorted.slice(0, 100).forEach(function (o) {
-      if (o.status !== last) {
-        last = o.status;
-        var n = sorted.filter(function (x) { return x.status === o.status; }).length;
-        box.appendChild(el('div', { cls: 'group' }, [
-          el('span', { text: GROUP_LABEL[o.status] || o.status }),
-          el('span', { cls: 'badge ' + o.status, text: String(n) })
-        ]));
-      }
-      box.appendChild(orderCard(o));
+    var searching = $('f-search').value.trim() !== '';
+    var filtering = searching || $('f-status').value !== '';
+    STATUS_ORDER.forEach(function (st) {
+      var items = sorted.filter(function (o) { return o.status === st; });
+      if (filtering && !items.length) return;
+      var body = el('div', { cls: 'sec-body' }, items.slice(0, 100).map(orderCard));
+      if (!items.length) body.appendChild(el('div', { cls: 'empty', text: 'Sem pedidos.' }));
+      if (items.length > 100) body.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + items.length + '. Usa os filtros para afinar.' }));
+      var title = el('summary', {}, [
+        el('span', { text: GROUP_LABEL[st] }),
+        el('span', { cls: 'badge ' + st, text: String(items.length) })
+      ]);
+      var sec = el('details', { cls: 'sec', 'data-sec': st }, [title, body]);
+      sec.open = filtering || OPEN[st];
+      // guarda o que o administrador abriu ou fechou, para não se perder ao actualizar
+      title.addEventListener('click', function () { if (!filtering) OPEN[st] = !sec.open; });
+      box.appendChild(sec);
     });
-    if (list.length > 100) box.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + list.length + '. Usa os filtros para afinar.' }));
   }
 
   function renderProducts() {
