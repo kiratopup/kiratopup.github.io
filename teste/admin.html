@@ -34,6 +34,19 @@ button.good{background:#065f46}
 .order,.prod{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code{font-weight:700;font-size:15px}
+.group{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:15px;font-weight:700}
+.order{border-left:5px solid var(--line)}
+.order.pendente{border-left-color:var(--warn)}
+.order.pago{border-left-color:#60a5fa}
+.order.entregue{border-left-color:var(--ok)}
+.order.cancelado{border-left-color:var(--err)}
+.o-main{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:12px 0 4px}
+.o-pack{display:block;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.o-price{font-size:19px;font-weight:800;white-space:nowrap}
+.o-id{background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.o-id span{color:var(--mut);font-size:13px;font-weight:400;margin-right:8px}
+.order .row{margin-top:12px}
+.order .row button{flex:1;min-height:44px}
 .badge{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--card2);color:var(--mut)}
 .badge.pendente{color:var(--warn)}
 .badge.pago{color:#60a5fa}
@@ -331,38 +344,44 @@ button.good{background:#065f46}
     });
   }
 
+  var STATUS_ORDER = ['pendente', 'pago', 'entregue', 'cancelado'];
+  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Pagos, por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
+  // só as mudanças que a base de dados aceita
+  var ACTIONS = {
+    pendente: [['pago', 'Marcar pago', 'warn'], ['cancelado', 'Cancelar', 'bad']],
+    pago: [['entregue', 'Marcar entregue', 'good'], ['pendente', 'Voltar a pendente', 'ghost'], ['cancelado', 'Cancelar', 'bad']],
+    entregue: [],
+    cancelado: [['pendente', 'Voltar a pendente', 'ghost']]
+  };
+
   function orderCard(o) {
     var prod = o.products || {};
     var game = prod.games || {};
-    var zone = o.zone_id ? ' (zona ' + o.zone_id + ')' : '';
-    var actions = [];
-    var options = [
-      { s: 'pago', label: 'Marcar pago', cls: 'warn' },
-      { s: 'entregue', label: 'Marcar entregue', cls: 'good' },
-      { s: 'cancelado', label: 'Cancelar', cls: 'bad' },
-      { s: 'pendente', label: 'Voltar a pendente', cls: 'ghost' }
-    ];
-    options.forEach(function (opt) {
-      if (opt.s === o.status) return;
-      actions.push(el('button', {
-        type: 'button', cls: opt.cls, text: opt.label,
-        'data-order': String(o.id), 'data-status': opt.s
-      }));
+    var pay = o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—'));
+    var actions = (ACTIONS[o.status] || []).map(function (a) {
+      return el('button', { type: 'button', cls: a[2], text: a[1], 'data-order': String(o.id), 'data-status': a[0] });
     });
-    return el('article', { cls: 'order' }, [
+    return el('article', { cls: 'order ' + o.status }, [
       el('div', { cls: 'order-head' }, [
         el('span', { cls: 'code', text: o.order_code }),
         el('span', { cls: 'badge ' + o.status, text: STATUS_LABEL[o.status] || o.status })
       ]),
-      el('div', { cls: 'grid2' }, [
-        el('span', { text: 'Jogo' }), el('span', { text: (game.name || '—') + ' · ' + (prod.name || '—') }),
-        el('span', { text: 'ID' }), el('span', { text: (o.player_id || '—') + zone }),
-        el('span', { text: 'Valor' }), el('span', { text: fmt(o.price_mt) }),
-        el('span', { text: 'Pagamento' }), el('span', { text: o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—')) }),
-        el('span', { text: 'WhatsApp' }), el('span', { text: o.customer_whatsapp || '—' }),
-        el('span', { text: 'Data' }), el('span', { text: fmtDate(o.created_at) })
+      el('div', { cls: 'o-main' }, [
+        el('div', {}, [
+          el('span', { cls: 'muted', text: game.name || '—' }),
+          el('span', { cls: 'o-pack', text: prod.name || '—' })
+        ]),
+        el('span', { cls: 'o-price', text: fmt(o.price_mt) })
       ]),
-      el('div', { cls: 'row' }, actions)
+      el('div', { cls: 'o-id' }, [
+        el('span', { text: 'ID' }),
+        (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : '')
+      ]),
+      el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
+      o.customer_name || o.customer_whatsapp
+        ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
+        : null,
+      actions.length ? el('div', { cls: 'row' }, actions) : null
     ]);
   }
 
@@ -374,7 +393,21 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
       return;
     }
-    list.slice(0, 100).forEach(function (o) { box.appendChild(orderCard(o)); });
+    var rank = function (o) { var i = STATUS_ORDER.indexOf(o.status); return i < 0 ? STATUS_ORDER.length : i; };
+    // ordenação estável: dentro de cada estado, os mais recentes continuam primeiro
+    var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    var last = null;
+    sorted.slice(0, 100).forEach(function (o) {
+      if (o.status !== last) {
+        last = o.status;
+        var n = sorted.filter(function (x) { return x.status === o.status; }).length;
+        box.appendChild(el('div', { cls: 'group' }, [
+          el('span', { text: GROUP_LABEL[o.status] || o.status }),
+          el('span', { cls: 'badge ' + o.status, text: String(n) })
+        ]));
+      }
+      box.appendChild(orderCard(o));
+    });
     if (list.length > 100) box.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + list.length + '. Usa os filtros para afinar.' }));
   }
 
