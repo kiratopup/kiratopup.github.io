@@ -108,6 +108,8 @@ button.good{background:#065f46}
       </div>
       <div class="row">
         <button type="button" class="ghost" id="refresh-btn">Atualizar</button>
+        <button type="button" class="ghost" id="export-btn">Descarregar pedidos</button>
+        <button type="button" class="ghost" id="export-pay-btn">Descarregar pagamentos</button>
         <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
       </div>
     </header>
@@ -519,6 +521,99 @@ button.good{background:#065f46}
   });
 
   $('refresh-btn').addEventListener('click', loadAll);
+
+  function csvCell(v) {
+    var t = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // evita que a folha de cálculo execute fórmulas
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+
+  function toCsv(head, rows) {
+    return '﻿' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
+  }
+
+  async function fetchAllOrders() {
+    var all = [], last = 0;
+    while (true) {
+      var r = await db.from('orders')
+        .select('id,order_code,created_at,player_id,zone_id,customer_name,customer_whatsapp,price_mt,status,payment_method,products(name,games(name))')
+        .gt('id', last).order('id').limit(500);
+      if (r.error) throw r.error;
+      if (!r.data.length) return all;
+      all = all.concat(r.data);
+      last = r.data[r.data.length - 1].id;
+    }
+  }
+
+  async function fetchAllPayments() {
+    var all = [], last = 0;
+    while (true) {
+      var r = await db.from('payments')
+        .select('id,created_at,order_id,amount_mt,method,reference,received_at,notes')
+        .gt('id', last).order('id').limit(500);
+      if (r.error) throw r.error;
+      if (!r.data.length) return all;
+      all = all.concat(r.data);
+      last = r.data[r.data.length - 1].id;
+    }
+  }
+
+  function paymentsCsv(list, orders) {
+    var codes = {};
+    orders.forEach(function (o) { codes[o.id] = o.order_code; });
+    return toCsv(['Código do pedido', 'Valor (MT)', 'Pagamento', 'Referência', 'Recebido em (UTC)', 'Registado em (UTC)', 'Notas'],
+      list.map(function (p) {
+        return [codes[p.order_id], p.amount_mt, p.method, p.reference, p.received_at, p.created_at, p.notes];
+      }));
+  }
+
+  function ordersCsv(list) {
+    return toCsv(['Código', 'Data (UTC)', 'Jogo', 'Pacote', 'ID do jogador', 'Zone ID', 'Valor (MT)', 'Pagamento', 'Estado', 'Nome', 'WhatsApp'],
+      list.map(function (o) {
+        var p = o.products || {};
+        return [o.order_code, o.created_at, (p.games || {}).name, p.name, o.player_id, o.zone_id, o.price_mt, o.payment_method, o.status, o.customer_name, o.customer_whatsapp];
+      }));
+  }
+
+  function download(name, text) {
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    var a = el('a', { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  $('export-pay-btn').addEventListener('click', async function () {
+    var btn = $('export-pay-btn');
+    btn.disabled = true;
+    try {
+      var pays = await fetchAllPayments();
+      var orders = await fetchAllOrders();
+      download('kira-pagamentos-' + new Date().toISOString().slice(0, 10) + '.csv', paymentsCsv(pays, orders));
+      toast('Cópia criada: ' + pays.length + ' pagamentos.', 'ok');
+    } catch (e) {
+      console.warn('Cópia:', e);
+      toast('Não foi possível criar a cópia.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('export-btn').addEventListener('click', async function () {
+    var btn = $('export-btn');
+    btn.disabled = true;
+    try {
+      var list = await fetchAllOrders();
+      download('kira-pedidos-' + new Date().toISOString().slice(0, 10) + '.csv', ordersCsv(list));
+      toast('Cópia criada: ' + list.length + ' pedidos.', 'ok');
+    } catch (e) {
+      console.warn('Cópia:', e);
+      toast('Não foi possível criar a cópia.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
     $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);
