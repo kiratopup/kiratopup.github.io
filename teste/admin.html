@@ -35,11 +35,31 @@ button.good{background:#065f46}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code{font-weight:700;font-size:15px}
 [data-view]>h2:first-child{margin-top:4px}
-#panel{padding-bottom:70px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;min-height:58px;border-radius:0;background:transparent;color:var(--mut);border-top:3px solid transparent;padding:6px 2px}
-.tabs button.on{color:var(--txt);border-top-color:var(--acc)}
-.tabs b{display:inline-block;min-width:20px;padding:1px 6px;margin-left:3px;border-radius:999px;background:var(--warn);color:#1a1428;font-size:12px}
+#panel{padding-bottom:84px}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px;background:#08060f;border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.tabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:48px;min-height:50px;padding:0 10px;border-radius:999px;background:transparent;color:var(--mut)}
+.tabs button.on{flex:2.4;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.tabs svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs span{display:none;font-size:14px;white-space:nowrap}
+.tabs button.on span{display:inline}
+.tabs b{position:absolute;top:2px;right:6px;min-width:19px;padding:1px 5px;border-radius:999px;background:var(--warn);color:#1a1428;font-size:11px;line-height:17px}
+.tabs button.on b{position:static}
+.hero{display:block;width:100%;text-align:left;padding:18px;border-radius:18px;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:10px}
+.hero span{display:block;font-size:14px}
+.hero b{display:block;font-size:44px;line-height:1.1;margin:4px 0 8px}
+.hero .hero-go{font-weight:700}
+[data-view=resumo] .stats{grid-template-columns:1fr 1fr}
+.stat{border:1px solid var(--line);border-radius:16px}
+.stat.wide{grid-column:1/-1}
+.stat.s-pago b{color:#60a5fa}
+.stat.s-ent b{color:var(--ok)}
+.stat.s-canc b{color:var(--err)}
+.chart-card{margin-top:10px;border:1px solid var(--line);border-radius:16px}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.col .track{display:flex;align-items:flex-end;width:100%;height:110px;background:var(--card2);border-radius:8px;overflow:hidden}
+.col .fill{width:100%;background:linear-gradient(180deg,#a855f7,#2563eb);border-radius:8px}
+.col strong{color:var(--txt)}
 .stack{display:flex;flex-direction:column;gap:10px}
 .stack button{min-height:46px}
 .p-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -76,7 +96,7 @@ button.good{background:#065f46}
 .grid2 span:nth-child(odd){color:var(--mut)}
 .muted{color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:24px}
-.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
 .toast.ok{color:var(--ok)}
 .toast.err{color:var(--err)}
 .banner{background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -177,13 +197,20 @@ button.good{background:#065f46}
     </div>
     <div data-view="resumo" hidden>
     <h2>Resumo</h2>
+    <button type="button" class="hero" id="go-pend">
+      <span>Pendentes</span><b id="st-pend">0</b><span class="hero-go">Ver pedidos →</span>
+    </button>
     <div class="stats">
+      <div class="stat s-pago"><span>Pagas, por entregar</span><b id="st-pago">0</b></div>
+      <div class="stat s-ent"><span>Entregues</span><b id="st-ent">0</b></div>
+      <div class="stat s-canc"><span>Canceladas</span><b id="st-canc">0</b></div>
       <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
-      <div class="stat"><span>Pendentes</span><b id="st-pend">0</b></div>
-      <div class="stat"><span>Pagas</span><b id="st-pago">0</b></div>
-      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
-      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
-      <div class="stat"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+      <div class="stat wide"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+    </div>
+    <div class="card chart-card">
+      <strong>Pedidos nos últimos 7 dias</strong>
+      <p class="muted" style="margin:4px 0 0">Todos os estados. Não é o total de vendas.</p>
+      <div id="chart7" class="chart"></div>
     </div>
 
     </div>
@@ -208,10 +235,10 @@ button.good{background:#065f46}
     </div>
     </div>
     <nav class="tabs" aria-label="Secções do painel">
-      <button type="button" data-tab="pedidos" class="on" aria-current="page">Pedidos <b id="tab-pend" hidden></b></button>
-      <button type="button" data-tab="produtos">Produtos</button>
-      <button type="button" data-tab="resumo">Resumo</button>
-      <button type="button" data-tab="mais">Mais</button>
+      <button type="button" data-tab="pedidos" class="on" aria-current="page" aria-label="Pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="tab-pend" hidden></b></button>
+      <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Produtos</span></button>
+      <button type="button" data-tab="resumo" aria-label="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Resumo</span></button>
+      <button type="button" data-tab="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>
     </nav>
   </section>
 
@@ -361,9 +388,35 @@ button.good{background:#065f46}
     $('st-pago').textContent = c.pago;
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
+    renderChart();
     $('tab-pend').textContent = c.pendente;
     $('tab-pend').hidden = !c.pendente;
     $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
+  }
+
+  function renderChart() {
+    var box = $('chart7');
+    box.textContent = '';
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      days.push({ date: d, n: 0 });
+    }
+    ORDERS.forEach(function (o) {
+      var key = new Date(o.created_at).toDateString();
+      days.forEach(function (x) { if (x.date.toDateString() === key) x.n++; });
+    });
+    var max = Math.max.apply(null, days.map(function (x) { return x.n; }).concat(1));
+    days.forEach(function (x) {
+      var label = ('0' + x.date.getDate()).slice(-2) + '/' + ('0' + (x.date.getMonth() + 1)).slice(-2);
+      box.appendChild(el('div', { cls: 'col' }, [
+        el('strong', { text: String(x.n) }),
+        el('div', { cls: 'track' }, [el('div', { cls: 'fill', style: 'height:' + Math.round(x.n / max * 100) + '%' })]),
+        el('span', { text: label })
+      ]));
+    });
   }
 
   function filteredOrders() {
@@ -729,6 +782,13 @@ button.good{background:#065f46}
     });
     window.scrollTo(0, 0);
   }
+  $('go-pend').addEventListener('click', function () {
+    $('f-search').value = '';
+    $('f-period').value = 'all';
+    OPEN.pendente = true;
+    renderOrders();
+    showTab('pedidos');
+  });
   document.querySelector('.tabs').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-tab]');
     if (b) showTab(b.getAttribute('data-tab'));
