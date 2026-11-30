@@ -34,6 +34,19 @@ button.good{background:#065f46}
 .order,.prod{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code{font-weight:700;font-size:15px}
+[data-view]>h2:first-child{margin-top:4px}
+#panel{padding-bottom:70px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;min-height:58px;border-radius:0;background:transparent;color:var(--mut);border-top:3px solid transparent;padding:6px 2px}
+.tabs button.on{color:var(--txt);border-top-color:var(--acc)}
+.tabs b{display:inline-block;min-width:20px;padding:1px 6px;margin-left:3px;border-radius:999px;background:var(--warn);color:#1a1428;font-size:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.stack button{min-height:46px}
+.p-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.p-row .row{margin-top:10px}
+.p-row .row button{flex:1;min-height:42px}
+.p-row.off .p-top{opacity:.6}
 .sec{margin-bottom:10px}
 .sec summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
 .sec summary::-webkit-details-marker{display:none}
@@ -63,7 +76,7 @@ button.good{background:#065f46}
 .grid2 span:nth-child(odd){color:var(--mut)}
 .muted{color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:24px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
 .toast.ok{color:var(--ok)}
 .toast.err{color:var(--err)}
 .banner{background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -129,26 +142,14 @@ button.good{background:#065f46}
       </div>
       <div class="row">
         <button type="button" class="ghost" id="refresh-btn">Atualizar</button>
-        <button type="button" class="ghost" id="export-btn">Descarregar pedidos</button>
-        <button type="button" class="ghost" id="export-pay-btn">Descarregar pagamentos</button>
-        <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
       </div>
     </header>
 
-    <h2>Resumo</h2>
-    <div class="stats">
-      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
-      <div class="stat"><span>Pendentes</span><b id="st-pend">0</b></div>
-      <div class="stat"><span>Pagas</span><b id="st-pago">0</b></div>
-      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
-      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
-      <div class="stat"><span>Produtos ativos</span><b id="st-prod">0</b></div>
-    </div>
-
-    <h2>Encomendas</h2>
+    <div data-view="pedidos">
+    <h2>Pedidos</h2>
     <div class="filters">
       <div><label for="f-search">Pesquisar</label><input id="f-search" placeholder="Código, ID ou WhatsApp"></div>
-      <div><label for="f-status">Estado</label>
+      <div hidden><label for="f-status">Estado</label>
         <select id="f-status">
           <option value="">Todos</option>
           <option value="pendente">Pendente</option>
@@ -168,9 +169,31 @@ button.good{background:#065f46}
     </div>
     <div id="orders"></div>
 
+    </div>
+    <div data-view="produtos" hidden>
     <h2>Produtos e preços</h2>
     <div id="products"></div>
 
+    </div>
+    <div data-view="resumo" hidden>
+    <h2>Resumo</h2>
+    <div class="stats">
+      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
+      <div class="stat"><span>Pendentes</span><b id="st-pend">0</b></div>
+      <div class="stat"><span>Pagas</span><b id="st-pago">0</b></div>
+      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
+      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
+      <div class="stat"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+    </div>
+
+    </div>
+    <div data-view="mais" hidden>
+    <h2>Cópia de segurança</h2>
+    <div class="card stack">
+      <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
+      <button type="button" class="ghost" id="export-btn">Descarregar pedidos</button>
+      <button type="button" class="ghost" id="export-pay-btn">Descarregar pagamentos</button>
+    </div>
     <h2>Simulação de tráfego</h2>
     <div class="banner">DADOS SIMULADOS — NÃO REPRESENTAM VISITAS REAIS</div>
     <div class="card real" style="margin-bottom:12px">
@@ -179,6 +202,17 @@ button.good{background:#065f46}
     </div>
     <div class="row"><button type="button" id="sim-btn">Gerar simulação de 10.000 visitantes</button></div>
     <div id="sim-out" style="margin-top:14px"></div>
+    <h2>Sessão</h2>
+    <div class="card stack">
+      <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
+    </div>
+    </div>
+    <nav class="tabs" aria-label="Secções do painel">
+      <button type="button" data-tab="pedidos" class="on" aria-current="page">Pedidos <b id="tab-pend" hidden></b></button>
+      <button type="button" data-tab="produtos">Produtos</button>
+      <button type="button" data-tab="resumo">Resumo</button>
+      <button type="button" data-tab="mais">Mais</button>
+    </nav>
   </section>
 
 </main>
@@ -327,6 +361,8 @@ button.good{background:#065f46}
     $('st-pago').textContent = c.pago;
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
+    $('tab-pend').textContent = c.pendente;
+    $('tab-pend').hidden = !c.pendente;
     $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
   }
 
@@ -425,6 +461,22 @@ button.good{background:#065f46}
     });
   }
 
+  var OPEN_GAME = {};
+
+  function productRow(p) {
+    return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
+      el('div', { cls: 'p-top' }, [
+        el('span', { cls: 'code', text: p.name }),
+        el('span', { cls: 'o-price', text: fmt(p.price_mt) })
+      ]),
+      p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
+      el('div', { cls: 'row' }, [
+        el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
+        el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) })
+      ])
+    ]);
+  }
+
   function renderProducts() {
     var box = $('products');
     box.textContent = '';
@@ -432,20 +484,21 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'empty', text: 'Não há produtos.' }));
       return;
     }
+    var games = new Map();
     PRODUCTS.forEach(function (p) {
       var game = (p.games && p.games.name) || '—';
-      box.appendChild(el('div', { cls: 'prod' }, [
-        el('div', { cls: 'order-head' }, [
-          el('span', { cls: 'code', text: p.name }),
-          el('span', { cls: 'badge ' + (p.is_active ? 'entregue' : 'cancelado'), text: p.is_active ? 'Ativo' : 'Inativo' })
-        ]),
-        el('div', { cls: 'muted', text: game }),
-        el('div', { cls: 'row', style: 'margin-top:10px' }, [
-          el('span', { text: fmt(p.price_mt) }),
-          el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
-          el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) })
-        ])
-      ]));
+      if (!games.has(game)) games.set(game, []);
+      games.get(game).push(p);
+    });
+    games.forEach(function (items, game) {
+      var title = el('summary', {}, [
+        el('span', { text: game }),
+        el('span', { cls: 'badge', text: String(items.length) })
+      ]);
+      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body' }, items.map(productRow))]);
+      sec.open = !!OPEN_GAME[game];
+      title.addEventListener('click', function () { OPEN_GAME[game] = !sec.open; });
+      box.appendChild(sec);
     });
   }
 
@@ -665,6 +718,20 @@ button.good{background:#065f46}
     } finally {
       btn.disabled = false;
     }
+  });
+
+  function showTab(name) {
+    document.querySelectorAll('[data-view]').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  document.querySelector('.tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-tab]');
+    if (b) showTab(b.getAttribute('data-tab'));
   });
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
