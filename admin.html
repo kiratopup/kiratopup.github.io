@@ -34,6 +34,65 @@ button.good{background:#065f46}
 .order,.prod{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
 .order-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code{font-weight:700;font-size:15px}
+[data-view]>h2:first-child{margin-top:4px}
+#panel{padding-bottom:84px}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px;background:#08060f;border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.tabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:48px;min-height:50px;padding:0 10px;border-radius:999px;background:transparent;color:var(--mut)}
+.tabs button.on{flex:2.4;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.tabs svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs span{display:none;font-size:14px;white-space:nowrap}
+.tabs button.on span{display:inline}
+.tabs b{position:absolute;top:2px;right:6px;min-width:19px;padding:1px 5px;border-radius:999px;background:var(--warn);color:#1a1428;font-size:11px;line-height:17px}
+.tabs button.on b{position:static}
+.hero{display:block;width:100%;text-align:left;padding:18px;border-radius:18px;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:10px}
+.hero span{display:block;font-size:14px}
+.hero b{display:block;font-size:44px;line-height:1.1;margin:4px 0 8px}
+.hero .hero-go{font-weight:700}
+[data-view=resumo] .stats{grid-template-columns:1fr 1fr}
+.stat{border:1px solid var(--line);border-radius:16px}
+.stat.wide{grid-column:1/-1}
+.stat.s-pago b{color:#60a5fa}
+.stat.s-ent b{color:var(--ok)}
+.stat.s-canc b{color:var(--err)}
+.chart-card{margin-top:10px;border:1px solid var(--line);border-radius:16px}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.col .track{display:flex;align-items:flex-end;width:100%;height:110px;background:var(--card2);border-radius:8px;overflow:hidden}
+.col .fill{width:100%;background:linear-gradient(180deg,#a855f7,#2563eb);border-radius:8px}
+.col strong{color:var(--txt)}
+.add-btn{min-height:50px;border-radius:14px;font-size:16px;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:10px}
+.add-form{margin-bottom:12px;border:1px solid var(--line)}
+.add-form label:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:40px;padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13px}
+.chips button.on{background:var(--acc);border-color:var(--acc)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.stack button{min-height:46px}
+.p-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.p-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.p-row .row{margin-top:10px}
+.p-row .row button{flex:1;min-height:42px}
+.p-row.off .p-top{opacity:.6}
+.sec{margin-bottom:10px}
+.sec summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::before{content:"▸";color:var(--mut);width:14px}
+.sec[open] summary::before{content:"▾"}
+.sec summary .badge{margin-left:auto;background:var(--bg);font-size:14px}
+.sec-body{padding-top:10px}
+.sec-body .empty{padding:10px}
+.order{border-left:5px solid var(--line)}
+.order.pendente{border-left-color:var(--warn)}
+.order.pago{border-left-color:#60a5fa}
+.order.entregue{border-left-color:var(--ok)}
+.order.cancelado{border-left-color:var(--err)}
+.o-main{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:12px 0 4px}
+.o-pack{display:block;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.o-price{font-size:19px;font-weight:800;white-space:nowrap}
+.o-id{background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.o-id span{color:var(--mut);font-size:13px;font-weight:400;margin-right:8px}
+.order .row{margin-top:12px}
+.order .row button{flex:1;min-height:44px}
 .badge{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--card2);color:var(--mut)}
 .badge.pendente{color:var(--warn)}
 .badge.pago{color:#60a5fa}
@@ -43,7 +102,7 @@ button.good{background:#065f46}
 .grid2 span:nth-child(odd){color:var(--mut)}
 .muted{color:var(--mut);font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:24px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
 .toast.ok{color:var(--ok)}
 .toast.err{color:var(--err)}
 .banner{background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -108,26 +167,14 @@ button.good{background:#065f46}
       </div>
       <div class="row">
         <button type="button" class="ghost" id="refresh-btn">Atualizar</button>
-        <button type="button" class="ghost" id="export-btn">Descarregar pedidos</button>
-        <button type="button" class="ghost" id="export-pay-btn">Descarregar pagamentos</button>
-        <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
       </div>
     </header>
 
-    <h2>Resumo</h2>
-    <div class="stats">
-      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
-      <div class="stat"><span>Pendentes</span><b id="st-pend">0</b></div>
-      <div class="stat"><span>Pagas</span><b id="st-pago">0</b></div>
-      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
-      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
-      <div class="stat"><span>Produtos ativos</span><b id="st-prod">0</b></div>
-    </div>
-
-    <h2>Encomendas</h2>
+    <div data-view="pedidos">
+    <h2>Pedidos</h2>
     <div class="filters">
       <div><label for="f-search">Pesquisar</label><input id="f-search" placeholder="Código, ID ou WhatsApp"></div>
-      <div><label for="f-status">Estado</label>
+      <div hidden><label for="f-status">Estado</label>
         <select id="f-status">
           <option value="">Todos</option>
           <option value="pendente">Pendente</option>
@@ -147,9 +194,52 @@ button.good{background:#065f46}
     </div>
     <div id="orders"></div>
 
+    </div>
+    <div data-view="produtos" hidden>
     <h2>Produtos e preços</h2>
+    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar pedido</button>
+    <form id="add-form" class="card add-form" autocomplete="off" hidden>
+      <p class="muted" style="margin:0 0 6px">Jogo (toca num)</p>
+      <div id="add-games" class="chips" role="group" aria-label="Jogos"></div>
+      <label for="add-pack">Nome do pedido ou quantidade de diamantes</label>
+      <input id="add-pack" maxlength="80" placeholder="Ex.: 115 Diamantes">
+      <label for="add-price">Valor (MT)</label>
+      <input id="add-price" inputmode="decimal" maxlength="10" placeholder="Ex.: 95">
+      <div class="row" style="margin-top:16px">
+        <button type="submit" style="flex:1">Adicionar</button>
+        <button type="button" class="ghost" id="add-cancel">Cancelar</button>
+      </div>
+      <div id="add-msg" class="muted" role="status" style="margin-top:10px"></div>
+    </form>
     <div id="products"></div>
 
+    </div>
+    <div data-view="resumo" hidden>
+    <h2>Resumo</h2>
+    <button type="button" class="hero" id="go-pend">
+      <span>Pendentes</span><b id="st-pend">0</b><span class="hero-go">Ver pedidos →</span>
+    </button>
+    <div class="stats">
+      <div class="stat s-pago"><span>Pagas, por entregar</span><b id="st-pago">0</b></div>
+      <div class="stat s-ent"><span>Entregues</span><b id="st-ent">0</b></div>
+      <div class="stat s-canc"><span>Canceladas</span><b id="st-canc">0</b></div>
+      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
+      <div class="stat wide"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+    </div>
+    <div class="card chart-card">
+      <strong>Pedidos nos últimos 7 dias</strong>
+      <p class="muted" style="margin:4px 0 0">Todos os estados. Não é o total de vendas.</p>
+      <div id="chart7" class="chart"></div>
+    </div>
+
+    </div>
+    <div data-view="mais" hidden>
+    <h2>Cópia de segurança</h2>
+    <div class="card stack">
+      <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
+      <button type="button" class="ghost" id="export-btn">Descarregar pedidos</button>
+      <button type="button" class="ghost" id="export-pay-btn">Descarregar pagamentos</button>
+    </div>
     <h2>Simulação de tráfego</h2>
     <div class="banner">DADOS SIMULADOS — NÃO REPRESENTAM VISITAS REAIS</div>
     <div class="card real" style="margin-bottom:12px">
@@ -158,6 +248,17 @@ button.good{background:#065f46}
     </div>
     <div class="row"><button type="button" id="sim-btn">Gerar simulação de 10.000 visitantes</button></div>
     <div id="sim-out" style="margin-top:14px"></div>
+    <h2>Sessão</h2>
+    <div class="card stack">
+      <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
+    </div>
+    </div>
+    <nav class="tabs" aria-label="Secções do painel">
+      <button type="button" data-tab="pedidos" class="on" aria-current="page" aria-label="Pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="tab-pend" hidden></b></button>
+      <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Produtos</span></button>
+      <button type="button" data-tab="resumo" aria-label="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Resumo</span></button>
+      <button type="button" data-tab="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>
+    </nav>
   </section>
 
 </main>
@@ -177,6 +278,7 @@ button.good{background:#065f46}
   var STATUS_LABEL = { pendente: 'Pendente', pago: 'Pago', entregue: 'Entregue', cancelado: 'Cancelado' };
   var ORDERS = [];
   var PRODUCTS = [];
+  var SHOP_GAMES = [];
 
   function $(id) { return document.getElementById(id); }
 
@@ -286,9 +388,13 @@ button.good{background:#065f46}
         .limit(500);
       if (o.error) throw o.error;
       var p = await db.from('products')
-        .select('id,name,price_mt,is_active,games(name)')
-        .order('id');
+        .select('id,game_id,name,price_mt,is_active,games(name,slug)')
+        .eq('removed', false)
+        .order('game_id').order('sort_order').order('id');
       if (p.error) throw p.error;
+      var g = await db.from('games').select('id,name,slug').eq('is_active', true).order('id');
+      if (g.error) throw g.error;
+      SHOP_GAMES = g.data || [];
       ORDERS = o.data || [];
       PRODUCTS = p.data || [];
       render();
@@ -306,7 +412,35 @@ button.good{background:#065f46}
     $('st-pago').textContent = c.pago;
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
+    renderChart();
+    $('tab-pend').textContent = c.pendente;
+    $('tab-pend').hidden = !c.pendente;
     $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
+  }
+
+  function renderChart() {
+    var box = $('chart7');
+    box.textContent = '';
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      days.push({ date: d, n: 0 });
+    }
+    ORDERS.forEach(function (o) {
+      var key = new Date(o.created_at).toDateString();
+      days.forEach(function (x) { if (x.date.toDateString() === key) x.n++; });
+    });
+    var max = Math.max.apply(null, days.map(function (x) { return x.n; }).concat(1));
+    days.forEach(function (x) {
+      var label = ('0' + x.date.getDate()).slice(-2) + '/' + ('0' + (x.date.getMonth() + 1)).slice(-2);
+      box.appendChild(el('div', { cls: 'col' }, [
+        el('strong', { text: String(x.n) }),
+        el('div', { cls: 'track' }, [el('div', { cls: 'fill', style: 'height:' + Math.round(x.n / max * 100) + '%' })]),
+        el('span', { text: label })
+      ]));
+    });
   }
 
   function filteredOrders() {
@@ -330,40 +464,48 @@ button.good{background:#065f46}
     });
   }
 
+  var STATUS_ORDER = ['pendente', 'pago', 'entregue', 'cancelado'];
+  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Pagos, por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
+  // só as mudanças que a base de dados aceita
+  var ACTIONS = {
+    pendente: [['pago', 'Marcar pago', 'warn'], ['cancelado', 'Cancelar', 'bad']],
+    pago: [['entregue', 'Marcar entregue', 'good'], ['pendente', 'Voltar a pendente', 'ghost'], ['cancelado', 'Cancelar', 'bad']],
+    entregue: [],
+    cancelado: [['pendente', 'Voltar a pendente', 'ghost']]
+  };
+
   function orderCard(o) {
     var prod = o.products || {};
     var game = prod.games || {};
-    var zone = o.zone_id ? ' (zona ' + o.zone_id + ')' : '';
-    var actions = [];
-    var options = [
-      { s: 'pago', label: 'Marcar pago', cls: 'warn' },
-      { s: 'entregue', label: 'Marcar entregue', cls: 'good' },
-      { s: 'cancelado', label: 'Cancelar', cls: 'bad' },
-      { s: 'pendente', label: 'Voltar a pendente', cls: 'ghost' }
-    ];
-    options.forEach(function (opt) {
-      if (opt.s === o.status) return;
-      actions.push(el('button', {
-        type: 'button', cls: opt.cls, text: opt.label,
-        'data-order': String(o.id), 'data-status': opt.s
-      }));
+    var pay = o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—'));
+    var actions = (ACTIONS[o.status] || []).map(function (a) {
+      return el('button', { type: 'button', cls: a[2], text: a[1], 'data-order': String(o.id), 'data-status': a[0] });
     });
-    return el('article', { cls: 'order' }, [
+    return el('article', { cls: 'order ' + o.status }, [
       el('div', { cls: 'order-head' }, [
         el('span', { cls: 'code', text: o.order_code }),
         el('span', { cls: 'badge ' + o.status, text: STATUS_LABEL[o.status] || o.status })
       ]),
-      el('div', { cls: 'grid2' }, [
-        el('span', { text: 'Jogo' }), el('span', { text: (game.name || '—') + ' · ' + (prod.name || '—') }),
-        el('span', { text: 'ID' }), el('span', { text: (o.player_id || '—') + zone }),
-        el('span', { text: 'Valor' }), el('span', { text: fmt(o.price_mt) }),
-        el('span', { text: 'Pagamento' }), el('span', { text: o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—')) }),
-        el('span', { text: 'WhatsApp' }), el('span', { text: o.customer_whatsapp || '—' }),
-        el('span', { text: 'Data' }), el('span', { text: fmtDate(o.created_at) })
+      el('div', { cls: 'o-main' }, [
+        el('div', {}, [
+          el('span', { cls: 'muted', text: game.name || '—' }),
+          el('span', { cls: 'o-pack', text: prod.name || '—' })
+        ]),
+        el('span', { cls: 'o-price', text: fmt(o.price_mt) })
       ]),
-      el('div', { cls: 'row' }, actions)
+      el('div', { cls: 'o-id' }, [
+        el('span', { text: 'ID' }),
+        (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : '')
+      ]),
+      el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
+      o.customer_name || o.customer_whatsapp
+        ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
+        : null,
+      actions.length ? el('div', { cls: 'row' }, actions) : null
     ]);
   }
+
+  var OPEN = { pendente: true, pago: false, entregue: false, cancelado: false };
 
   function renderOrders() {
     var box = $('orders');
@@ -373,8 +515,107 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
       return;
     }
-    list.slice(0, 100).forEach(function (o) { box.appendChild(orderCard(o)); });
-    if (list.length > 100) box.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + list.length + '. Usa os filtros para afinar.' }));
+    var rank = function (o) { var i = STATUS_ORDER.indexOf(o.status); return i < 0 ? STATUS_ORDER.length : i; };
+    // ordenação estável: dentro de cada estado, os mais recentes continuam primeiro
+    var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    var searching = $('f-search').value.trim() !== '';
+    var filtering = searching || $('f-status').value !== '';
+    STATUS_ORDER.forEach(function (st) {
+      var items = sorted.filter(function (o) { return o.status === st; });
+      if (filtering && !items.length) return;
+      var body = el('div', { cls: 'sec-body' }, items.slice(0, 100).map(orderCard));
+      if (!items.length) body.appendChild(el('div', { cls: 'empty', text: 'Sem pedidos.' }));
+      if (items.length > 100) body.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + items.length + '. Usa os filtros para afinar.' }));
+      var title = el('summary', {}, [
+        el('span', { text: GROUP_LABEL[st] }),
+        el('span', { cls: 'badge ' + st, text: String(items.length) })
+      ]);
+      var sec = el('details', { cls: 'sec', 'data-sec': st }, [title, body]);
+      sec.open = filtering || OPEN[st];
+      // guarda o que o administrador abriu ou fechou, para não se perder ao actualizar
+      title.addEventListener('click', function () { if (!filtering) OPEN[st] = !sec.open; });
+      box.appendChild(sec);
+    });
+  }
+
+  var OPEN_GAME = {};
+
+  function sameGame(p) {
+    var name = p.games && p.games.name;
+    return PRODUCTS.filter(function (x) { return (x.games && x.games.name) === name; });
+  }
+
+  function moveButton(p, dir) {
+    var group = sameGame(p);
+    var i = group.indexOf(p);
+    var b = el('button', {
+      type: 'button', cls: 'ghost', text: dir < 0 ? '▲ Subir' : '▼ Descer',
+      'data-move': String(p.id), 'data-dir': String(dir),
+      'aria-label': (dir < 0 ? 'Subir ' : 'Descer ') + p.name
+    });
+    b.disabled = dir < 0 ? i === 0 : i === group.length - 1;
+    return b;
+  }
+
+  var RPC_MSG = {
+    'Sem permissao': 'Sem permissão. Entra novamente.',
+    'Ja existe uma opcao com este nome': 'Já existe um pacote com este nome neste jogo.',
+    'Opcao nao encontrada': 'Este pacote já não existe.',
+    'Nome invalido': 'Nome inválido.',
+    'Valor invalido': 'Valor inválido.',
+    'Jogo invalido': 'Jogo inválido.'
+  };
+  var busy = false;
+
+  // uma alteração de cada vez; no fim a lista é sempre lida de novo da base de dados
+  async function productAction(name, args) {
+    if (busy) return null;
+    busy = true;
+    try {
+      var r = await db.rpc(name, args);
+      if (r.error) {
+        var text = RPC_MSG[r.error.message] || 'Não foi possível confirmar. Vê a lista antes de repetir.';
+        await loadAll();
+        toast(text, 'err');
+        return { ok: false, text: text };
+      }
+      await loadAll();
+      return { ok: true };
+    } catch (e) {
+      console.warn('Produtos:', e);
+      var fail = 'Sem ligação. Toca em Atualizar e vê a lista antes de repetir.';
+      toast(fail, 'err');
+      return { ok: false, text: fail };
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function moveProduct(id, dir) {
+    var find = function () { return document.querySelector('[data-move="' + id + '"][data-dir="' + dir + '"]'); };
+    if (busy || !find()) return;
+    var before = find().getBoundingClientRect().top;
+    var r = await productAction('admin_move_product', { p_id: Number(id), p_dir: dir });
+    if (!r || !r.ok) return;
+    // o ecrã acompanha a opção, para se poder tocar várias vezes no mesmo sítio
+    if (find()) window.scrollBy(0, find().getBoundingClientRect().top - before);
+    toast('Ordem guardada.', 'ok');
+  }
+
+  function productRow(p) {
+    return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
+      el('div', { cls: 'p-top' }, [
+        el('span', { cls: 'code', text: p.name }),
+        el('span', { cls: 'o-price', text: fmt(p.price_mt) })
+      ]),
+      el('div', { cls: 'row' }, [moveButton(p, -1), moveButton(p, 1)]),
+      p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
+      el('div', { cls: 'row' }, [
+        el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
+        el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) }),
+        el('button', { type: 'button', cls: 'bad', text: 'Remover', 'data-remove': String(p.id) })
+      ])
+    ]);
   }
 
   function renderProducts() {
@@ -384,20 +625,21 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'empty', text: 'Não há produtos.' }));
       return;
     }
+    var games = new Map();
     PRODUCTS.forEach(function (p) {
       var game = (p.games && p.games.name) || '—';
-      box.appendChild(el('div', { cls: 'prod' }, [
-        el('div', { cls: 'order-head' }, [
-          el('span', { cls: 'code', text: p.name }),
-          el('span', { cls: 'badge ' + (p.is_active ? 'entregue' : 'cancelado'), text: p.is_active ? 'Ativo' : 'Inativo' })
-        ]),
-        el('div', { cls: 'muted', text: game }),
-        el('div', { cls: 'row', style: 'margin-top:10px' }, [
-          el('span', { text: fmt(p.price_mt) }),
-          el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
-          el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) })
-        ])
-      ]));
+      if (!games.has(game)) games.set(game, []);
+      games.get(game).push(p);
+    });
+    games.forEach(function (items, game) {
+      var title = el('summary', {}, [
+        el('span', { text: game }),
+        el('span', { cls: 'badge', text: String(items.length) })
+      ]);
+      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body' }, items.map(productRow))]);
+      sec.open = !!OPEN_GAME[game];
+      title.addEventListener('click', function () { OPEN_GAME[game] = !sec.open; });
+      box.appendChild(sec);
     });
   }
 
@@ -522,6 +764,7 @@ button.good{background:#065f46}
 
   $('refresh-btn').addEventListener('click', loadAll);
 
+  // ---- Cópia dos pedidos (CSV): só lê os dados ----
   function csvCell(v) {
     var t = v === null || v === undefined ? '' : String(v);
     if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // evita que a folha de cálculo execute fórmulas
@@ -615,6 +858,94 @@ button.good{background:#065f46}
     }
   });
 
+  function showTab(name) {
+    document.querySelectorAll('[data-view]').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  $('go-pend').addEventListener('click', function () {
+    $('f-search').value = '';
+    $('f-period').value = 'all';
+    OPEN.pendente = true;
+    renderOrders();
+    showTab('pedidos');
+  });
+  document.querySelector('.tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-tab]');
+    if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  var addGame = null;
+  // nestes jogos basta escrever a quantidade
+  var UNIT = { ff: 'Diamantes', mlbb: 'Diamantes', codm: 'CP', hok: 'fichas' };
+  function suggestGames() {
+    var box = $('add-games');
+    box.textContent = '';
+    SHOP_GAMES.forEach(function (g) {
+      var on = !!addGame && g.id === addGame.id;
+      var b = el('button', { type: 'button', text: g.name, 'aria-pressed': String(on), cls: on ? 'on' : '' });
+      b.addEventListener('click', function () { addGame = g; suggestGames(); });
+      box.appendChild(b);
+    });
+  }
+  function showAddForm(show) {
+    $('add-form').hidden = !show;
+    $('add-open').setAttribute('aria-expanded', String(show));
+    if (!show) return;
+    $('add-form').reset();
+    $('add-msg').textContent = '';
+    addGame = null;
+    suggestGames();
+  }
+  $('add-open').addEventListener('click', function () { showAddForm($('add-form').hidden); });
+  $('add-cancel').addEventListener('click', function () { showAddForm(false); });
+  $('add-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var msg = $('add-msg');
+    var name = $('add-pack').value.trim().replace(/\s+/g, ' ');
+    var price = Number($('add-price').value.trim().replace(',', '.'));
+    msg.textContent = '';
+    if (!addGame) { msg.textContent = 'Escolhe o jogo.'; return; }
+    if (!name) { msg.textContent = 'Escreve o nome ou a quantidade.'; return; }
+    if (/[<>]/.test(name)) { msg.textContent = 'O nome não pode ter os sinais < ou >.'; return; }
+    var unit = UNIT[addGame.slug];
+    if (/^\d+$/.test(name)) {
+      if (!unit) { msg.textContent = 'Neste jogo escreve o nome completo.'; return; }
+      name = name + ' ' + unit;
+    }
+    if (addGame.slug === 'ff') {
+      var m = /^(\d+)( diamantes)?$/i.exec(name);
+      if (!m) { msg.textContent = 'Neste jogo escreve só a quantidade. Ex.: 115'; return; }
+      name = m[1] + ' Diamantes';
+    }
+    if (name.length > 80) { msg.textContent = 'O nome é demasiado comprido.'; return; }
+    if (!isFinite(price) || price <= 0 || price > 1000000) { msg.textContent = 'O valor deve ser um número maior que zero.'; return; }
+    var game = addGame;
+    if (!confirm('Adicionar "' + name + '" por ' + fmt(price) + ' em ' + game.name + '?\nVai aparecer no site.')) return;
+    var submit = $('add-form').querySelector('[type=submit]');
+    submit.disabled = true;
+    OPEN_GAME[game.name] = true;
+    var r = await productAction('admin_add_product', { p_game_id: game.id, p_name: name, p_price: price });
+    submit.disabled = false;
+    if (!r) return;
+    if (!r.ok) { msg.textContent = r.text; return; }
+    showAddForm(false);
+    toast('Adicionado ao site.', 'ok');
+  });
+
+  async function removeProduct(id) {
+    var p = PRODUCTS.find(function (x) { return String(x.id) === String(id); });
+    if (!p || busy) return;
+    if (!confirm('Remover "' + p.name + '" (' + fmt(p.price_mt) + ') do site?\nO painel não tem botão para o recuperar. Para esconder por um tempo, usa Desativar.')) return;
+    var r = await productAction('admin_remove_product', { p_id: p.id });
+    if (r && r.ok) toast('Removido do site.', 'ok');
+  }
+
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
     $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);
   });
@@ -627,6 +958,10 @@ button.good{background:#065f46}
   $('products').addEventListener('click', function (ev) {
     var p = ev.target.closest('button[data-price]');
     if (p) { changePrice(p.getAttribute('data-price')); return; }
+    var m = ev.target.closest('button[data-move]');
+    if (m) { moveProduct(m.getAttribute('data-move'), Number(m.getAttribute('data-dir'))); return; }
+    var d = ev.target.closest('button[data-remove]');
+    if (d) { removeProduct(d.getAttribute('data-remove')); return; }
     var t = ev.target.closest('button[data-toggle]');
     if (t) toggleProduct(t.getAttribute('data-toggle'));
   });
