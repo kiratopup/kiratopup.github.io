@@ -17,7 +17,7 @@
 <style>/* SÓ TESTE */body{padding-top:32px!important}header{top:32px!important}</style>
 </head>
 <body>
-<div role="note" style="position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#B91C1C;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px">TESTE: não pagar · versão 34</div>
+<div role="note" style="position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#B91C1C;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px">TESTE: não pagar · versão 35</div>
 
 <!-- SPLASH -->
 <div id="kira-splash" class="kira-splash" aria-hidden="true">
@@ -740,7 +740,7 @@ return '<article class="ord">'
 +'<dt>Pagamento</dt><dd>'+payLabel+'</dd>'
 +'<dt>Total</dt><dd>'+fmtMZN(o.total)+'</dd>'
 +'</dl>'
-+(o.status===0||o.status===1?'<p style="margin:10px 0 0;font-size:14px;font-weight:700" class="passo">Se ainda não pagaste, faz o pagamento e envia o comprovativo no WhatsApp.</p>':'')
++(o.status===0||o.status===1?'<p style="margin:10px 0 0;font-size:14px;font-weight:700" class="passo">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
 +'<div style="display:flex;gap:8px;margin-top:12px"><a class="btn wa" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="flex:1;display:flex;justify-content:center;align-items:center;text-decoration:none">Enviar no WhatsApp</a><button class="btn g" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'" style="width:auto;flex:none;padding:0 16px">Apagar</button></div>'
 +'</article>';
 }).join('');
