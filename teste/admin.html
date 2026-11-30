@@ -114,7 +114,7 @@ button.good{background:#065f46}
 </style>
 </head>
 <body>
-<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">TESTE com dados reais: alterações bloqueadas · versão 15</div>
+<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">TESTE com dados reais: alterações bloqueadas · versão 16</div>
 <main>
 
   <!-- LOGIN -->
@@ -536,12 +536,48 @@ button.good{background:#065f46}
 
   var OPEN_GAME = {};
 
+  function sameGame(p) {
+    var name = p.games && p.games.name;
+    return PRODUCTS.filter(function (x) { return (x.games && x.games.name) === name; });
+  }
+
+  function moveButton(p, dir) {
+    var group = sameGame(p);
+    var i = group.indexOf(p);
+    var b = el('button', {
+      type: 'button', cls: 'ghost', text: dir < 0 ? '▲ Subir' : '▼ Descer',
+      'data-move': String(p.id), 'data-dir': String(dir),
+      'aria-label': (dir < 0 ? 'Subir ' : 'Descer ') + p.name
+    });
+    b.disabled = dir < 0 ? i === 0 : i === group.length - 1;
+    return b;
+  }
+
+  // SÓ TESTE: muda a ordem apenas na lista deste ecrã
+  function moveProduct(id, dir) {
+    var p = PRODUCTS.find(function (x) { return String(x.id) === String(id); });
+    if (!p) return;
+    var group = sameGame(p);
+    var other = group[group.indexOf(p) + dir];
+    if (!other) return;
+    var a = PRODUCTS.indexOf(p), b = PRODUCTS.indexOf(other);
+    var find = function () { return document.querySelector('[data-move="' + p.id + '"][data-dir="' + dir + '"]'); };
+    var before = find().getBoundingClientRect().top;
+    PRODUCTS[a] = other;
+    PRODUCTS[b] = p;
+    renderProducts();
+    // o ecrã acompanha a opção, para se poder tocar várias vezes no mesmo sítio
+    window.scrollBy(0, find().getBoundingClientRect().top - before);
+    toast('TESTE: ordem mudada só neste ecrã.', 'ok');
+  }
+
   function productRow(p) {
     return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
       el('div', { cls: 'p-top' }, [
         el('span', { cls: 'code', text: p.name }),
         el('span', { cls: 'o-price', text: fmt(p.price_mt) })
       ]),
+      el('div', { cls: 'row' }, [moveButton(p, -1), moveButton(p, 1)]),
       p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
       el('div', { cls: 'row' }, [
         el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
@@ -879,6 +915,8 @@ button.good{background:#065f46}
   $('products').addEventListener('click', function (ev) {
     var p = ev.target.closest('button[data-price]');
     if (p) { changePrice(p.getAttribute('data-price')); return; }
+    var m = ev.target.closest('button[data-move]');
+    if (m) { moveProduct(m.getAttribute('data-move'), Number(m.getAttribute('data-dir'))); return; }
     var d = ev.target.closest('button[data-remove]');
     if (d) { removeProduct(d.getAttribute('data-remove')); return; }
     var t = ev.target.closest('button[data-toggle]');
