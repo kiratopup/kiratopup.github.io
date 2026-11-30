@@ -60,6 +60,9 @@ button.good{background:#065f46}
 .col .track{display:flex;align-items:flex-end;width:100%;height:110px;background:var(--card2);border-radius:8px;overflow:hidden}
 .col .fill{width:100%;background:linear-gradient(180deg,#a855f7,#2563eb);border-radius:8px}
 .col strong{color:var(--txt)}
+.add-btn{min-height:50px;border-radius:14px;font-size:16px;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:10px}
+.add-form{margin-bottom:12px;border:1px solid var(--line)}
+.add-form label:first-of-type{margin-top:0}
 .stack{display:flex;flex-direction:column;gap:10px}
 .stack button{min-height:46px}
 .p-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -167,6 +170,24 @@ button.good{background:#065f46}
 
     <div data-view="pedidos">
     <h2>Pedidos</h2>
+    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar pedido</button>
+    <form id="add-form" class="card add-form" autocomplete="off" hidden>
+      <label for="add-product">Jogo e pacote</label>
+      <select id="add-product" required></select>
+      <label for="add-player">ID do jogador</label>
+      <input id="add-player" inputmode="numeric" maxlength="12" required>
+      <div id="add-zone-wrap" hidden>
+        <label for="add-zone">Zone ID</label>
+        <input id="add-zone" inputmode="numeric" maxlength="6">
+      </div>
+      <label for="add-pay">Pagamento</label>
+      <select id="add-pay"><option value="emola">e-Mola</option><option value="mpesa">M-Pesa</option></select>
+      <div class="row" style="margin-top:16px">
+        <button type="submit" id="add-save" style="flex:1">Guardar pedido</button>
+        <button type="button" class="ghost" id="add-cancel">Cancelar</button>
+      </div>
+      <div id="add-msg" class="muted" role="status" style="margin-top:10px"></div>
+    </form>
     <div class="filters">
       <div><label for="f-search">Pesquisar</label><input id="f-search" placeholder="Código, ID ou WhatsApp"></div>
       <div hidden><label for="f-status">Estado</label>
@@ -368,7 +389,7 @@ button.good{background:#065f46}
         .limit(500);
       if (o.error) throw o.error;
       var p = await db.from('products')
-        .select('id,name,price_mt,is_active,games(name)')
+        .select('id,name,price_mt,is_active,games(name,slug)')
         .order('id');
       if (p.error) throw p.error;
       ORDERS = o.data || [];
@@ -792,6 +813,51 @@ button.good{background:#065f46}
   document.querySelector('.tabs').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-tab]');
     if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  function selectedProduct() {
+    var id = $('add-product').value;
+    return PRODUCTS.find(function (p) { return String(p.id) === id; });
+  }
+  function needsZone() {
+    var p = selectedProduct();
+    var slug = p && p.games && p.games.slug;
+    return slug === 'mlbb' || slug === 'mlbb-pass';
+  }
+  function updateZone() {
+    $('add-zone-wrap').hidden = !needsZone();
+    if (!needsZone()) $('add-zone').value = '';
+  }
+  function showAddForm(show) {
+    $('add-form').hidden = !show;
+    $('add-open').setAttribute('aria-expanded', String(show));
+    if (!show) return;
+    $('add-form').reset();
+    $('add-msg').textContent = '';
+    var sel = $('add-product');
+    sel.textContent = '';
+    sel.appendChild(el('option', { value: '', text: 'Escolhe o pacote' }));
+    var groups = new Map();
+    PRODUCTS.filter(function (p) { return p.is_active; }).forEach(function (p) {
+      var game = (p.games && p.games.name) || '—';
+      if (!groups.has(game)) groups.set(game, el('optgroup', { label: game }));
+      groups.get(game).appendChild(el('option', { value: String(p.id), text: p.name + ' · ' + fmt(p.price_mt) }));
+    });
+    groups.forEach(function (g) { sel.appendChild(g); });
+    updateZone();
+  }
+  $('add-open').addEventListener('click', function () { showAddForm($('add-form').hidden); });
+  $('add-cancel').addEventListener('click', function () { showAddForm(false); });
+  $('add-product').addEventListener('change', updateZone);
+  $('add-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var msg = $('add-msg');
+    var player = $('add-player').value.trim();
+    var zone = $('add-zone').value.trim();
+    if (!selectedProduct()) { msg.textContent = 'Escolhe o pacote.'; return; }
+    if (!/^[0-9]{5,12}$/.test(player)) { msg.textContent = 'O ID deve ter entre 5 e 12 números.'; return; }
+    if (needsZone() && !/^[0-9]{3,6}$/.test(zone)) { msg.textContent = 'O Zone ID deve ter entre 3 e 6 números.'; return; }
+    msg.textContent = 'TESTE: os dados estão certos, mas o pedido não foi guardado.'; return; // SÓ TESTE
   });
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
