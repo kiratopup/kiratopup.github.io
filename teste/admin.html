@@ -63,6 +63,9 @@ button.good{background:#065f46}
 .add-btn{min-height:50px;border-radius:14px;font-size:16px;background:linear-gradient(135deg,#7c3aed,#2563eb);margin-bottom:10px}
 .add-form{margin-bottom:12px;border:1px solid var(--line)}
 .add-form label:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:40px;padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:13px}
+.chips button.on{background:var(--acc);border-color:var(--acc)}
 .stack{display:flex;flex-direction:column;gap:10px}
 .stack button{min-height:46px}
 .p-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -175,9 +178,13 @@ button.good{background:#065f46}
       <label for="add-name">Nome do cliente</label>
       <input id="add-name" maxlength="80">
       <label for="add-game">Jogo</label>
-      <input id="add-game" list="add-games" maxlength="60" placeholder="Escreve ou escolhe">
-      <datalist id="add-games"></datalist>
-      <label for="add-pack">Pacote</label>
+      <input id="add-game" maxlength="60" placeholder="Toca numa sugestão ou escreve">
+      <div id="add-games" class="chips" role="group" aria-label="Sugestões de jogos"></div>
+      <div id="add-packs-wrap" hidden>
+        <p class="muted" style="margin:12px 0 0">Sugestões de pacotes (podes editar depois)</p>
+        <div id="add-packs" class="chips" role="group" aria-label="Sugestões de pacotes"></div>
+      </div>
+      <label for="add-pack">Quantidade de diamantes ou pacote</label>
       <input id="add-pack" maxlength="80" placeholder="Ex.: 220 Diamantes">
       <label for="add-price">Valor do pedido (MT)</label>
       <input id="add-price" inputmode="decimal" maxlength="10">
@@ -826,16 +833,49 @@ button.good{background:#065f46}
     if (!show) return;
     $('add-form').reset();
     $('add-msg').textContent = '';
-    var list = $('add-games');
-    list.textContent = '';
-    var seen = {};
-    PRODUCTS.forEach(function (p) {
-      var game = p.games && p.games.name;
-      if (!game || seen[game]) return;
-      seen[game] = true;
-      list.appendChild(el('option', { value: game }));
+    suggestGames();
+    suggestPacks();
+  }
+  function activeProducts() {
+    return PRODUCTS.filter(function (p) { return p.is_active && p.games && p.games.name; });
+  }
+  function chip(text, on, action) {
+    var b = el('button', { type: 'button', text: text, 'aria-pressed': String(on), cls: on ? 'on' : '' });
+    b.addEventListener('click', action);
+    return b;
+  }
+  function suggestGames() {
+    var box = $('add-games');
+    box.textContent = '';
+    var current = $('add-game').value.trim();
+    var names = activeProducts().map(function (p) { return p.games.name; });
+    names.filter(function (n, i) { return names.indexOf(n) === i; }).forEach(function (name) {
+      box.appendChild(chip(name, name === current, function () {
+        if ($('add-game').value.trim() !== name) { $('add-pack').value = ''; $('add-price').value = ''; }
+        $('add-game').value = name;
+        suggestGames();
+        suggestPacks();
+      }));
     });
   }
+  function suggestPacks() {
+    var box = $('add-packs');
+    box.textContent = '';
+    var game = $('add-game').value.trim();
+    var items = activeProducts().filter(function (p) { return p.games.name === game; })
+      .sort(function (a, b) { return a.price_mt - b.price_mt; });
+    $('add-packs-wrap').hidden = !items.length;
+    items.forEach(function (p) {
+      var on = $('add-pack').value === p.name && $('add-price').value === String(p.price_mt);
+      box.appendChild(chip(p.name + ' · ' + fmt(p.price_mt), on, function () {
+        $('add-pack').value = p.name;
+        $('add-price').value = String(p.price_mt);
+        suggestPacks();
+      }));
+    });
+  }
+  $('add-game').addEventListener('input', function () { suggestGames(); suggestPacks(); });
+  ['add-pack', 'add-price'].forEach(function (id) { $(id).addEventListener('input', suggestPacks); });
   $('add-open').addEventListener('click', function () { showAddForm($('add-form').hidden); });
   $('add-cancel').addEventListener('click', function () { showAddForm(false); });
   $('add-form').addEventListener('submit', async function (ev) {
