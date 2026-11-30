@@ -173,33 +173,6 @@ button.good{background:#065f46}
 
     <div data-view="pedidos">
     <h2>Pedidos</h2>
-    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar pedido</button>
-    <form id="add-form" class="card add-form" autocomplete="off" hidden>
-      <label for="add-name">Nome do cliente</label>
-      <input id="add-name" maxlength="80">
-      <label for="add-game">Jogo</label>
-      <input id="add-game" maxlength="60" placeholder="Toca numa sugestão ou escreve">
-      <div id="add-games" class="chips" role="group" aria-label="Sugestões de jogos"></div>
-      <div id="add-packs-wrap" hidden>
-        <p class="muted" style="margin:12px 0 0">Sugestões de pacotes (podes editar depois)</p>
-        <div id="add-packs" class="chips" role="group" aria-label="Sugestões de pacotes"></div>
-      </div>
-      <label for="add-pack">Quantidade de diamantes ou pacote</label>
-      <input id="add-pack" maxlength="80" placeholder="Ex.: 220 Diamantes">
-      <label for="add-price">Valor do pedido (MT)</label>
-      <input id="add-price" inputmode="decimal" maxlength="10">
-      <label for="add-player">ID do jogador</label>
-      <input id="add-player" maxlength="40">
-      <label for="add-zone">Zone ID (se tiver)</label>
-      <input id="add-zone" maxlength="20">
-      <label for="add-pay">Pagamento</label>
-      <select id="add-pay"><option value="emola">e-Mola</option><option value="mpesa">M-Pesa</option><option value="outro">Outro</option></select>
-      <div class="row" style="margin-top:16px">
-        <button type="submit" id="add-save" style="flex:1">Guardar pedido</button>
-        <button type="button" class="ghost" id="add-cancel">Cancelar</button>
-      </div>
-      <div id="add-msg" class="muted" role="status" style="margin-top:10px"></div>
-    </form>
     <div class="filters">
       <div><label for="f-search">Pesquisar</label><input id="f-search" placeholder="Código, ID ou WhatsApp"></div>
       <div hidden><label for="f-status">Estado</label>
@@ -225,6 +198,20 @@ button.good{background:#065f46}
     </div>
     <div data-view="produtos" hidden>
     <h2>Produtos e preços</h2>
+    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar pedido</button>
+    <form id="add-form" class="card add-form" autocomplete="off" hidden>
+      <p class="muted" style="margin:0 0 6px">Jogo (toca num)</p>
+      <div id="add-games" class="chips" role="group" aria-label="Jogos"></div>
+      <label for="add-pack">Nome do pedido ou quantidade de diamantes</label>
+      <input id="add-pack" maxlength="80" placeholder="Ex.: 115 Diamantes">
+      <label for="add-price">Valor (MT)</label>
+      <input id="add-price" inputmode="decimal" maxlength="10" placeholder="Ex.: 95">
+      <div class="row" style="margin-top:16px">
+        <button type="submit" style="flex:1">Adicionar</button>
+        <button type="button" class="ghost" id="add-cancel">Cancelar</button>
+      </div>
+      <div id="add-msg" class="muted" role="status" style="margin-top:10px"></div>
+    </form>
     <div id="products"></div>
 
     </div>
@@ -558,7 +545,8 @@ button.good{background:#065f46}
       p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
       el('div', { cls: 'row' }, [
         el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
-        el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) })
+        el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) }),
+        el('button', { type: 'button', cls: 'bad', text: 'Remover', 'data-remove': String(p.id) })
       ])
     ]);
   }
@@ -827,68 +815,57 @@ button.good{background:#065f46}
     if (b) showTab(b.getAttribute('data-tab'));
   });
 
+  var addGame = '';
+  var testCount = 0;
+  function suggestGames() {
+    var box = $('add-games');
+    box.textContent = '';
+    var names = PRODUCTS.map(function (p) { return p.games && p.games.name; }).filter(Boolean);
+    names.filter(function (n, i) { return names.indexOf(n) === i; }).forEach(function (name) {
+      var on = name === addGame;
+      var b = el('button', { type: 'button', text: name, 'aria-pressed': String(on), cls: on ? 'on' : '' });
+      b.addEventListener('click', function () { addGame = name; suggestGames(); });
+      box.appendChild(b);
+    });
+  }
   function showAddForm(show) {
     $('add-form').hidden = !show;
     $('add-open').setAttribute('aria-expanded', String(show));
     if (!show) return;
     $('add-form').reset();
     $('add-msg').textContent = '';
+    addGame = '';
     suggestGames();
-    suggestPacks();
   }
-  function activeProducts() {
-    return PRODUCTS.filter(function (p) { return p.is_active && p.games && p.games.name; });
-  }
-  function chip(text, on, action) {
-    var b = el('button', { type: 'button', text: text, 'aria-pressed': String(on), cls: on ? 'on' : '' });
-    b.addEventListener('click', action);
-    return b;
-  }
-  function suggestGames() {
-    var box = $('add-games');
-    box.textContent = '';
-    var current = $('add-game').value.trim();
-    var names = activeProducts().map(function (p) { return p.games.name; });
-    names.filter(function (n, i) { return names.indexOf(n) === i; }).forEach(function (name) {
-      box.appendChild(chip(name, name === current, function () {
-        if ($('add-game').value.trim() !== name) { $('add-pack').value = ''; $('add-price').value = ''; }
-        $('add-game').value = name;
-        suggestGames();
-        suggestPacks();
-      }));
-    });
-  }
-  function suggestPacks() {
-    var box = $('add-packs');
-    box.textContent = '';
-    var game = $('add-game').value.trim();
-    var items = activeProducts().filter(function (p) { return p.games.name === game; })
-      .sort(function (a, b) { return a.price_mt - b.price_mt; });
-    $('add-packs-wrap').hidden = !items.length;
-    items.forEach(function (p) {
-      var on = $('add-pack').value === p.name && $('add-price').value === String(p.price_mt);
-      box.appendChild(chip(p.name + ' · ' + fmt(p.price_mt), on, function () {
-        $('add-pack').value = p.name;
-        $('add-price').value = String(p.price_mt);
-        suggestPacks();
-      }));
-    });
-  }
-  $('add-game').addEventListener('input', function () { suggestGames(); suggestPacks(); });
-  ['add-pack', 'add-price'].forEach(function (id) { $(id).addEventListener('input', suggestPacks); });
   $('add-open').addEventListener('click', function () { showAddForm($('add-form').hidden); });
   $('add-cancel').addEventListener('click', function () { showAddForm(false); });
-  $('add-form').addEventListener('submit', async function (ev) {
+  $('add-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var msg = $('add-msg');
-    var required = [['add-name', 'o nome do cliente'], ['add-game', 'o jogo'], ['add-pack', 'o pacote'], ['add-price', 'o valor'], ['add-player', 'o ID do jogador']];
-    for (var i = 0; i < required.length; i++) {
-      if (!$(required[i][0]).value.trim()) { msg.textContent = 'Falta ' + required[i][1] + '.'; $(required[i][0]).focus(); return; }
-    }
+    var name = $('add-pack').value.trim();
     var price = Number($('add-price').value.trim().replace(',', '.'));
+    if (!addGame) { msg.textContent = 'Escolhe o jogo.'; return; }
+    if (!name) { msg.textContent = 'Escreve o nome ou a quantidade.'; return; }
     if (!isFinite(price) || price <= 0) { msg.textContent = 'O valor deve ser um número maior que zero.'; return; }
-    msg.textContent = 'TESTE: os campos estão preenchidos, mas o pedido não foi guardado.'; return; // SÓ TESTE
+    // SÓ TESTE: a opção entra apenas na lista deste ecrã; nada é enviado para a base de dados
+    var game = PRODUCTS.find(function (p) { return p.games && p.games.name === addGame; }).games;
+    testCount++;
+    PRODUCTS.push({ id: 'teste-' + testCount, name: name, price_mt: price, is_active: true, games: game });
+    OPEN_GAME[addGame] = true;
+    render();
+    showAddForm(false);
+    toast('TESTE: adicionado só neste ecrã.', 'ok');
   });
+
+  // SÓ TESTE: remove apenas da lista deste ecrã
+  function removeProduct(id) {
+    var p = PRODUCTS.find(function (x) { return String(x.id) === String(id); });
+    if (!p) return;
+    if (!confirm('Remover "' + p.name + '" (' + fmt(p.price_mt) + ')?')) return;
+    PRODUCTS = PRODUCTS.filter(function (x) { return x !== p; });
+    render();
+    toast('TESTE: removido só neste ecrã.', 'ok');
+  }
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
     $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);
@@ -902,6 +879,8 @@ button.good{background:#065f46}
   $('products').addEventListener('click', function (ev) {
     var p = ev.target.closest('button[data-price]');
     if (p) { changePrice(p.getAttribute('data-price')); return; }
+    var d = ev.target.closest('button[data-remove]');
+    if (d) { removeProduct(d.getAttribute('data-remove')); return; }
     var t = ev.target.closest('button[data-toggle]');
     if (t) toggleProduct(t.getAttribute('data-toggle'));
   });
