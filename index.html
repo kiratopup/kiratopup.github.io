@@ -354,7 +354,9 @@ return p.d+' 💎';
 function packVisual(g){
 var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:relative">'+g.emoji+'</span>';
 if(g.img){
-return '<img src="'+g.img+'" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="this.style.display=\'none\'">' + emoji;
+// se a capa nova falhar, volta à capa original
+var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
+return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else{this.style.display=\'none\'}">' + emoji;
 }
 return emoji;
 }
@@ -781,7 +783,7 @@ if(!window.db){avisoReserva(true);return;}
 var espera=setTimeout(function(){avisoReserva(true);},10000);
 function falhou(){clearTimeout(espera);avisoReserva(true);}
 Promise.all([
-window.db.from('games').select('id,slug,name,category').eq('is_active',true),
+window.db.from('games').select('id,slug,name,category,image_url').eq('is_active',true),
 window.db.from('products').select('id,game_id,name,price_mt,is_active,sort_order').order('sort_order').order('id')
 ]).then(function(res){
 if(res[0].error||res[1].error){console.warn('Supabase:',res[0].error||res[1].error);falhou();return;}
@@ -793,7 +795,9 @@ var dg=dbGames.filter(function(x){return x.slug===g.id;})[0];
 if(!dg)return;
 var rest=dbProducts.filter(function(x){return x.game_id===dg.id&&x.is_active!==false&&Number(x.price_mt)>0;});
 var packs=juntarPacotes(g.packs,rest);
-if(packs.length)novos.push(Object.assign({},g,{name:dg.name,cat:dg.category||g.cat,packs:packs}));
+var novo=Object.assign({},g,{name:dg.name,cat:dg.category||g.cat,packs:packs});
+if(/^capas\/[a-z0-9-]+\.(webp|jpg|png)$/.test(dg.image_url||'')){novo.imgOriginal=g.img;novo.img=window.SUPABASE_URL+'/storage/v1/object/public/imagens/'+dg.image_url;}
+if(packs.length)novos.push(novo);
 });
 if(!novos.length){falhou();return;}
 clearTimeout(espera);avisoReserva(false);
@@ -815,7 +819,7 @@ renderOrders();
 (function(){
 var box=document.querySelector('.hero-slides');
 var s=document.querySelectorAll('.hero-slides img');
-if(!box||s.length<2)return;
+if(!box||!s.length)return;
 var n=0,timer=null;
 function mostrar(i){
 i=(i+s.length)%s.length;
@@ -837,6 +841,47 @@ automatico();
 });
 banner.addEventListener('pointercancel',function(){inicio=null;automatico();});
 automatico();
+// banner escolhido no painel; se falhar, ficam as imagens que já estão na página
+function caminho(p){
+if(/^images\/img-[a-z0-9]+\.webp$/.test(p))return ''+p;
+if(/^banner\/[a-z0-9-]+\.(webp|jpg|png)$/.test(p))return window.SUPABASE_URL+'/storage/v1/object/public/imagens/'+p;
+return '';
+}
+function trocar(imgs){
+var iguais=imgs.length===s.length&&imgs.every(function(im,k){return im.getAttribute('src')===s[k].getAttribute('src')&&im.classList.contains('logo')===s[k].classList.contains('logo');});
+if(iguais)return;
+box.textContent='';
+imgs.forEach(function(im,k){if(!k)im.classList.add('on');box.appendChild(im);});
+s=box.querySelectorAll('img');n=0;automatico();
+}
+// carrega tudo antes de trocar; uma imagem que falhe fica de fora
+function preparar(linhas){
+var prontas=[],faltam=0,feito=false,limite=null;
+function acabar(){
+if(feito)return;feito=true;clearTimeout(limite);
+var boas=prontas.filter(Boolean);
+if(boas.length)trocar(boas);
+}
+linhas.forEach(function(x,k){
+var url=caminho(String(x.path||''));
+if(!url)return;
+faltam++;
+var im=new Image();
+im.alt='';im.decoding='async';im.className='hs'+(x.inteira?' logo':'');
+im.onload=function(){prontas[k]=im;if(--faltam===0)acabar();};
+im.onerror=function(){if(--faltam===0)acabar();};
+im.setAttribute('src',url);
+});
+// com internet muito lenta, não troca por uma lista incompleta
+limite=setTimeout(function(){feito=true;},30000);
+}
+document.addEventListener('DOMContentLoaded',function(){
+if(!window.db)return;
+window.db.from('banner_images').select('path,inteira').eq('removed',false).order('sort_order').order('id').then(function(r){
+if(r.error){console.warn('Banner:',r.error);return;}
+preparar(r.data||[]);
+}).catch(function(e){console.warn('Banner:',e);});
+});
 })();
 </script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
