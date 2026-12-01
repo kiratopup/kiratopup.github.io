@@ -110,6 +110,12 @@ button.good{background:#065f46}
 .bar{height:10px;background:var(--acc);border-radius:6px}
 .bar-val{text-align:right;color:var(--mut)}
 .real{border:1px dashed var(--line)}
+.img-row{display:flex;gap:12px;align-items:center}
+.img-row img{flex:none;width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.img-row img.inteira{object-fit:contain}
+.img-row.capa img{width:72px;aspect-ratio:1/1}
+.img-row strong{overflow-wrap:anywhere}
+.img-note{margin:0 0 10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -234,6 +240,23 @@ button.good{background:#065f46}
 
     </div>
     <div data-view="mais" hidden>
+    <h2>Imagens do site</h2>
+    <details class="sec">
+      <summary><span>Imagens do banner</span><span class="badge" id="banner-count">0</span></summary>
+      <div class="sec-body">
+        <p class="muted img-note">Usa imagens deitadas. As bordas podem ser cortadas. Máximo: 10.</p>
+        <button type="button" class="full add-btn" id="banner-add">+ Adicionar imagem</button>
+        <div id="banner-list"></div>
+      </div>
+    </details>
+    <details class="sec">
+      <summary><span>Capas dos jogos</span></summary>
+      <div class="sec-body">
+        <p class="muted img-note">Usa imagens quadradas. As bordas podem ser cortadas.</p>
+        <div id="cover-list"></div>
+      </div>
+    </details>
+    <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden>
     <h2>Cópia de segurança</h2>
     <div class="card stack">
       <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
@@ -392,12 +415,13 @@ button.good{background:#065f46}
         .eq('removed', false)
         .order('game_id').order('sort_order').order('id');
       if (p.error) throw p.error;
-      var g = await db.from('games').select('id,name,slug').eq('is_active', true).order('id');
+      var g = await db.from('games').select('id,name,slug,image_url').eq('is_active', true).order('id');
       if (g.error) throw g.error;
       SHOP_GAMES = g.data || [];
       ORDERS = o.data || [];
       PRODUCTS = p.data || [];
       render();
+      await loadBanner();
     } catch (e) {
       console.warn('Dados:', e);
       toast('Não foi possível carregar os dados. Verifica a ligação.', 'err');
@@ -563,7 +587,11 @@ button.good{background:#065f46}
     'Opcao nao encontrada': 'Este pacote já não existe.',
     'Nome invalido': 'Nome inválido.',
     'Valor invalido': 'Valor inválido.',
-    'Jogo invalido': 'Jogo inválido.'
+    'Jogo invalido': 'Jogo inválido.',
+    'Limite de 10 imagens': 'O banner já tem 10 imagens. Retira uma primeiro.',
+    'O banner precisa de uma imagem': 'O banner precisa de pelo menos uma imagem.',
+    'Imagem nao encontrada': 'Esta imagem já não está no banner.',
+    'Imagem invalida': 'A imagem não foi aceite. Tenta outra vez.'
   };
   var busy = false;
 
@@ -964,6 +992,171 @@ button.good{background:#065f46}
     if (d) { removeProduct(d.getAttribute('data-remove')); return; }
     var t = ev.target.closest('button[data-toggle]');
     if (t) toggleProduct(t.getAttribute('data-toggle'));
+  });
+
+  // ---- Imagens do banner e capas dos jogos ----
+  var BANNER = null;
+  // capas que já vêm com o site
+  var CAPAS = {
+    'ff': 'f6b5e8baa203', 'ff-ass': 'd14e6a8ce0ec', 'ff-pass': '14ce2e81727c', 'pubgm': '604e3cfb8976',
+    'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057'
+  };
+  function imgUrl(path) {
+    return path.indexOf('images/') === 0 ? path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
+  }
+
+  async function loadBanner() {
+    try {
+      var r = await db.from('banner_images').select('id,path,inteira,sort_order').eq('removed', false).order('sort_order').order('id');
+      if (r.error) throw r.error;
+      BANNER = r.data || [];
+    } catch (e) {
+      console.warn('Banner:', e);
+      BANNER = null;
+    }
+    renderBanner();
+    renderCovers();
+  }
+
+  function renderBanner() {
+    var box = $('banner-list');
+    box.textContent = '';
+    $('banner-count').textContent = BANNER ? String(BANNER.length) : '?';
+    $('banner-add').disabled = !BANNER || BANNER.length >= 10;
+    if (!BANNER) { box.appendChild(el('div', { cls: 'empty', text: 'Não foi possível carregar o banner. Toca em Atualizar.' })); return; }
+    BANNER.forEach(function (b, i) {
+      var up = el('button', { type: 'button', cls: 'ghost', text: '▲ Subir', 'data-banner': String(b.id), 'data-dir': '-1' });
+      var down = el('button', { type: 'button', cls: 'ghost', text: '▼ Descer', 'data-banner': String(b.id), 'data-dir': '1' });
+      var out = el('button', { type: 'button', cls: 'bad', text: 'Retirar', 'data-banner-remove': String(b.id) });
+      up.disabled = i === 0;
+      down.disabled = i === BANNER.length - 1;
+      out.disabled = BANNER.length === 1;
+      box.appendChild(el('div', { cls: 'p-row' }, [
+        el('div', { cls: 'img-row' }, [
+          el('img', { src: imgUrl(b.path), alt: 'Imagem ' + (i + 1), loading: 'lazy', cls: b.inteira ? 'inteira' : '' }),
+          el('strong', { text: 'Imagem ' + (i + 1) })
+        ]),
+        el('div', { cls: 'row' }, [up, down, out])
+      ]));
+    });
+  }
+
+  function renderCovers() {
+    var box = $('cover-list');
+    box.textContent = '';
+    SHOP_GAMES.forEach(function (g) {
+      var original = CAPAS[g.slug] ? 'images/img-' + CAPAS[g.slug] + '.webp' : '';
+      var path = g.image_url || original;
+      var buttons = [el('button', { type: 'button', cls: 'ghost', text: 'Trocar capa', 'data-cover': String(g.id) })];
+      if (g.image_url) buttons.push(el('button', { type: 'button', cls: 'ghost', text: 'Repor original', 'data-cover-reset': String(g.id) }));
+      box.appendChild(el('div', { cls: 'p-row' }, [
+        el('div', { cls: 'img-row capa' }, [
+          path ? el('img', { src: imgUrl(path), alt: '', loading: 'lazy' }) : null,
+          el('strong', { text: g.name })
+        ]),
+        el('div', { cls: 'row' }, buttons)
+      ]));
+    });
+  }
+
+  // reduz a imagem no telefone antes de enviar
+  async function reduceImage(file, maxSide) {
+    var url = URL.createObjectURL(file);
+    try {
+      var img = new Image();
+      img.src = url;
+      await img.decode();
+      var side = maxSide;
+      for (var attempt = 0; attempt < 6; attempt++) {
+        var k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k));
+        c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        var blob = await new Promise(function (ok) { c.toBlob(ok, 'image/webp', 0.82); });
+        if (!blob || blob.type !== 'image/webp') {
+          // sem WebP: JPG com fundo escuro nas partes transparentes
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, c.width, c.height);
+          blob = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.82); });
+        }
+        if (blob && blob.size <= 300000) return blob;
+        side = Math.round(side * 0.8);
+      }
+      throw new Error('grande');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  var imgTarget = null;
+  var sending = false;
+  function pickImage(target) {
+    if (busy || sending) return;
+    imgTarget = target;
+    $('img-file').value = '';
+    $('img-file').click();
+  }
+
+  async function sendImage(file, target) {
+    if (busy || sending) return;
+    sending = true;
+    try {
+      var blob;
+      try { blob = await reduceImage(file, target.game ? 800 : 1200); }
+      catch (e) { toast('Não foi possível ler esta imagem. Usa JPG, PNG ou WebP.', 'err'); return; }
+      var question = target.game
+        ? 'Trocar a capa de ' + target.game.name + ' por esta imagem?'
+        : 'Adicionar esta imagem ao banner?';
+      if (!confirm(question + '\nTamanho a enviar: ' + Math.ceil(blob.size / 1024) + ' KB')) return;
+      var path = (target.game ? 'capas/' : 'banner/') + Date.now().toString(36) + '-' +
+        Math.random().toString(36).slice(2, 8) + (blob.type === 'image/webp' ? '.webp' : '.jpg');
+      toast('A enviar a imagem...');
+      var up = await db.storage.from('imagens').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+      if (up.error) { console.warn('Envio:', up.error); toast('Não foi possível enviar a imagem. Tenta outra vez.', 'err'); return; }
+      var r = target.game
+        ? await productAction('admin_set_game_cover', { p_game_id: target.game.id, p_path: path })
+        : await productAction('admin_banner_add', { p_path: path });
+      if (r && r.ok) toast(target.game ? 'Capa guardada.' : 'Imagem adicionada.', 'ok');
+      else if (!r) toast('A imagem não foi guardada. Tenta outra vez.', 'err');
+    } catch (e) {
+      console.warn('Envio:', e);
+      toast('Sem ligação. Toca em Atualizar e vê a lista antes de repetir.', 'err');
+    } finally {
+      sending = false;
+    }
+  }
+
+  $('img-file').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (file && imgTarget) sendImage(file, imgTarget);
+  });
+  $('banner-add').addEventListener('click', function () { pickImage({}); });
+  $('banner-list').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('button');
+    if (!b || busy || sending) return;
+    var r;
+    if (b.hasAttribute('data-banner')) {
+      r = await productAction('admin_banner_move', { p_id: Number(b.getAttribute('data-banner')), p_dir: Number(b.getAttribute('data-dir')) });
+      if (r && r.ok) toast('Ordem guardada.', 'ok');
+    } else if (b.hasAttribute('data-banner-remove')) {
+      if (!confirm('Retirar esta imagem do banner?\nO painel não tem botão para a recuperar.')) return;
+      r = await productAction('admin_banner_remove', { p_id: Number(b.getAttribute('data-banner-remove')) });
+      if (r && r.ok) toast('Imagem retirada.', 'ok');
+    }
+  });
+  $('cover-list').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('button');
+    if (!b || busy || sending) return;
+    var id = b.getAttribute('data-cover') || b.getAttribute('data-cover-reset');
+    var game = SHOP_GAMES.find(function (g) { return String(g.id) === id; });
+    if (!game) return;
+    if (b.hasAttribute('data-cover')) { pickImage({ game: game }); return; }
+    if (!confirm('Repor a capa original de ' + game.name + '?')) return;
+    var r = await productAction('admin_set_game_cover', { p_game_id: game.id, p_path: null });
+    if (r && r.ok) toast('Capa original reposta.', 'ok');
   });
 
   // ---- Simulação: só no navegador, sem rede e sem base de dados ----
