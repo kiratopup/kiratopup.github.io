@@ -1,0 +1,30 @@
+{
+  "id": "/teste/",
+  "name": "KIRA TESTE",
+  "short_name": "KIRA TESTE",
+  "description": "Recargas gaming em Moçambique",
+  "lang": "pt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05030A",
+  "theme_color": "#0B0B12",
+  "icons": [
+    {
+      "src": "../images/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../images/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../images/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
