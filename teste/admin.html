@@ -115,7 +115,7 @@ button.good{background:#065f46}
 </style>
 </head>
 <body>
-<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">TESTE com dados reais: alterações bloqueadas · versão 17</div>
+<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">TESTE com dados reais: alterações bloqueadas · versão 18</div>
 <main>
 
   <!-- LOGIN -->
@@ -227,6 +227,11 @@ button.good{background:#065f46}
       <div class="stat s-canc"><span>Canceladas</span><b id="st-canc">0</b></div>
       <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
       <div class="stat wide"><span>Produtos ativos</span><b id="st-prod">0</b></div>
+    </div>
+    <div class="stats" style="margin-bottom:10px">
+      <div class="stat"><span>Vendas de hoje</span><b id="st-v-hoje">0 MT</b><span id="st-v-hoje-n"></span></div>
+      <div class="stat"><span>Vendas dos últimos 7 dias</span><b id="st-v-7">0 MT</b><span id="st-v-7-n"></span></div>
+      <p class="muted wide" style="grid-column:1/-1;margin:0">Só pedidos pagos ou entregues, pela data do pedido.</p>
     </div>
     <div class="card chart-card">
       <strong>Pedidos nos últimos 7 dias</strong>
@@ -426,6 +431,19 @@ button.good{background:#065f46}
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
     renderChart();
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    var d7 = new Date(d0); d7.setDate(d7.getDate() - 6);
+    var v = { h: 0, hn: 0, s: 0, sn: 0 };
+    ORDERS.forEach(function (o) {
+      if (o.status !== 'pago' && o.status !== 'entregue') return;
+      var t = new Date(o.created_at);
+      if (t >= d7) { v.s += Number(o.price_mt) || 0; v.sn++; }
+      if (t >= d0) { v.h += Number(o.price_mt) || 0; v.hn++; }
+    });
+    $('st-v-hoje').textContent = fmt(v.h);
+    $('st-v-hoje-n').textContent = v.hn + (v.hn === 1 ? ' pedido' : ' pedidos');
+    $('st-v-7').textContent = fmt(v.s);
+    $('st-v-7-n').textContent = v.sn + (v.sn === 1 ? ' pedido' : ' pedidos');
     $('tab-pend').textContent = c.pendente;
     $('tab-pend').hidden = !c.pendente;
     $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
