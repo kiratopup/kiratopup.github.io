@@ -91,6 +91,7 @@ button.good{background:#065f46}
 .o-price{font-size:19px;font-weight:800;white-space:nowrap}
 .o-id{background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .o-id span{color:var(--mut);font-size:13px;font-weight:400;margin-right:8px}
+.o-id .cp{margin:6px 8px 0 0;padding:7px 12px;font-size:13px;font-weight:600;background:transparent;border:1px solid var(--acc);color:inherit}
 .order .row{margin-top:12px}
 .order .row button{flex:1;min-height:44px}
 .badge{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--card2);color:var(--mut)}
@@ -332,6 +333,22 @@ button.good{background:#065f46}
     toastTimer = setTimeout(function () { t.hidden = true; }, 3500);
   }
 
+  function copiar(txt) {
+    function ok() { toast('Copiado: ' + txt); }
+    function velho() {
+      try {
+        var t = document.createElement('textarea');
+        t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        var r = document.execCommand('copy');
+        document.body.removeChild(t);
+        if (r) ok(); else toast('Não foi possível copiar. Seleciona e copia à mão.', 'err');
+      } catch (e) { toast('Não foi possível copiar. Seleciona e copia à mão.', 'err'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, velho);
+    else velho();
+  }
+
   var SECTIONS = ['login-box', 'mfa-enroll', 'mfa-verify', 'panel'];
   var pendingFactorId = null;
 
@@ -519,7 +536,11 @@ button.good{background:#065f46}
       ]),
       el('div', { cls: 'o-id' }, [
         el('span', { text: 'ID' }),
-        (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : '')
+        (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : ''),
+        el('div', {}, [
+          o.player_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar ID', 'data-copy': String(o.player_id) }) : null,
+          o.zone_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar zona', 'data-copy': String(o.zone_id) }) : null
+        ])
       ]),
       el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
       o.customer_name || o.customer_whatsapp
@@ -979,6 +1000,8 @@ button.good{background:#065f46}
   });
 
   $('orders').addEventListener('click', function (ev) {
+    var c = ev.target.closest('button[data-copy]');
+    if (c) { copiar(c.getAttribute('data-copy')); return; }
     var b = ev.target.closest('button[data-order]');
     if (b) setStatus(b.getAttribute('data-order'), b.getAttribute('data-status'));
   });
