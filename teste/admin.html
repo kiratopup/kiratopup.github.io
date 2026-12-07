@@ -245,6 +245,12 @@ button.good{background:#065f46}
       <p class="muted" style="margin:4px 0 0">Todos os estados. Não é o total de vendas.</p>
       <div id="chart7" class="chart"></div>
     </div>
+    <div class="card stack" style="margin-top:10px">
+      <strong>Recomeçar contagem</strong>
+      <p class="muted" id="placar-nota" style="margin:0"></p>
+      <button type="button" class="full" id="placar-reset">Recomeçar a partir de agora</button>
+      <button type="button" class="full" id="placar-tudo" hidden>Contar tudo outra vez</button>
+    </div>
 
     </div>
     <div data-view="mais" hidden>
@@ -451,17 +457,21 @@ button.good{background:#065f46}
 
   function renderStats() {
     var c = { pendente: 0, pago: 0, entregue: 0, cancelado: 0 };
-    ORDERS.forEach(function (o) { if (c[o.status] !== undefined) c[o.status]++; });
-    $('st-total').textContent = ORDERS.length;
+    var base = placarBase();
+    ORDERS.forEach(function (o) { if (o.status === 'pendente' || o.status === 'pago') c[o.status]++; });
+    base.forEach(function (o) { if (o.status === 'entregue' || o.status === 'cancelado') c[o.status]++; });
+    $('st-total').textContent = base.length;
     $('st-pend').textContent = c.pendente;
     $('st-pago').textContent = c.pago;
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
     renderChart();
+    ligarPlacar();
+    placarNota();
     var d0 = new Date(); d0.setHours(0, 0, 0, 0);
     var d7 = new Date(d0); d7.setDate(d7.getDate() - 6);
     var v = { h: 0, hn: 0, s: 0, sn: 0 };
-    ORDERS.forEach(function (o) {
+    base.forEach(function (o) {
       if (o.status !== 'pago' && o.status !== 'entregue') return;
       var t = new Date(o.created_at);
       if (t >= d7) { v.s += Number(o.price_mt) || 0; v.sn++; }
@@ -476,6 +486,34 @@ button.good{background:#065f46}
     $('st-prod').textContent = PRODUCTS.filter(function (p) { return p.is_active; }).length;
   }
 
+  function placarInicio() {
+    try { return Number(localStorage.getItem('kira_placar_inicio') || 0); } catch (e) { return 0; }
+  }
+  function placarBase() {
+    var t = placarInicio();
+    return t ? ORDERS.filter(function (o) { return new Date(o.created_at).getTime() >= t; }) : ORDERS;
+  }
+  function placarNota() {
+    var n = $('placar-nota'), b = $('placar-tudo'), t = placarInicio();
+    if (!n) return;
+    n.textContent = t ? 'A contar desde ' + new Date(t).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '.' : 'A contar todos os pedidos.';
+    if (b) b.hidden = !t;
+  }
+  function ligarPlacar() {
+    var r = $('placar-reset'), b = $('placar-tudo');
+    if (!r || r.dataset.on) return;
+    r.dataset.on = '1';
+    r.addEventListener('click', function () {
+      if (!confirm('Recomeçar a contagem a partir de agora? Os pedidos não são apagados.')) return;
+      try { localStorage.setItem('kira_placar_inicio', String(Date.now())); } catch (e) {}
+      renderStats();
+    });
+    b.addEventListener('click', function () {
+      try { localStorage.removeItem('kira_placar_inicio'); } catch (e) {}
+      renderStats();
+    });
+  }
+
   function renderChart() {
     var box = $('chart7');
     box.textContent = '';
@@ -486,7 +524,7 @@ button.good{background:#065f46}
       d.setDate(d.getDate() - i);
       days.push({ date: d, n: 0 });
     }
-    ORDERS.forEach(function (o) {
+    placarBase().forEach(function (o) {
       var key = new Date(o.created_at).toDateString();
       days.forEach(function (x) { if (x.date.toDateString() === key) x.n++; });
     });
