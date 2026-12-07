@@ -865,8 +865,16 @@ return '';
 function trocar(imgs){
 var iguais=imgs.length===s.length&&imgs.every(function(im,k){return im.getAttribute('src')===s[k].getAttribute('src')&&im.classList.contains('logo')===s[k].classList.contains('logo');});
 if(iguais)return;
+var a=s[0],b=imgs[0];
+if(a&&b&&a.getAttribute('src')===b.getAttribute('src')&&a.classList.contains('logo')===b.classList.contains('logo')){
+// a 1.ª imagem já está no ecrã: fica como está (sem piscar) e só se juntam as outras
+a.classList.add('on');a.classList.remove('out');
+for(var j=s.length-1;j>0;j--)box.removeChild(s[j]);
+for(var k2=1;k2<imgs.length;k2++)box.appendChild(imgs[k2]);
+}else{
 box.textContent='';
 imgs.forEach(function(im,k){if(!k)im.classList.add('on');box.appendChild(im);});
+}
 s=box.querySelectorAll('img');n=0;automatico();
 }
 // carrega tudo antes de trocar; uma imagem que falhe fica de fora
