@@ -547,7 +547,7 @@ function openSheet(gameId,preselect){
 var g=GAMES.filter(function(x){return x.id===gameId;})[0];
 if(!g||!sh)return;
 shTitle.textContent=g.name;
-shSub.textContent=g.packs.length+' pacotes disponíveis';
+shSub.textContent=g.packs.length+' pacotes disponíveis'+(/^ff(-|$)/.test(g.id)?' · Região MENA':'');
 if(shImg){
 shImg.style.background='linear-gradient(135deg,'+g.color+'66,#000)';
 shImg.innerHTML=packVisual(g);
