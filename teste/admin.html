@@ -471,6 +471,46 @@ button.good{background:#065f46}
     }
   }
 
+  /* KIRA: aviso de pedido novo (vê de 30 em 30 segundos enquanto o painel está aberto) */
+  var avisoPor = false, avisoSom = null, tituloBase = document.title;
+  document.addEventListener('pointerdown', function () {
+    try { avisoSom = avisoSom || new (window.AudioContext || window.webkitAudioContext)(); avisoSom.resume(); } catch (e) {}
+    if (!avisoPor) document.title = tituloBase;
+  });
+  function apitar() {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (!avisoSom) return;
+    [0, 0.25].forEach(function (t) {
+      var o = avisoSom.createOscillator(), g = avisoSom.createGain();
+      o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(avisoSom.destination);
+      o.start(avisoSom.currentTime + t); o.stop(avisoSom.currentTime + t + 0.18);
+    });
+  }
+  async function verNovos() {
+    if (avisoPor || document.hidden || $('panel').hidden) return;
+    avisoPor = true;
+    try {
+      var r = await db.from('orders').select('id,created_at').order('created_at', { ascending: false }).limit(5);
+      if (!r.error && r.data) {
+        var conhecidos = {};
+        ORDERS.forEach(function (o) { conhecidos[o.id] = true; });
+        var topo = ORDERS.length ? new Date(ORDERS[0].created_at) : null;
+        var novos = r.data.filter(function (o) { return !conhecidos[o.id] && (!topo || new Date(o.created_at) > topo); });
+        var aEscrever = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+        if (novos.length) {
+          apitar();
+          document.title = '🔔 Pedido novo · ' + tituloBase;
+          toast(novos.length === 1 ? '🔔 Chegou um pedido novo' : '🔔 Chegaram ' + novos.length + ' pedidos novos');
+          // não actualiza a lista enquanto estás a escrever, para não apagar o que escreveste
+          if (!aEscrever) await loadAll();
+        }
+      }
+    } catch (e) { console.warn('Aviso:', e); }
+    avisoPor = false;
+  }
+  setInterval(verNovos, 30000);
+  document.addEventListener('visibilitychange', verNovos);
+
   function renderStats() {
     var c = { pendente: 0, pago: 0, entregue: 0, cancelado: 0 };
     var base = placarBase();
