@@ -449,7 +449,7 @@ button.good{background:#065f46}
   async function loadAll() {
     try {
       var o = await db.from('orders')
-        .select('id,order_code,created_at,player_id,zone_id,customer_name,customer_whatsapp,price_mt,status,payment_method,products(name,games(name))')
+        .select('id,order_code,created_at,player_id,zone_id,customer_name,customer_whatsapp,price_mt,status,payment_method,hidden,products(name,games(name))')
         .order('created_at', { ascending: false })
         .limit(500);
       if (o.error) throw o.error;
@@ -626,6 +626,8 @@ button.good{background:#065f46}
     cancelado: [['pendente', 'Voltar a pendente', 'ghost']]
   };
 
+  var VER_ESCONDIDOS = false;
+
   function orderCard(o) {
     var prod = o.products || {};
     var game = prod.games || {};
@@ -633,6 +635,10 @@ button.good{background:#065f46}
     var actions = (ACTIONS[o.status] || []).map(function (a) {
       return el('button', { type: 'button', cls: a[2], text: a[1], 'data-order': String(o.id), 'data-status': a[0] });
     });
+    if (o.status === 'cancelado') {
+      if (o.hidden) actions = [];
+      actions.push(el('button', { type: 'button', cls: o.hidden ? 'good' : 'bad', text: o.hidden ? 'Mostrar de novo' : 'Esconder', 'data-hide': String(o.id) }));
+    }
     return el('article', { cls: 'order ' + o.status }, [
       el('div', { cls: 'order-head' }, [
         el('span', { cls: 'code', text: o.order_code }),
@@ -678,10 +684,14 @@ button.good{background:#065f46}
     var filtering = searching || $('f-status').value !== '';
     STATUS_ORDER.forEach(function (st) {
       var items = sorted.filter(function (o) { return o.status === st; });
-      if (filtering && !items.length) return;
+      // os escondidos só aparecem ao pesquisar ou ao tocar em "Ver escondidos"
+      var escondidos = items.filter(function (o) { return o.hidden; }).length;
+      if (!searching && escondidos) items = items.filter(function (o) { return !!o.hidden === VER_ESCONDIDOS; });
+      if (filtering && !items.length && !escondidos) return;
       var body = el('div', { cls: 'sec-body' }, items.slice(0, 100).map(orderCard));
       if (!items.length) body.appendChild(el('div', { cls: 'empty', text: 'Sem pedidos.' }));
       if (items.length > 100) body.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + items.length + '. Usa os filtros para afinar.' }));
+      if (!searching && escondidos) body.appendChild(el('button', { type: 'button', cls: 'ghost', 'data-ver': '1', text: VER_ESCONDIDOS ? 'Voltar à lista' : 'Ver escondidos (' + escondidos + ')' }));
       var title = el('summary', {}, [
         el('span', { text: GROUP_LABEL[st] }),
         el('span', { cls: 'badge ' + st, text: String(items.length) })
@@ -808,6 +818,26 @@ button.good{background:#065f46}
     renderOrders();
     renderProducts();
   }
+
+  $('orders').addEventListener('click', async function (ev) {
+    if (ev.target.closest('[data-ver]')) { VER_ESCONDIDOS = !VER_ESCONDIDOS; renderOrders(); return; }
+    var b = ev.target.closest('[data-hide]');
+    if (!b) return;
+    var o = ORDERS.find(function (x) { return String(x.id) === b.getAttribute('data-hide'); });
+    if (!o) return;
+    if (!o.hidden && !confirm('Esconder ' + o.order_code + ' da lista? Fica guardado em "Ver escondidos".')) return;
+    b.disabled = true;
+    try {
+      var r = await db.rpc('admin_hide_order', { p_order_id: o.id, p_hide: !o.hidden });
+      if (r.error) throw r.error;
+      await loadAll();
+      if (!ORDERS.some(function (x) { return x.hidden; })) { VER_ESCONDIDOS = false; renderOrders(); }
+    } catch (e) {
+      console.warn('Esconder:', e);
+      b.disabled = false;
+      toast('Não foi possível. Toca em Atualizar e tenta de novo.', 'err');
+    }
+  });
 
   async function setStatus(orderId, status) {
     var o = ORDERS.find(function (x) { return String(x.id) === String(orderId); });
