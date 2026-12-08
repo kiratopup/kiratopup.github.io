@@ -858,7 +858,7 @@ banner.addEventListener('pointercancel',function(){inicio=null;automatico();});
 automatico();
 // banner escolhido no painel; se falhar, ficam as imagens que já estão na página
 function caminho(p){
-if(/^images\/img-[a-z0-9]+\.webp$/.test(p))return ''+p;
+if(/^images\/img-[a-z0-9]+\.webp$/.test(p))return '../'+p;
 if(/^banner\/[a-z0-9-]+\.(webp|jpg|png)$/.test(p))return window.SUPABASE_URL+'/storage/v1/object/public/imagens/'+p;
 return '';
 }
@@ -876,6 +876,17 @@ box.textContent='';
 imgs.forEach(function(im,k){if(!k)im.classList.add('on');box.appendChild(im);});
 }
 s=box.querySelectorAll('img');n=0;automatico();
+}
+// as capas do ecrã descem primeiro; o resto do banner vem depois (no máximo 20 s de espera)
+function depoisDasCapas(seguir){
+var jogos=document.querySelector('[data-view="jogos"].on');
+var capas=document.querySelectorAll(jogos?'#games img':'#featured-games img');
+var faltam=capas.length,feito=false;
+function acabar(){if(feito)return;feito=true;clearTimeout(limite);seguir();}
+var limite=setTimeout(acabar,20000);
+if(!faltam)return acabar();
+function uma(){if(--faltam===0)acabar();}
+[].forEach.call(capas,function(c){var im=new Image();im.onload=uma;im.onerror=uma;im.src=c.getAttribute('src');});
 }
 // carrega tudo antes de trocar; uma imagem que falhe fica de fora
 function preparar(linhas){
@@ -902,7 +913,7 @@ document.addEventListener('DOMContentLoaded',function(){
 if(!window.db)return;
 window.db.from('banner_images').select('path,inteira').eq('removed',false).order('sort_order').order('id').then(function(r){
 if(r.error){console.warn('Banner:',r.error);return;}
-preparar(r.data||[]);
+depoisDasCapas(function(){preparar(r.data||[]);});
 }).catch(function(e){console.warn('Banner:',e);});
 });
 })();
