@@ -915,5 +915,51 @@ var SUPABASE_KEY = "sb_publishable_pRwONHqgNXRA18Ex_uk8bA_lsFjKb_S";
 window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "250c83beba874ea09a94e096fa9f2f29"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- KIRA: cartões dos jogos (v1) -->
+<style>
+.grid .pc .im{overflow:hidden;isolation:isolate}
+.grid .pc .im.larga::before{content:"";position:absolute;inset:-20px;background:var(--capa) center/cover;filter:blur(14px) brightness(.55);z-index:2}
+.grid .pc .im.larga img{object-fit:contain!important;z-index:3!important}
+.grid .pc .bd{padding:10px 12px 12px;gap:4px}
+.grid .pc small{font-size:12px}
+.grid .pc h3{font-size:15px;line-height:1.3}
+.grid .pc .go{display:grid;grid-template-columns:1fr auto;align-items:end;padding-top:8px}
+.grid .pc .go span{grid-column:1;font-size:12px}
+.grid .pc .go b{grid-column:1;font-size:18px;color:var(--t);white-space:nowrap}
+.grid .pc .go i{grid-column:2;grid-row:1/3;align-self:center;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--p);color:#fff;font-style:normal}
+.grid .pc:active{transform:scale(.98);border-color:var(--p2)}
+</style>
+<script>
+(function(){
+var grelha=document.getElementById('games');
+if(!grelha)return;
+var NOMES={battle:'Battle Royale',moba:'MOBA',passes:'Passe',assinatura:'Assinatura'};
+var CATS={ff:'battle','ff-ass':'assinatura','ff-pass':'passes',pubgm:'passes',mlbb:'moba','mlbb-pass':'passes',hok:'moba',codm:'battle'};
+function el(tag,txt){var e=document.createElement(tag);e.textContent=txt;return e;}
+function capa(img){
+if(img.naturalWidth/img.naturalHeight>1.2){
+img.parentNode.style.setProperty('--capa','url("'+img.src+'")');
+img.parentNode.classList.add('larga');
+}
+}
+function arranjar(){
+[].forEach.call(grelha.querySelectorAll('.pc'),function(c){
+var s=c.querySelector('small'),go=c.querySelector('.go'),img=c.querySelector('.im img');
+if(s&&!s.textContent.trim())s.textContent=NOMES[CATS[c.getAttribute('data-id')]]||'';
+if(go&&!go.querySelector('b')){
+var t=go.textContent.replace('→','').trim(),desde=t.indexOf('Desde ')===0;
+go.textContent='';
+if(desde)go.appendChild(el('span','Desde'));
+go.appendChild(el('b',desde?t.slice(6):t));
+var seta=el('i','→');seta.setAttribute('aria-hidden','true');go.appendChild(seta);
+}
+if(img){if(img.complete&&img.naturalWidth)capa(img);else img.addEventListener('load',function(){capa(img);});}
+});
+}
+new MutationObserver(arranjar).observe(grelha,{childList:true});
+arranjar();
+})();
+</script>
+<!-- fim dos cartões -->
 </body>
 </html>
