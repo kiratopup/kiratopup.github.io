@@ -364,7 +364,7 @@ var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:rel
 if(g.img){
 // se a capa nova falhar, volta à capa original
 var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
-return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else{this.style.display=\'none\'}">' + emoji;
+return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else{this.style.display=\'none\';this.nextElementSibling.hidden=false}">' + emoji.replace('<span ','<span hidden ');
 }
 return emoji;
 }
@@ -874,6 +874,17 @@ imgs.forEach(function(im,k){if(!k)im.classList.add('on');box.appendChild(im);});
 }
 s=box.querySelectorAll('img');n=0;automatico();
 }
+// as capas do ecrã descem primeiro; o resto do banner vem depois (no máximo 20 s de espera)
+function depoisDasCapas(seguir){
+var jogos=document.querySelector('[data-view="jogos"].on');
+var capas=document.querySelectorAll(jogos?'#games img':'#featured-games img');
+var faltam=capas.length,feito=false;
+function acabar(){if(feito)return;feito=true;clearTimeout(limite);seguir();}
+var limite=setTimeout(acabar,20000);
+if(!faltam)return acabar();
+function uma(){if(--faltam===0)acabar();}
+[].forEach.call(capas,function(c){var im=new Image();im.onload=uma;im.onerror=uma;im.src=c.getAttribute('src');});
+}
 // carrega tudo antes de trocar; uma imagem que falhe fica de fora
 function preparar(linhas){
 var prontas=[],faltam=0,feito=false,limite=null;
@@ -899,7 +910,7 @@ document.addEventListener('DOMContentLoaded',function(){
 if(!window.db)return;
 window.db.from('banner_images').select('path,inteira').eq('removed',false).order('sort_order').order('id').then(function(r){
 if(r.error){console.warn('Banner:',r.error);return;}
-preparar(r.data||[]);
+depoisDasCapas(function(){preparar(r.data||[]);});
 }).catch(function(e){console.warn('Banner:',e);});
 });
 })();
