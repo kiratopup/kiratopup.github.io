@@ -923,5 +923,60 @@ var SUPABASE_KEY = "sb_publishable_pRwONHqgNXRA18Ex_uk8bA_lsFjKb_S";
 window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "250c83beba874ea09a94e096fa9f2f29"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- KIRA: movimentos (v1) -->
+<style>
+@media (prefers-reduced-motion:no-preference){
+.btn,.po,.cats button,.pc,.pack-tile,.featured-card,nav.bot button,.ib,.copiar{transition:transform .12s ease,background-color .2s,border-color .2s}
+.btn:not(:disabled):active,.po:active,.cats button:active,nav.bot button:active,.ib:active,.copiar:active{transform:scale(.95)!important}
+.pc:active,.pack-tile:active,.featured-card:active{transform:scale(.96)!important}
+#sh.on .sheet{animation:kSobe .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes kSobe{from{transform:translateY(100%)}}
+.a-carregar::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,var(--el) 35%,var(--card) 50%,var(--el) 65%) 0 0/300% 100%;animation:kBrilho 1.2s linear infinite}
+@keyframes kBrilho{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media (max-width:759px){
+.sheet .hd,.sheet .pg{touch-action:none}
+.sheet::before{content:"";display:block;width:40px;height:4px;margin:-6px auto 10px;border-radius:2px;background:var(--m);opacity:.5}
+}
+</style>
+<script>
+(function(){
+function marcar(){
+[].forEach.call(document.querySelectorAll('.pc .im img,.featured-card .im img,.hd .im img'),function(i){
+if(!i.complete)i.parentNode.classList.add('a-carregar');
+});
+}
+function pronta(e){if(e.target.tagName==='IMG')e.target.parentNode.classList.remove('a-carregar');}
+document.addEventListener('load',pronta,true);
+document.addEventListener('error',pronta,true);
+var obs=new MutationObserver(marcar);
+['app','sh'].forEach(function(id){var e=document.getElementById(id);if(e)obs.observe(e,{childList:true,subtree:true});});
+marcar();
+var sh=document.getElementById('sh'),folha=sh&&sh.querySelector('.sheet');
+if(!folha)return;
+var y0=null,dy=0;
+folha.addEventListener('pointerdown',function(e){
+if(innerWidth>=760||!e.isPrimary||e.target.closest('button'))return;
+var topo=e.target.closest('.hd,.pg')||e.clientY-folha.getBoundingClientRect().top<24;
+if(!topo||document.getElementById('sh-back').disabled)return;
+y0=e.clientY;dy=0;folha.style.transition='none';folha.setPointerCapture(e.pointerId);
+});
+folha.addEventListener('pointermove',function(e){
+if(y0===null)return;
+dy=Math.max(0,e.clientY-y0);folha.style.transform='translateY('+dy+'px)';
+});
+function largar(e){
+if(y0===null)return;
+y0=null;folha.style.transition='transform .2s ease';
+if(e.type==='pointerup'&&dy>90){
+folha.style.transform='translateY(100%)';
+setTimeout(function(){document.getElementById('sh-close').click();folha.style.transform=folha.style.transition='';},200);
+}else folha.style.transform='';
+}
+folha.addEventListener('pointerup',largar);
+folha.addEventListener('pointercancel',largar);
+})();
+</script>
+<!-- fim dos movimentos -->
 </body>
 </html>
