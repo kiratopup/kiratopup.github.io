@@ -2,6 +2,21 @@
 <html lang="pt-MZ">
 <head>
 <meta charset="utf-8">
+<script>/* SÓ TESTE: nada é gravado na base real */
+(function(){
+var real=window.fetch.bind(window);
+window.fetch=function(a,o){
+var url=new URL(a&&a.url||String(a),location.href),m=((o&&o.method)||(a&&a.method)||'GET').toUpperCase(),p=url.pathname;
+if(!/\.supabase\.co$/.test(url.hostname)||m==='GET'||m==='HEAD'||m==='OPTIONS'
+||/^\/auth\/v1\/(token|logout|factors\/[^\/]+\/(challenge|verify))$/.test(p)
+||/^\/rest\/v1\/rpc\/(is_admin_member|track_order)$/.test(p)
+||/^\/storage\/v1\/object\/list\//.test(p))return real(a,o);
+var t='Isto é um teste: nada foi gravado.';
+return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TESTE'}),{status:403,headers:{'Content-Type':'application/json'}}));
+};
+})();
+</script>
+
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TESTE · KIRA TOP UP | Recargas Free Fire, PUBG, MLBB e COD em Moçambique</title>
@@ -660,7 +675,7 @@ if(window.turnstile)window.turnstile.reset();
 shNext.disabled=false;
 shBack.disabled=false;
 shNext.textContent='Tentar novamente';
-alert(e&&e.code==='LIMITE'?'Já tens 3 pedidos pendentes com este ID. Fala connosco pelo WhatsApp ou tenta mais tarde.':'Não foi possível registar o pedido. Verifica a ligação e tenta novamente. Nada foi enviado.');
+alert(e&&e.code==='TESTE'?'Isto é um teste: nada foi gravado.':e&&e.code==='LIMITE'?'Já tens 3 pedidos pendentes com este ID. Fala connosco pelo WhatsApp ou tenta mais tarde.':'Não foi possível registar o pedido. Verifica a ligação e tenta novamente. Nada foi enviado.');
 }
 var tk=(window.turnstile&&window.turnstile.getResponse())||'';
 if(!tk){shNext.disabled=false;shBack.disabled=false;shNext.textContent='Tentar novamente';alert('A verificação de segurança ainda não terminou. Espera uns segundos e tenta novamente. Se aparecer uma caixa, toca nela.');return;}

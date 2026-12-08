@@ -2,6 +2,22 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
+<script>/* SÓ TESTE: nada é gravado na base real */
+(function(){
+var real=window.fetch.bind(window);
+window.fetch=function(a,o){
+var url=new URL(a&&a.url||String(a),location.href),m=((o&&o.method)||(a&&a.method)||'GET').toUpperCase(),p=url.pathname;
+if(!/\.supabase\.co$/.test(url.hostname)||m==='GET'||m==='HEAD'||m==='OPTIONS'
+||/^\/auth\/v1\/(token|logout|factors\/[^\/]+\/(challenge|verify))$/.test(p)
+||/^\/rest\/v1\/rpc\/(is_admin_member|track_order)$/.test(p)
+||/^\/storage\/v1\/object\/list\//.test(p))return real(a,o);
+if(p.indexOf('/auth/v1/factors')!==0)setTimeout(function(){alert('Isto é um teste: nada foi gravado.');},50);
+var t='Isto é um teste: nada foi gravado.';
+return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TESTE'}),{status:403,headers:{'Content-Type':'application/json'}}));
+};
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>TESTE · Administração</title>
@@ -122,7 +138,7 @@ button.good{background:#065f46}
 </style>
 </head>
 <body>
-<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">PAINEL DE TESTE · liga à base real</div>
+<div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">PAINEL DE TESTE · só para ver, não grava</div>
 <main>
 
   <!-- LOGIN -->
