@@ -139,6 +139,7 @@
       <button data-cat="moba" role="tab" aria-selected="false">MOBA</button>
       <button data-cat="passes" role="tab" aria-selected="false">Passes</button>
       <button data-cat="assinatura" role="tab" aria-selected="false">Assinatura</button>
+      <button data-cat="cartoes" role="tab" aria-selected="false">Cartões</button>
     </div>
 
     <div class="bar"><span id="count">—</span></div>
@@ -261,7 +262,7 @@
 
     <div data-step="2" hidden>
       <p class="grp">2. Identificação do jogador</p>
-      <label for="sh-id">ID do jogador</label>
+      <label for="sh-id" id="sh-idlbl">ID do jogador</label>
       <input id="sh-id" class="f" inputmode="numeric" autocomplete="off" placeholder="Ex.: 123456789">
       <p class="hint" id="sh-hint">Introduz o ID público do teu perfil.</p>
       <div id="sh-zone-wrap" hidden>
@@ -326,7 +327,17 @@ packs:[{d:560,p:530,label:'560 fichas'}]},
 {id:'codm', name:'COD Mobile — CP', cat:'battle', tag:'', emoji:'🎮', img:'images/img-541d0f245057.webp', color:'#3b82f6',
 packs:[{d:80,p:100},{d:420,p:460},{d:880,p:800},{d:2400,p:1799},{d:5000,p:3650},{d:10800,p:7100}]},
 {id:'blood-strike', name:'Blood Strike — Gold', cat:'battle', tag:'Novo', emoji:'🎯', img:'images/capa-blood-strike.webp', color:'#06b6d4',
-packs:[{d:105,p:75,label:'105 Gold'},{d:320,p:215,label:'320 Gold'},{d:540,p:350,label:'540 Gold'},{d:1100,p:700,label:'1100 Gold'},{d:2260,p:1400,label:'2260 Gold'},{d:5800,p:3400,label:'5800 Gold'}]}
+packs:[{d:105,p:75,label:'105 Gold'},{d:320,p:215,label:'320 Gold'},{d:540,p:350,label:'540 Gold'},{d:1100,p:700,label:'1100 Gold'},{d:2260,p:1400,label:'2260 Gold'},{d:5800,p:3400,label:'5800 Gold'}]},
+{id:'razer-gold', name:'Razer Gold USD', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'images/capa-razer-gold.webp', color:'#22c55e',
+packs:[{d:1,p:90,label:'Razer Gold 1 US$'},{d:2,p:180,label:'Razer Gold 2 US$'},{d:3,p:440,label:'Razer Gold 5 US$'},{d:4,p:880,label:'Razer Gold 10 US$'},{d:5,p:1760,label:'Razer Gold 20 US$'},{d:6,p:2200,label:'Razer Gold 25 US$'},{d:7,p:4400,label:'Razer Gold 50 US$'},{d:8,p:8700,label:'Razer Gold 100 US$'},{d:9,p:17300,label:'Razer Gold 200 US$'}]},
+{id:'xbox', name:'Xbox Gift Card Brasil', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'images/capa-xbox.webp', color:'#16a34a',
+packs:[{d:1,p:80,label:'Xbox 5 R$'},{d:2,p:160,label:'Xbox 10 R$'},{d:3,p:240,label:'Xbox 15 R$'},{d:4,p:400,label:'Xbox 25 R$'},{d:5,p:640,label:'Xbox 40 R$'},{d:6,p:960,label:'Xbox 60 R$'},{d:7,p:1120,label:'Xbox 70 R$'},{d:8,p:1350,label:'Game Pass Ultimate 1 mês'}]},
+{id:'steam', name:'Steam Gift Card', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'images/capa-steam.webp', color:'#3b82f6',
+packs:[{d:1,p:480,label:'Steam 5 US$'},{d:2,p:960,label:'Steam 10 US$'},{d:3,p:1920,label:'Steam 20 US$'},{d:4,p:2880,label:'Steam 30 US$'},{d:5,p:4750,label:'Steam 50 US$'}]},
+{id:'roblox', name:'Roblox Gift Card', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'images/capa-roblox.webp', color:'#ef4444',
+packs:[{d:1,p:860,label:'10 US$ → 1000 Robux'},{d:2,p:1290,label:'15 US$ → 1500 Robux'},{d:3,p:1740,label:'20 US$ → 2000 Robux'},{d:4,p:2150,label:'25 US$ → 2500 Robux'},{d:5,p:4300,label:'50 US$ → 5250 Robux'},{d:6,p:8600,label:'100 US$ → 11000 Robux'}]},
+{id:'playstation', name:'PlayStation ZA (África do Sul)', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'images/capa-playstation.webp', color:'#2563eb',
+packs:[{d:1,p:830,label:'PlayStation 150 Rand'},{d:2,p:1375,label:'PlayStation 250 Rand'},{d:3,p:2750,label:'PlayStation 500 Rand'},{d:4,p:4125,label:'PlayStation 750 Rand'},{d:5,p:5500,label:'PlayStation 1000 Rand'},{d:6,p:8200,label:'PlayStation 1500 Rand'},{d:7,p:10900,label:'PlayStation 2000 Rand'}]}
 ];
 var STORE_ORDERS='kira_orders_v1';
 var STORE_THEME='kira_theme_v1';
@@ -347,7 +358,7 @@ var msg='Olá KIRA TOP UP! Quero confirmar o meu pedido:\n\n'
 +'🧾 Código: '+o.code+'\n'
 +'🎮 Jogo: '+o.game+'\n'
 +'📦 Pacote: '+o.pack+'\n'
-+'🆔 ID do jogador: '+o.playerId+(o.zoneId?' (Zona: '+o.zoneId+')':'')+'\n'
++(o.card?'📱 WhatsApp do cliente: ':'🆔 ID do jogador: ')+o.playerId+(o.zoneId?' (Zona: '+o.zoneId+')':'')+'\n'
 +'💳 Pagamento: '+pay+'\n'
 +'💰 Total: '+fmtMZN(o.total)+'\n\n'
 +'Vou enviar o comprovativo do pagamento.';
@@ -495,7 +506,7 @@ var shNext=$('#sh-next'),shBack=$('#sh-back'),shPay=$('#sh-pay');
 var sumPack=$('#sum-pack'),sumId=$('#sum-id'),sumTotal=$('#sum-total');
 var pgDots=$$('#sh-pg i');
 var state={game:null,pack:null,playerId:'',zoneId:'',pay:null,step:1};
-function idOk(){return state.playerId.length>=5&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
+function idOk(){return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
 function showStep(n){
 state.step=n;
 var tb=$('#turnstile-box');if(tb)tb.classList.toggle('espera',n!==3);
@@ -534,6 +545,12 @@ el.textContent='Depois de confirmares, enviamos no WhatsApp o número para pagar
 }
 el.hidden=false;
 }
+function textosId(game){
+var c=game&&game.card,l=$('#sh-idlbl');
+if(l)l.textContent=c?'O teu número de WhatsApp':'ID do jogador';
+if(shId)shId.placeholder=c?'Ex.: 841234567':'Ex.: 123456789';
+if(shHint){shHint.className='hint';shHint.textContent=c?'Enviamos o código para este número, depois do pagamento.':'Introduz o ID público do teu perfil.';}
+}
 function resetState(game){
 state={game:game,pack:null,playerId:'',zoneId:'',pay:null,step:1};
 showStep(1);
@@ -542,7 +559,7 @@ if(shNext){shNext.disabled=true;shNext.textContent='Continuar';}
 if(shId)shId.value='';
 var pi=$('#sh-payinfo');if(pi)pi.hidden=true;
 var zw=$('#sh-zone-wrap'),zi=$('#sh-zone');if(zi)zi.value='';if(zw)zw.hidden=!(game&&game.zone);
-if(shHint){shHint.className='hint';shHint.textContent='Introduz o ID público do teu perfil.';}
+textosId(game);
 $$('#sh-pay .po').forEach(function(x){x.classList.remove('sel');});
 }
 function openSheet(gameId,preselect){
@@ -597,8 +614,8 @@ shId.addEventListener('input',function(){
 var v=shId.value.replace(/\D/g,'').slice(0,12);
 shId.value=v;
 state.playerId=v;
-if(v.length<5){shHint.className='hint';shHint.textContent='Introduz o ID público do teu perfil.';}
-else{shHint.className='hint o';shHint.textContent='ID válido.';}
+if(v.length<(state.game&&state.game.card?9:5)){textosId(state.game);}
+else{shHint.className='hint o';shHint.textContent=state.game&&state.game.card?'Número válido.':'ID válido.';}
 shNext.disabled=!idOk();
 });
 }
@@ -642,6 +659,7 @@ var order={
 game:game.name,
 pack:packLabel(game,pack),
 playerId:state.playerId,
+card:!!game.card,
 zoneId:state.zoneId,
 pay:state.pay,
 total:pack.p,
