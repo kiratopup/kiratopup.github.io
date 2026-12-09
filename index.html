@@ -978,5 +978,21 @@ folha.addEventListener('pointercancel',largar);
 })();
 </script>
 <!-- fim dos movimentos -->
+<!-- KIRA: telemóveis antigos (v1) -->
+<style>
+@supports not (aspect-ratio:1/1){
+.pc .im{height:0;padding-bottom:100%}
+.hero-banner{min-height:calc((100vw - 32px)*.5625)}
+}
+@supports not (background:color-mix(in srgb,red,blue)){
+header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.po.sel{background:rgba(124,58,237,.22)}
+.sum div.sum-main{background:rgba(124,58,237,.2)}
+.pack-tile:hover{background:rgba(124,58,237,.12)}
+}
+.pc .im img,.featured-card .im img,.hd .im img,.hero-slides img,.hero-slides{top:0;left:0}
+#sh{top:0;left:0;right:0;bottom:0}
+</style>
+<!-- fim telemóveis antigos -->
 </body>
 </html>
