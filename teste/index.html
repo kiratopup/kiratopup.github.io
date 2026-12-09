@@ -356,6 +356,8 @@ packs:[{d:1,p:480,label:'Steam 5 US$'},{d:2,p:960,label:'Steam 10 US$'},{d:3,p:1
 packs:[{d:1,p:860,label:'10 US$ → 1000 Robux'},{d:2,p:1290,label:'15 US$ → 1500 Robux'},{d:3,p:1740,label:'20 US$ → 2000 Robux'},{d:4,p:2150,label:'25 US$ → 2500 Robux'},{d:5,p:4300,label:'50 US$ → 5250 Robux'},{d:6,p:8600,label:'100 US$ → 11000 Robux'}]},
 {id:'playstation', name:'PlayStation ZA (África do Sul)', cat:'cartoes', tag:'Cartão', emoji:'🎁', card:true, img:'../images/capa-playstation.webp', color:'#2563eb',
 packs:[{d:1,p:830,label:'PlayStation 150 Rand'},{d:2,p:1375,label:'PlayStation 250 Rand'},{d:3,p:2750,label:'PlayStation 500 Rand'},{d:4,p:4125,label:'PlayStation 750 Rand'},{d:5,p:5500,label:'PlayStation 1000 Rand'},{d:6,p:8200,label:'PlayStation 1500 Rand'},{d:7,p:10900,label:'PlayStation 2000 Rand'}]}
+,{id:'valorant', name:'Valorant — VP (EU)', cat:'battle', tag:'Novo', emoji:'🎯', riot:true, img:'../images/capa-valorant.webp', color:'#ef4444',
+packs:[{d:240,p:240,label:'240 VP'},{d:475,p:460,label:'475 VP'},{d:1000,p:950,label:'1000 VP'},{d:1750,p:1600,label:'1750 VP'},{d:2050,p:1900,label:'2050 VP'},{d:2575,p:2350,label:'2575 VP'},{d:3650,p:3200,label:'3650 VP'}]}
 ];
 var STORE_ORDERS='teste_kira_orders_v1';
 var STORE_THEME='teste_kira_theme_v1';
@@ -376,7 +378,7 @@ var msg='*TESTE: não é um pedido real, não há pagamento.*\n\n'
 +'🧾 Código: '+o.code+'\n'
 +'🎮 Jogo: '+o.game+'\n'
 +'📦 Pacote: '+o.pack+'\n'
-+(o.card?'📱 WhatsApp do cliente: ':'🆔 ID do jogador: ')+o.playerId+(o.zoneId?' (Zona: '+o.zoneId+')':'')+'\n'
++(o.card?'📱 WhatsApp do cliente: ':o.riot?'🆔 Riot ID: ':'🆔 ID do jogador: ')+o.playerId+(o.zoneId?' (Zona: '+o.zoneId+')':'')+'\n'
 +'💳 Pagamento: '+pay+'\n'
 +'💰 Total: '+fmtMZN(o.total)+'\n\n'
 +'*FIM DO TESTE*';
@@ -524,7 +526,7 @@ var shNext=$('#sh-next'),shBack=$('#sh-back'),shPay=$('#sh-pay');
 var sumPack=$('#sum-pack'),sumId=$('#sum-id'),sumTotal=$('#sum-total');
 var pgDots=$$('#sh-pg i');
 var state={game:null,pack:null,playerId:'',zoneId:'',pay:null,step:1};
-function idOk(){return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
+function idOk(){if(state.game&&state.game.riot)return /^[^#\s][^#]{1,15}#[A-Za-z0-9]{3,5}$/.test(state.playerId);return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
 function showStep(n){
 state.step=n;
 var tb=$('#turnstile-box');if(tb)tb.classList.toggle('espera',n!==3);
@@ -564,10 +566,10 @@ el.textContent='Depois de confirmares, enviamos no WhatsApp o número para pagar
 el.hidden=false;
 }
 function textosId(game){
-var c=game&&game.card,l=$('#sh-idlbl');
-if(l)l.textContent=c?'O teu número de WhatsApp':'ID do jogador';
-if(shId)shId.placeholder=c?'Ex.: 841234567':'Ex.: 123456789';
-if(shHint){shHint.className='hint';shHint.textContent=c?'Enviamos o código para este número, depois do pagamento.':'Introduz o ID público do teu perfil.';}
+var c=game&&game.card,r=game&&game.riot,l=$('#sh-idlbl');
+if(l)l.textContent=r?'Riot ID':c?'O teu número de WhatsApp':'ID do jogador';
+if(shId){shId.placeholder=r?'Ex.: Kira#1234':c?'Ex.: 841234567':'Ex.: 123456789';shId.setAttribute('inputmode',r?'text':'numeric');}
+if(shHint){shHint.className='hint';shHint.textContent=r?'Escreve o nome e o # com os números. Aparece no Valorant, em Perfil.':c?'Enviamos o código para este número, depois do pagamento.':'Introduz o ID público do teu perfil.';}
 }
 function resetState(game){
 state={game:game,pack:null,playerId:'',zoneId:'',pay:null,step:1};
@@ -629,11 +631,11 @@ shNext.disabled=false;
 }
 if(shId){
 shId.addEventListener('input',function(){
-var v=shId.value.replace(/\D/g,'').slice(0,12);
+var rg=state.game&&state.game.riot,v=rg?shId.value.replace(/^\s+/,'').slice(0,22):shId.value.replace(/\D/g,'').slice(0,12);
 shId.value=v;
 state.playerId=v;
-if(v.length<(state.game&&state.game.card?9:5)){textosId(state.game);}
-else{shHint.className='hint o';shHint.textContent=state.game&&state.game.card?'Número válido.':'ID válido.';}
+if(!idOk()){textosId(state.game);}
+else{shHint.className='hint o';shHint.textContent=rg?'Riot ID válido.':state.game&&state.game.card?'Número válido.':'ID válido.';}
 shNext.disabled=!idOk();
 });
 }
@@ -678,6 +680,7 @@ game:game.name,
 pack:packLabel(game,pack),
 playerId:state.playerId,
 card:!!game.card,
+riot:!!game.riot,
 zoneId:state.zoneId,
 pay:state.pay,
 total:pack.p,
