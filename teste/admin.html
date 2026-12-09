@@ -606,8 +606,9 @@ button.good{background:#065f46}
       else since = new Date(Date.now() - Number(period) * 86400000);
     }
     return ORDERS.filter(function (o) {
-      if (st && o.status !== st) return false;
-      if (since && new Date(o.created_at) < since) return false;
+      // ao pesquisar, os filtros de estado e de período são ignorados
+      if (!q && st && o.status !== st) return false;
+      if (!q && since && new Date(o.created_at) < since) return false;
       if (q) {
         var hay = [o.order_code, o.player_id, o.customer_whatsapp].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
