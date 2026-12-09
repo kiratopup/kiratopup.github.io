@@ -494,14 +494,14 @@ function renderGames(){
 if(!gamesEl)return;
 var q=currentQ.trim().toLowerCase();
 var list=GAMES.filter(function(g){
-return hasPrice(g)&&(currentCat==='all'||g.cat===currentCat)&&(!q||g.name.toLowerCase().indexOf(q)!==-1);
+return (hasPrice(g)||g.soon)&&(currentCat==='all'||g.cat===currentCat)&&(!q||g.name.toLowerCase().indexOf(q)!==-1);
 });
 if(countEl)countEl.textContent=list.length+' '+(list.length===1?'produto':'produtos');
 if(noresEl)noresEl.hidden=list.length>0;
 gamesEl.innerHTML=list.map(function(g){
 var validP = g.packs.map(function(p){return p.p;}).filter(function(p){return p > 0;});
 var min = validP.length ? Math.min.apply(null, validP) : 0;
-var priceText = min > 0 ? 'Desde ' + fmtMZN(min) + ' →' : 'A confirmar →';
+var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) + ' →' : 'A confirmar →';
 var tag = g.tag || '&nbsp;';
 return '<button class="pc card-fade" data-id="'+g.id+'" aria-label="Abrir '+g.name+'">'
 +'<div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div>'
@@ -584,7 +584,7 @@ $$('#sh-pay .po').forEach(function(x){x.classList.remove('sel');});
 }
 function openSheet(gameId,preselect){
 var g=GAMES.filter(function(x){return x.id===gameId;})[0];
-if(!g||!sh)return;
+if(!g||!sh||g.soon)return;
 shTitle.textContent=g.name;
 shSub.textContent=g.packs.length+' pacotes disponíveis'+(/^ff(-|$)/.test(g.id)?' · Região MENA':'');
 if(shImg){
@@ -836,7 +836,7 @@ if(!window.db){avisoReserva(true);return;}
 var espera=setTimeout(function(){avisoReserva(true);},10000);
 function falhou(){clearTimeout(espera);avisoReserva(true);}
 Promise.all([
-window.db.from('games').select('id,slug,name,category,image_url').eq('is_active',true),
+window.db.from('games').select('id,slug,name,category,image_url,description,sort_order,coming_soon').eq('is_active',true),
 window.db.from('products').select('id,game_id,name,price_mt,is_active,sort_order').order('sort_order').order('id')
 ]).then(function(res){
 if(res[0].error||res[1].error){console.warn('Supabase:',res[0].error||res[1].error);falhou();return;}
@@ -848,10 +848,20 @@ var dg=dbGames.filter(function(x){return x.slug===g.id;})[0];
 if(!dg)return;
 var rest=dbProducts.filter(function(x){return x.game_id===dg.id&&x.is_active!==false&&Number(x.price_mt)>0;});
 var packs=juntarPacotes(g.packs,rest);
-var novo=Object.assign({},g,{name:dg.name,cat:dg.category||g.cat,packs:packs});
+var novo=Object.assign({},g,{name:dg.name,cat:dg.category||g.cat,packs:packs,ord:dg.sort_order||0,soon:!!dg.coming_soon,desc:dg.description||''});
 if(/^capas\/[a-z0-9-]+\.(webp|jpg|png)$/.test(dg.image_url||'')){novo.imgOriginal=g.img;novo.img=window.SUPABASE_URL+'/storage/v1/object/public/imagens/'+dg.image_url;}
-if(packs.length)novos.push(novo);
+if(packs.length||novo.soon)novos.push(novo);
 });
+// jogos que existem só na base (adicionados no painel): aparecem sem mexer no código
+dbGames.forEach(function(dg){
+if(GAMES.some(function(g){return g.id===dg.slug;}))return;
+var rest=dbProducts.filter(function(x){return x.game_id===dg.id&&x.is_active!==false&&Number(x.price_mt)>0;});
+var soon=!!dg.coming_soon;
+if(!rest.length&&!soon)return;
+var img=/^capas\/[a-z0-9-]+\.(webp|jpg|png)$/.test(dg.image_url||'')?window.SUPABASE_URL+'/storage/v1/object/public/imagens/'+dg.image_url:'';
+novos.push({id:dg.slug,name:dg.name,cat:dg.category||'outros',tag:soon?'Em breve':'Novo',emoji:'🎮',color:'#7c3aed',img:img,packs:juntarPacotes([],rest),ord:dg.sort_order||0,soon:soon,desc:dg.description||''});
+});
+novos.sort(function(a,b){return (a.ord||0)-(b.ord||0);});
 if(!novos.length){falhou();return;}
 clearTimeout(espera);avisoReserva(false);
 GAMES=novos;
