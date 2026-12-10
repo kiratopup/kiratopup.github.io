@@ -269,13 +269,14 @@ button.good{background:#065f46}
     </div>
 
     </div>
-    <div data-view="mais" hidden>
-    <h2>Imagens do site</h2>
+    <div data-view="site" hidden>
+    <h2>Site</h2>
+    <p class="muted img-note">Aqui escolhes o que os clientes veem no site: os slides do banner e as capas dos jogos.</p>
     <details class="sec">
-      <summary><span>Imagens do banner</span><span class="badge" id="banner-count">0</span></summary>
+      <summary><span>Slides do banner</span><span class="badge" id="banner-count">0</span></summary>
       <div class="sec-body">
         <p class="muted img-note">Usa imagens deitadas. As bordas podem ser cortadas. Máximo: 10.</p>
-        <button type="button" class="full add-btn" id="banner-add">+ Adicionar imagem</button>
+        <button type="button" class="full add-btn" id="banner-add">+ Adicionar slide</button>
         <div id="banner-list"></div>
       </div>
     </details>
@@ -287,6 +288,8 @@ button.good{background:#065f46}
       </div>
     </details>
     <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+    <div data-view="mais" hidden>
     <h2>Cópia de segurança</h2>
     <div class="card stack">
       <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
@@ -307,6 +310,7 @@ button.good{background:#065f46}
       <button type="button" data-tab="pedidos" class="on" aria-current="page" aria-label="Pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="tab-pend" hidden></b></button>
       <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Produtos</span></button>
       <button type="button" data-tab="resumo" aria-label="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Resumo</span></button>
+      <button type="button" data-tab="site" aria-label="Site"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Site</span></button>
       <button type="button" data-tab="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>
     </nav>
   </section>
@@ -1200,10 +1204,10 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'p-row' }, [
         el('div', { cls: 'img-row' }, [
           el('img', { src: imgUrl(b.path), alt: 'Imagem ' + (i + 1), loading: 'lazy', cls: b.inteira ? 'inteira' : '' }),
-          el('strong', { text: 'Imagem ' + (i + 1) })
+          el('div', {}, [el('strong', { text: 'Slide ' + (i + 1) }), el('div', { cls: 'muted img-note', text: estadoSlide(b) })])
         ]),
         el('div', { cls: 'row' }, [up, down, out]),
-        slideForm(b)
+        el('details', { cls: 'sec slide-edit' }, [el('summary', { text: 'Editar texto, botão e datas' }), slideForm(b)])
       ]));
     });
   }
@@ -1220,6 +1224,15 @@ button.good{background:#065f46}
     var d = new Date(iso); if (isNaN(d)) return '';
     function p(n) { return (n < 10 ? '0' : '') + n; }
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function estadoSlide(b) {
+    var agora = Date.now();
+    function d(x) { return new Date(x).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }); }
+    if (b.ativo === false) return 'Desligado: não aparece no site';
+    if (b.inicio && new Date(b.inicio).getTime() > agora) return 'Agendado: começa a ' + d(b.inicio);
+    if (b.fim && new Date(b.fim).getTime() < agora) return 'Terminado a ' + d(b.fim) + ': não aparece';
+    return 'A aparecer no site' + (b.fim ? ' até ' + d(b.fim) : '');
   }
 
   function slideForm(b) {
