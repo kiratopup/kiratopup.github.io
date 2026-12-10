@@ -734,6 +734,7 @@ button.good{background:#065f46}
     'Limite de 10 imagens': 'O banner já tem 10 imagens. Retira uma primeiro.',
     'O banner precisa de uma imagem': 'O banner precisa de pelo menos uma imagem.',
     'Imagem nao encontrada': 'Esta imagem já não está no banner.',
+    'Datas invalidas': 'A data de fim tem de ser depois da data de início.',
     'Imagem invalida': 'A imagem não foi aceite. Tenta outra vez.'
   };
   var busy = false;
@@ -1172,7 +1173,7 @@ button.good{background:#065f46}
 
   async function loadBanner() {
     try {
-      var r = await db.from('banner_images').select('id,path,inteira,sort_order,titulo,texto,botao_texto,botao_destino').eq('removed', false).order('sort_order').order('id');
+      var r = await db.from('banner_images').select('id,path,inteira,sort_order,titulo,texto,botao_texto,botao_destino,ativo,inicio,fim').eq('removed', false).order('sort_order').order('id');
       if (r.error) throw r.error;
       BANNER = r.data || [];
     } catch (e) {
@@ -1207,8 +1208,19 @@ button.good{background:#065f46}
     });
   }
 
-  var DESTINOS = [['', 'Sem botão'], ['jogos', 'Abrir a aba Jogos'], ['pedidos', 'Abrir a aba Pedidos'], ['ajuda', 'Abrir a aba Ajuda'],
-    ['ff', 'Abrir Free Fire'], ['pubgm', 'Abrir PUBG Mobile'], ['mlbb', 'Abrir Mobile Legends'], ['hok', 'Abrir Honor of Kings'], ['codm', 'Abrir COD Mobile']];
+  // destino do botão: valores antigos (ex.: "ff") passam a "jogo:ff"
+  function destinoAtual(d) { d = d || ''; return /^(|jogos|pedidos|ajuda|inicio)$/.test(d) || /^(jogo:|https:)/.test(d) ? d : 'jogo:' + d; }
+  function destinos() {
+    var l = [['', 'Sem botão'], ['jogos', 'Descer até aos jogos'], ['pedidos', 'Abrir a aba Pedidos'], ['ajuda', 'Abrir a aba Ajuda']];
+    SHOP_GAMES.forEach(function (g) { l.push(['jogo:' + g.slug, 'Abrir ' + g.name]); });
+    return l;
+  }
+  function paraLocal(iso) {
+    if (!iso) return '';
+    var d = new Date(iso); if (isNaN(d)) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
 
   function slideForm(b) {
     function campo(nome, rotulo, max, valor) {
@@ -1216,18 +1228,32 @@ button.good{background:#065f46}
       i.value = valor || '';
       return i;
     }
-    var sel = el('select', { 'data-f': 'botao_destino', 'aria-label': 'Destino do botão' }, DESTINOS.map(function (d) {
+    var atual = destinoAtual(b.botao_destino);
+    var lista = destinos();
+    if (!lista.some(function (d) { return d[0] === atual; })) lista.push([atual, atual.indexOf('https:') === 0 ? 'Link: ' + atual : atual]);
+    var sel = el('select', { 'data-f': 'botao_destino', 'aria-label': 'Destino do botão' }, lista.map(function (d) {
       var o = el('option', { value: d[0], text: d[1] });
-      if ((b.botao_destino || '') === d[0]) o.selected = true;
+      if (atual === d[0]) o.selected = true;
       return o;
     }));
+    var ativo = el('input', { type: 'checkbox', 'data-f': 'ativo', 'aria-label': 'Slide ativo' });
+    ativo.checked = b.ativo !== false;
+    ativo.style.width = 'auto';
+    function data(nome, rotulo, valor) {
+      var i = el('input', { type: 'datetime-local', 'data-f': nome, 'aria-label': rotulo });
+      i.value = paraLocal(valor);
+      return el('label', { cls: 'muted img-note' }, [document.createTextNode(rotulo + ' (opcional)'), i]);
+    }
     return el('div', { cls: 'slide-txt', 'data-slide': String(b.id) }, [
       el('p', { cls: 'muted img-note', text: 'Texto deste slide. Escreve só campanhas e condições reais. Vazio = só a imagem.' }),
       campo('titulo', 'Título', 60, b.titulo),
       campo('texto', 'Descrição', 120, b.texto),
       campo('botao_texto', 'Texto do botão', 24, b.botao_texto),
       sel,
-      el('button', { type: 'button', cls: 'full', 'data-banner-text': String(b.id), text: 'Guardar texto' })
+      el('label', { cls: 'muted img-note' }, [ativo, document.createTextNode(' Slide ativo (aparece no site)')]),
+      data('inicio', 'Começa em', b.inicio),
+      data('fim', 'Termina em', b.fim),
+      el('button', { type: 'button', cls: 'full', 'data-banner-text': String(b.id), text: 'Guardar slide' })
     ]);
   }
 
@@ -1333,8 +1359,14 @@ button.good{background:#065f46}
       function v(n) { return (f.querySelector('[data-f="' + n + '"]').value || '').trim(); }
       if (v('botao_destino') && !v('botao_texto')) { toast('Escreve o texto do botão.', 'err'); return; }
       if (v('botao_texto') && !v('botao_destino')) { toast('Escolhe para onde o botão leva.', 'err'); return; }
-      r = await productAction('admin_banner_set_text', { p_id: Number(b.getAttribute('data-banner-text')), p_titulo: v('titulo'), p_texto: v('texto'), p_botao_texto: v('botao_texto'), p_botao_destino: v('botao_destino') });
-      if (r && r.ok) toast('Texto guardado.', 'ok');
+      var ini = v('inicio'), fim = v('fim');
+      if (ini && fim && new Date(fim) <= new Date(ini)) { toast('A data de fim tem de ser depois da data de início.', 'err'); return; }
+      var idb = Number(b.getAttribute('data-banner-text'));
+      r = await productAction('admin_banner_set_text', { p_id: idb, p_titulo: v('titulo'), p_texto: v('texto'), p_botao_texto: v('botao_texto'), p_botao_destino: v('botao_destino') });
+      if (r && r.ok) {
+        r = await productAction('admin_banner_set_schedule', { p_id: idb, p_ativo: f.querySelector('[data-f="ativo"]').checked, p_inicio: ini ? new Date(ini).toISOString() : null, p_fim: fim ? new Date(fim).toISOString() : null });
+        if (r && r.ok) toast('Slide guardado.', 'ok');
+      }
     } else if (b.hasAttribute('data-banner')) {
       r = await productAction('admin_banner_move', { p_id: Number(b.getAttribute('data-banner')), p_dir: Number(b.getAttribute('data-dir')) });
       if (r && r.ok) toast('Ordem guardada.', 'ok');
