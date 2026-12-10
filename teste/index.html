@@ -103,15 +103,6 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       <div class="hq-res" id="hq-res" hidden></div>
     </div>
 
-    <!-- Pacotes Rápidos -->
-    <section class="sec" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h2>Diamantes Free Fire</h2>
-        <span style="font-size:13px;color:var(--pt)">Toque para comprar</span>
-      </div>
-      <div class="quick-grid" id="ff-packs"></div>
-    </section>
-
     <!-- Catálogo de jogos -->
     <section class="sec">
       <input id="q" type="search" hidden tabindex="-1" aria-hidden="true">
@@ -1150,6 +1141,29 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .hq-res{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:6px}
 .view[data-view=inicio] .sec{margin:36px 0}#featured-games .fil{margin:0 0 30px}.hero-search{margin-bottom:6px}.fil-all{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 #sh{top:0;left:0;right:0;bottom:0}
+
+/* ===== Estilo Netflix (Explorar) ===== */
+.hero-wrap{margin:0 -16px}
+.hero-track{padding:0 16px;scroll-padding-left:16px}
+.hero-slide{aspect-ratio:4/3;border-radius:10px;flex-basis:min(88%,560px)}
+@media(min-width:760px){.hero-slide{aspect-ratio:21/9}}
+.hc{padding:56px 18px 18px;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.55) 55%,transparent)}
+.hc h1,.hc h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.08}
+.hero-search{margin-top:16px}
+#games.rows .fil{margin:0 -16px 26px}
+#games.rows .fil-h{padding:0 16px;margin-bottom:8px}
+#games.rows .fil-t{font-size:20px;font-weight:800;letter-spacing:-.01em}
+#games.rows .fil-track{gap:8px;padding:0 16px 6px;scroll-padding-left:16px}
+#games.rows .fil-track .pc{flex:0 0 clamp(128px,36vw,168px);position:relative;background:#000;border:0;border-radius:6px;overflow:hidden;transition:transform .2s}
+#games.rows .fil-track .pc .im{aspect-ratio:3/4;border-radius:0}
+#games.rows .fil-track .pc .bd{z-index:3;position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;gap:2px;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,transparent);color:#fff}
+#games.rows .fil-track .pc small{min-height:0;font-size:11px;color:#c4a6ff}
+#games.rows .fil-track .pc h3{font-size:14px;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#games.rows .fil-track .pc .go{border:0;padding:0;margin:2px 0 0;font-size:12px;color:#e2e8f0}
+@media(hover:hover) and (pointer:fine){#games.rows .fil-track .pc:hover{transform:scale(1.05);border-color:transparent;z-index:2}}
+#games.rows .fil-nav{top:calc(50% - 20px)}
+.cats{padding:12px 0 6px}
+.bar{display:none}
 </style>
 <!-- fim telemóveis antigos -->
 </body>
