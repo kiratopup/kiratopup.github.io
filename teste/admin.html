@@ -1169,7 +1169,9 @@ button.good{background:#065f46}
   // capas que já vêm com o site
   var CAPAS = {
     'ff': 'f6b5e8baa203', 'ff-ass': 'd14e6a8ce0ec', 'ff-pass': '14ce2e81727c', 'pubgm': '604e3cfb8976',
-    'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057'
+    'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057',
+    'blood-strike': 'capa-blood-strike', 'razer-gold': 'capa-razer-gold', 'xbox': 'capa-xbox', 'steam': 'capa-steam',
+    'roblox': 'capa-roblox', 'playstation': 'capa-playstation', 'valorant': 'capa-valorant'
   };
   function imgUrl(path) {
     return path.indexOf('images/') === 0 ? '../' + path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
@@ -1274,7 +1276,7 @@ button.good{background:#065f46}
     var box = $('cover-list');
     box.textContent = '';
     SHOP_GAMES.forEach(function (g) {
-      var original = CAPAS[g.slug] ? 'images/img-' + CAPAS[g.slug] + '.webp' : '';
+      var original = CAPAS[g.slug] ? 'images/' + (CAPAS[g.slug].indexOf('capa-') === 0 ? '' : 'img-') + CAPAS[g.slug] + '.webp' : '';
       var path = g.image_url || original;
       var buttons = [el('button', { type: 'button', cls: 'ghost', text: 'Trocar capa', 'data-cover': String(g.id) })];
       if (g.image_url) buttons.push(el('button', { type: 'button', cls: 'ghost', text: 'Repor original', 'data-cover-reset': String(g.id) }));
