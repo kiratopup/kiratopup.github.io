@@ -1172,7 +1172,7 @@ button.good{background:#065f46}
     'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057'
   };
   function imgUrl(path) {
-    return path.indexOf('images/') === 0 ? path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
+    return path.indexOf('images/') === 0 ? '../' + path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
   }
 
   async function loadBanner() {
