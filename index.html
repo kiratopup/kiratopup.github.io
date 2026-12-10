@@ -921,7 +921,7 @@ raf=requestAnimationFrame(function(){var l=lista();if(!l.length)return;n=Math.mi
 ['pointerup','pointercancel','touchend','mouseleave','focusout'].forEach(function(ev){track.addEventListener(ev,function(){setTimeout(seguir,600);},{passive:true});});
 if(bP)bP.addEventListener('click',function(){ir(n-1);});
 if(bN)bN.addEventListener('click',function(){ir(n+1);});
-function destinoOk(d){d=String(d||'').trim();return /^https:\/\/[^\s]+$/i.test(d)||/^(jogos|pedidos|ajuda|inicio)$/.test(d)||/^jogo:[a-z0-9-]+$/.test(d);}
+function destinoOk(d){d=String(d||'').trim();return /^https:\/\/[^\s]+$/i.test(d)||/^(jogos|pedidos|ajuda|inicio)$/.test(d)||/^(jogo:)?[a-z0-9-]{1,40}$/.test(d);}
 function pad(x){return (x<10?'0':'')+x;}
 // escreve o texto, o botão e o contador de um slide
 function preencher(a,m,k,total){
@@ -950,7 +950,7 @@ var b=e.target.closest('.hero-btn');if(!b)return;
 var d=b.getAttribute('data-d')||'';
 if(/^https:/i.test(d))return;
 e.preventDefault();
-if(/^jogo:/.test(d)){if(window.kiraAbrirJogo)window.kiraAbrirJogo(d.slice(5));return;}
+if(!/^(jogos|pedidos|ajuda|inicio)$/.test(d)){if(window.kiraAbrirJogo)window.kiraAbrirJogo(d.replace(/^jogo:/,''));return;}
 if(d==='jogos'||d==='inicio'){var gj=document.getElementById('games');if(gj)gj.scrollIntoView({behavior:'smooth',block:'start'});return;}
 var g=document.querySelector('[data-goto="'+d+'"],[data-nav="'+d+'"]');if(g)g.click();
 });

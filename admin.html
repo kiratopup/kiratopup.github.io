@@ -251,13 +251,14 @@ button.good{background:#065f46}
     </div>
 
     </div>
-    <div data-view="mais" hidden>
-    <h2>Imagens do site</h2>
+    <div data-view="site" hidden>
+    <h2>Site</h2>
+    <p class="muted img-note">Aqui escolhes o que os clientes veem no site: os slides do banner e as capas dos jogos.</p>
     <details class="sec">
-      <summary><span>Imagens do banner</span><span class="badge" id="banner-count">0</span></summary>
+      <summary><span>Slides do banner</span><span class="badge" id="banner-count">0</span></summary>
       <div class="sec-body">
         <p class="muted img-note">Usa imagens deitadas. As bordas podem ser cortadas. Máximo: 10.</p>
-        <button type="button" class="full add-btn" id="banner-add">+ Adicionar imagem</button>
+        <button type="button" class="full add-btn" id="banner-add">+ Adicionar slide</button>
         <div id="banner-list"></div>
       </div>
     </details>
@@ -269,6 +270,8 @@ button.good{background:#065f46}
       </div>
     </details>
     <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+    <div data-view="mais" hidden>
     <h2>Cópia de segurança</h2>
     <div class="card stack">
       <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
@@ -289,6 +292,7 @@ button.good{background:#065f46}
       <button type="button" data-tab="pedidos" class="on" aria-current="page" aria-label="Pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="tab-pend" hidden></b></button>
       <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Produtos</span></button>
       <button type="button" data-tab="resumo" aria-label="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Resumo</span></button>
+      <button type="button" data-tab="site" aria-label="Site"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Site</span></button>
       <button type="button" data-tab="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>
     </nav>
   </section>
@@ -716,6 +720,7 @@ button.good{background:#065f46}
     'Limite de 10 imagens': 'O banner já tem 10 imagens. Retira uma primeiro.',
     'O banner precisa de uma imagem': 'O banner precisa de pelo menos uma imagem.',
     'Imagem nao encontrada': 'Esta imagem já não está no banner.',
+    'Datas invalidas': 'A data de fim tem de ser depois da data de início.',
     'Imagem invalida': 'A imagem não foi aceite. Tenta outra vez.'
   };
   var busy = false;
@@ -1146,7 +1151,9 @@ button.good{background:#065f46}
   // capas que já vêm com o site
   var CAPAS = {
     'ff': 'f6b5e8baa203', 'ff-ass': 'd14e6a8ce0ec', 'ff-pass': '14ce2e81727c', 'pubgm': '604e3cfb8976',
-    'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057'
+    'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057',
+    'blood-strike': 'capa-blood-strike', 'razer-gold': 'capa-razer-gold', 'xbox': 'capa-xbox', 'steam': 'capa-steam',
+    'roblox': 'capa-roblox', 'playstation': 'capa-playstation', 'valorant': 'capa-valorant'
   };
   function imgUrl(path) {
     return path.indexOf('images/') === 0 ? path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
@@ -1154,7 +1161,7 @@ button.good{background:#065f46}
 
   async function loadBanner() {
     try {
-      var r = await db.from('banner_images').select('id,path,inteira,sort_order').eq('removed', false).order('sort_order').order('id');
+      var r = await db.from('banner_images').select('id,path,inteira,sort_order,titulo,texto,botao_texto,botao_destino,ativo,inicio,fim').eq('removed', false).order('sort_order').order('id');
       if (r.error) throw r.error;
       BANNER = r.data || [];
     } catch (e) {
@@ -1181,18 +1188,77 @@ button.good{background:#065f46}
       box.appendChild(el('div', { cls: 'p-row' }, [
         el('div', { cls: 'img-row' }, [
           el('img', { src: imgUrl(b.path), alt: 'Imagem ' + (i + 1), loading: 'lazy', cls: b.inteira ? 'inteira' : '' }),
-          el('strong', { text: 'Imagem ' + (i + 1) })
+          el('div', {}, [el('strong', { text: 'Slide ' + (i + 1) }), el('div', { cls: 'muted img-note', text: estadoSlide(b) })])
         ]),
-        el('div', { cls: 'row' }, [up, down, out])
+        el('div', { cls: 'row' }, [up, down, out]),
+        el('details', { cls: 'sec slide-edit' }, [el('summary', { text: 'Editar texto, botão e datas' }), slideForm(b)])
       ]));
     });
+  }
+
+  // destino do botão: valores antigos (ex.: "ff") passam a "jogo:ff"
+  function destinoAtual(d) { d = d || ''; return /^(|jogos|pedidos|ajuda|inicio)$/.test(d) || /^(jogo:|https:)/.test(d) ? d : 'jogo:' + d; }
+  function destinos() {
+    var l = [['', 'Sem botão'], ['jogos', 'Descer até aos jogos'], ['pedidos', 'Abrir a aba Pedidos'], ['ajuda', 'Abrir a aba Ajuda']];
+    SHOP_GAMES.forEach(function (g) { l.push(['jogo:' + g.slug, 'Abrir ' + g.name]); });
+    return l;
+  }
+  function paraLocal(iso) {
+    if (!iso) return '';
+    var d = new Date(iso); if (isNaN(d)) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function estadoSlide(b) {
+    var agora = Date.now();
+    function d(x) { return new Date(x).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }); }
+    if (b.ativo === false) return 'Desligado: não aparece no site';
+    if (b.inicio && new Date(b.inicio).getTime() > agora) return 'Agendado: começa a ' + d(b.inicio);
+    if (b.fim && new Date(b.fim).getTime() < agora) return 'Terminado a ' + d(b.fim) + ': não aparece';
+    return 'A aparecer no site' + (b.fim ? ' até ' + d(b.fim) : '');
+  }
+
+  function slideForm(b) {
+    function campo(nome, rotulo, max, valor) {
+      var i = el('input', { type: 'text', maxlength: String(max), 'data-f': nome, 'aria-label': rotulo, placeholder: rotulo + ' (opcional, até ' + max + ')' });
+      i.value = valor || '';
+      return i;
+    }
+    var atual = destinoAtual(b.botao_destino);
+    var lista = destinos();
+    if (!lista.some(function (d) { return d[0] === atual; })) lista.push([atual, atual.indexOf('https:') === 0 ? 'Link: ' + atual : atual]);
+    var sel = el('select', { 'data-f': 'botao_destino', 'aria-label': 'Destino do botão' }, lista.map(function (d) {
+      var o = el('option', { value: d[0], text: d[1] });
+      if (atual === d[0]) o.selected = true;
+      return o;
+    }));
+    var ativo = el('input', { type: 'checkbox', 'data-f': 'ativo', 'aria-label': 'Slide ativo' });
+    ativo.checked = b.ativo !== false;
+    ativo.style.width = 'auto';
+    function data(nome, rotulo, valor) {
+      var i = el('input', { type: 'datetime-local', 'data-f': nome, 'aria-label': rotulo });
+      i.value = paraLocal(valor);
+      return el('label', { cls: 'muted img-note' }, [document.createTextNode(rotulo + ' (opcional)'), i]);
+    }
+    return el('div', { cls: 'slide-txt', 'data-slide': String(b.id) }, [
+      el('p', { cls: 'muted img-note', text: 'Texto deste slide. Escreve só campanhas e condições reais. Vazio = só a imagem.' }),
+      campo('titulo', 'Título', 60, b.titulo),
+      campo('texto', 'Descrição', 120, b.texto),
+      campo('botao_texto', 'Texto do botão', 24, b.botao_texto),
+      sel,
+      el('label', { cls: 'muted img-note' }, [ativo, document.createTextNode(' Slide ativo (aparece no site)')]),
+      data('inicio', 'Começa em', b.inicio),
+      data('fim', 'Termina em', b.fim),
+      el('button', { type: 'button', cls: 'full', 'data-banner-text': String(b.id), text: 'Guardar slide' })
+    ]);
   }
 
   function renderCovers() {
     var box = $('cover-list');
     box.textContent = '';
     SHOP_GAMES.forEach(function (g) {
-      var original = CAPAS[g.slug] ? 'images/img-' + CAPAS[g.slug] + '.webp' : '';
+      var original = CAPAS[g.slug] ? 'images/' + (CAPAS[g.slug].indexOf('capa-') === 0 ? '' : 'img-') + CAPAS[g.slug] + '.webp' : '';
       var path = g.image_url || original;
       var buttons = [el('button', { type: 'button', cls: 'ghost', text: 'Trocar capa', 'data-cover': String(g.id) })];
       if (g.image_url) buttons.push(el('button', { type: 'button', cls: 'ghost', text: 'Repor original', 'data-cover-reset': String(g.id) }));
@@ -1285,7 +1351,20 @@ button.good{background:#065f46}
     var b = ev.target.closest('button');
     if (!b || busy || sending) return;
     var r;
-    if (b.hasAttribute('data-banner')) {
+    if (b.hasAttribute('data-banner-text')) {
+      var f = b.closest('.slide-txt');
+      function v(n) { return (f.querySelector('[data-f="' + n + '"]').value || '').trim(); }
+      if (v('botao_destino') && !v('botao_texto')) { toast('Escreve o texto do botão.', 'err'); return; }
+      if (v('botao_texto') && !v('botao_destino')) { toast('Escolhe para onde o botão leva.', 'err'); return; }
+      var ini = v('inicio'), fim = v('fim');
+      if (ini && fim && new Date(fim) <= new Date(ini)) { toast('A data de fim tem de ser depois da data de início.', 'err'); return; }
+      var idb = Number(b.getAttribute('data-banner-text'));
+      r = await productAction('admin_banner_set_text', { p_id: idb, p_titulo: v('titulo'), p_texto: v('texto'), p_botao_texto: v('botao_texto'), p_botao_destino: v('botao_destino') });
+      if (r && r.ok) {
+        r = await productAction('admin_banner_set_schedule', { p_id: idb, p_ativo: f.querySelector('[data-f="ativo"]').checked, p_inicio: ini ? new Date(ini).toISOString() : null, p_fim: fim ? new Date(fim).toISOString() : null });
+        if (r && r.ok) toast('Slide guardado.', 'ok');
+      }
+    } else if (b.hasAttribute('data-banner')) {
       r = await productAction('admin_banner_move', { p_id: Number(b.getAttribute('data-banner')), p_dir: Number(b.getAttribute('data-dir')) });
       if (r && r.ok) toast('Ordem guardada.', 'ok');
     } else if (b.hasAttribute('data-banner-remove')) {
