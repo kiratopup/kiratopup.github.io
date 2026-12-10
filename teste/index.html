@@ -513,7 +513,13 @@ return '<button class="pc card-fade" data-id="'+g.id+'" aria-label="Abrir '+g.na
 +'<div class="bd"><small>'+tag+'</small><h3>'+g.name+'</h3>'
 +'<div class="go">'+priceText+'</div></div></button>';
 };
-if(rows){gamesEl.className='rows';gamesEl.innerHTML=linhasHtml(list,cardHtml);}else{gamesEl.className='grid';gamesEl.innerHTML=list.map(cardHtml).join('');}
+if(rows){
+var novos=list.filter(function(g){return g.tag==='Novo'&&!g.soon;});
+var resto=list.filter(function(g){return novos.indexOf(g)<0;});
+gamesEl.className='rows';
+gamesEl.innerHTML=(novos.length?'<section class="fil" aria-label="Novos"><div class="fil-h"><h2 class="fil-t">Novos</h2></div><div class="fil-track">'+novos.map(cardHtml).join('')+'</div></section>':'')
++(resto.length?'<h2 class="fil-t fil-todos">'+(novos.length?'Todos os jogos':'Jogos')+'</h2><div class="grid">'+resto.map(cardHtml).join('')+'</div>':'');
+}else{gamesEl.className='grid';gamesEl.innerHTML=list.map(cardHtml).join('');}
 observeFade();
 }
 window.kiraAbrirJogo=function(id){openSheet(id);};
@@ -1154,16 +1160,18 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 #games.rows .fil-h{padding:0 16px;margin-bottom:8px}
 #games.rows .fil-t{font-size:20px;font-weight:800;letter-spacing:-.01em}
 #games.rows .fil-track{gap:8px;padding:0 16px 6px;scroll-padding-left:16px}
-#games.rows .fil-track .pc{flex:0 0 clamp(128px,36vw,168px);position:relative;background:#000;border:0;border-radius:6px;overflow:hidden;transition:transform .2s}
-#games.rows .fil-track .pc .im{aspect-ratio:3/4;border-radius:0}
-#games.rows .fil-track .pc .bd{z-index:3;position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;gap:2px;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,transparent);color:#fff}
-#games.rows .fil-track .pc small{min-height:0;font-size:11px;color:#c4a6ff}
-#games.rows .fil-track .pc h3{font-size:14px;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#games.rows .fil-track .pc .go{border:0;padding:0;margin:2px 0 0;font-size:12px;color:#e2e8f0}
-@media(hover:hover) and (pointer:fine){#games.rows .fil-track .pc:hover{transform:scale(1.05);border-color:transparent;z-index:2}}
+#games .pc{flex:0 0 clamp(128px,36vw,168px);position:relative;background:#000;border:0;border-radius:6px;overflow:hidden;transition:transform .2s}
+#games .pc .im{aspect-ratio:3/4;border-radius:0}
+#games .pc .bd{z-index:3;position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;gap:2px;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,transparent);color:#fff}
+#games .pc small{min-height:0;font-size:11px;color:#c4a6ff}
+#games .pc h3{font-size:14px;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#games .pc .go{border:0;padding:0;margin:2px 0 0;font-size:12px;color:#e2e8f0}
+@media(hover:hover) and (pointer:fine){#games .pc:hover{transform:scale(1.05);border-color:transparent;z-index:2}}
 #games.rows .fil-nav{top:calc(50% - 20px)}
-.cats{padding:12px 0 6px}
+.cats{padding:16px 0 14px}
 .bar{display:none}
+#games .grid,#games.grid{grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:900px){#games .grid,#games.grid{grid-template-columns:repeat(5,1fr)}}
+.fil-todos{font-size:20px;font-weight:800;margin:6px 0 10px}#games .grid .pc,#games.grid .pc{flex:none}
 </style>
 <!-- fim telemóveis antigos -->
 </body>
