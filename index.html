@@ -742,6 +742,7 @@ return r.data;
 })
 .then(function(data){
 order.code=data.order_code;
+order.token=data.tracking_token||null;
 order.total=Number(data.price_mt);
 if(window.turnstile)window.turnstile.reset();
 shBack.disabled=false;
@@ -779,7 +780,7 @@ if(!window.db)return;
 var INDEX={pendente:1,pago:2,entregue:3,cancelado:4};
 loadOrders().slice(0,20).forEach(function(o){
 if(!/^KT-/.test(o.code||''))return;
-window.db.rpc('track_order',{code:o.code}).then(function(r){
+(o.token?window.db.rpc('track_order_token',{p_token:o.token}):window.db.rpc('track_order',{code:o.code})).then(function(r){
 if(r.error){console.warn('Supabase:',r.error);return;}
 var row=r.data&&r.data[0];
 if(!row||!INDEX[row.status])return;
