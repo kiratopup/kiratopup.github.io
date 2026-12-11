@@ -547,7 +547,8 @@ var shNext=$('#sh-next'),shBack=$('#sh-back'),shPay=$('#sh-pay');
 var sumPack=$('#sum-pack'),sumId=$('#sum-id'),sumTotal=$('#sum-total');
 var pgDots=$$('#sh-pg i');
 var state={game:null,pack:null,playerId:'',zoneId:'',pay:null,step:1};
-function idOk(){if(state.game&&state.game.riot)return /^[^#\s][^#]{1,15}#[A-Za-z0-9]{3,5}$/.test(state.playerId);return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
+function ffIdOk(v){return /^[0-9]{8,12}$/.test(v)&&!/^([0-9])\1+$/.test(v)&&'01234567890123456789'.indexOf(v)<0&&'98765432109876543210'.indexOf(v)<0;}
+function idOk(){if(state.game&&/^ff(-ass|-pass)?$/.test(state.game.id))return ffIdOk(state.playerId);if(state.game&&state.game.riot)return /^[^#\s][^#]{1,15}#[A-Za-z0-9]{3,5}$/.test(state.playerId);return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
 function showStep(n){
 state.step=n;
 var tb=$('#turnstile-box');if(tb)tb.classList.toggle('espera',n!==3);
