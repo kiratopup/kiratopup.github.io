@@ -364,7 +364,7 @@ var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:rel
 if(g.img){
 // se a capa nova falhar, volta à capa original
 var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
-return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else{this.style.display=\'none\';this.nextElementSibling.hidden=false}">' + emoji.replace('<span ','<span hidden ');
+return '<img src="'+g.img+'"'+reserva+' alt="" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else if(!this.getAttribute(\'data-t\')){this.setAttribute(\'data-t\',1);var s=this;setTimeout(function(){s.src=s.src},1500)}else{this.style.display=\'none\';this.nextElementSibling.hidden=false}">' + emoji.replace('<span ','<span hidden ');
 }
 return emoji;
 }
@@ -434,7 +434,9 @@ openSheet('ff',+b.getAttribute('data-ff'));
 });
 }
 var fadeIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');fadeIO.unobserve(e.target);}});},{threshold:0.1}):null;
-function observeFade(){[].forEach.call(document.querySelectorAll('.card-fade:not(.in)'),function(c){if(fadeIO)fadeIO.observe(c);else c.classList.add('in');});}
+function observeFade(){[].forEach.call(document.querySelectorAll('.card-fade:not(.in)'),function(c){if(fadeIO)fadeIO.observe(c);else c.classList.add('in');});
+// telemóveis fracos: se o observador falhar, os cartões aparecem na mesma
+setTimeout(function(){[].forEach.call(document.querySelectorAll('.card-fade:not(.in)'),function(c){c.classList.add('in');});},2500);}
 function renderFeatured(){
 var el=$('#featured-games');
 if(!el)return;
@@ -1114,7 +1116,7 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .sum div.sum-main{background:rgba(124,58,237,.2)}
 .pack-tile:hover{background:rgba(124,58,237,.12)}
 }
-.pc .im img,.featured-card .im img,.hd .im img,.hero-slides img,.hero-slides{top:0;left:0}
+.pc .im img,.featured-card .im img,.hd .im img,.hero-slides img,.hero-slides,.hero-slide img.hs{top:0;left:0}
 .hero-banner{overflow:visible}.hero-slides{border-radius:inherit}.hero-content{border-radius:0 0 var(--r) var(--r)}
 .hero-search{position:absolute;top:10px;left:10px;right:10px;z-index:6}.hero-search input{width:100%;min-height:44px;border-radius:12px;background:rgba(15,10,28,.72);color:#fff;border:1px solid rgba(255,255,255,.28);padding:0 14px;font-size:16px}.hero-search input::placeholder{color:#d8cdf5}
 .hq-res{margin-top:6px;background:var(--card);color:var(--t);border:1px solid var(--el);border-radius:12px;overflow:hidden;max-height:60vh;overflow-y:auto}
