@@ -930,13 +930,20 @@ var tT=f0.querySelector('h1').textContent,tP=f0.querySelector('p').textContent;
 var calmo=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var n=0,timer=null,pausa=false,raf=0;
 function lista(){return track.querySelectorAll('.hero-slide');}
-function ir(i){var l=lista();if(!l.length)return;i=(i+l.length)%l.length;n=i;track.scrollTo({left:l[i].offsetLeft,behavior:calmo?'auto':'smooth'});}
+function marcar(){[].forEach.call(lista(),function(s,k){s.classList.toggle('on',k===n);});track.classList.add('fx');}
+function ir(i){var l=lista();if(!l.length)return;i=(i+l.length)%l.length;
+// do último para o primeiro: esbate em vez de correr o banner todo para trás
+var volta=!calmo&&Math.abs(i-n)>1;n=i;
+function mover(b){track.scrollTo({left:l[i].offsetLeft,behavior:b});marcar();}
+if(!volta)return mover(calmo?'auto':'smooth');
+track.style.opacity='0';
+setTimeout(function(){mover('auto');track.style.opacity='';},300);}
 function auto(){clearInterval(timer);if(calmo||pausa||lista().length<2)return;timer=setInterval(function(){if(!document.hidden&&!pausa)ir(n+1);},5000);}
 function parar(){pausa=true;clearInterval(timer);}
 function seguir(){pausa=false;auto();}
 track.addEventListener('scroll',function(){
 cancelAnimationFrame(raf);
-raf=requestAnimationFrame(function(){var l=lista();if(!l.length)return;n=Math.min(l.length-1,Math.round(track.scrollLeft/(l[0].offsetWidth+12)));});
+raf=requestAnimationFrame(function(){var l=lista();if(!l.length)return;n=Math.min(l.length-1,Math.round(track.scrollLeft/(l[0].offsetWidth+12)));marcar();});
 },{passive:true});
 ['pointerdown','touchstart','mouseenter','focusin'].forEach(function(ev){track.addEventListener(ev,parar,{passive:true});});
 ['pointerup','pointercancel','touchend','mouseleave','focusout'].forEach(function(ev){track.addEventListener(ev,function(){setTimeout(seguir,600);},{passive:true});});
@@ -992,7 +999,7 @@ for(var k=1;k<total;k++)track.appendChild(fazSlide(imgs[k],k,total));
 track.textContent='';
 imgs.forEach(function(im,k){track.appendChild(fazSlide(im,k,total));});
 }
-n=0;track.scrollLeft=0;
+n=0;track.scrollLeft=0;marcar();
 if(bP)bP.hidden=total<2;if(bN)bN.hidden=total<2;
 auto();
 }
@@ -1184,6 +1191,10 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .hero-slide img.hs,.hero-slide img.hs.logo{position:static;width:100%;height:190px;height:clamp(170px,52vw,300px);flex:none;object-fit:contain;object-position:50% 50%;padding:0;opacity:1}
 .hc{padding:10px 14px 14px;background:none}
 .hc h1,.hc h2{font-size:20px}
+.hero-track{transition:opacity .3s ease}
+.hero-track.fx .hero-slide{transition:opacity .6s ease,transform .6s cubic-bezier(.22,.8,.3,1);opacity:.4;transform:scale(.94)}
+.hero-track.fx .hero-slide.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.hero-track,.hero-track.fx .hero-slide{transition:none}}
 </style>
 </body>
 </html>
