@@ -1001,31 +1001,37 @@ function depoisDasCapas(seguir){
 var capas=document.querySelectorAll('#games img');
 var faltam=capas.length,feito=false;
 function acabar(){if(feito)return;feito=true;clearTimeout(limite);seguir();}
-var limite=setTimeout(acabar,20000);
+var limite=setTimeout(acabar,6000);
 if(!faltam)return acabar();
 function uma(){if(--faltam===0)acabar();}
 [].forEach.call(capas,function(c){var im=new Image();im.onload=uma;im.onerror=uma;im.src=c.getAttribute('src');});
 }
 // carrega tudo antes de trocar; uma imagem que falhe fica de fora
 function preparar(linhas){
-var prontas=[],faltam=0,feito=false,limite=null;
-function acabar(){
-if(feito)return;feito=true;clearTimeout(limite);
-var boas=prontas.filter(Boolean);
-if(boas.length)trocar(boas);
-}
-linhas.forEach(function(x,k){
+// mostra o banner assim que a 1.ª imagem chega; as outras carregam depois
+var imgs=[];
+linhas.forEach(function(x){
 var url=caminho(String(x.path||''));
 if(!url)return;
-faltam++;
 var im=new Image();
-im.alt='';im.decoding='async';im._m=x;im.className='hs'+(x.inteira?' logo':'');
-im.onload=function(){prontas[k]=im;if(--faltam===0)acabar();};
-im.onerror=function(){if(--faltam===0)acabar();};
-im.setAttribute('src',url);
+im.alt='';im.decoding='async';im._m=x;im._url=url;im.className='hs'+(x.inteira?' logo':'');
+imgs.push(im);
 });
-// com internet muito lenta, não troca por uma lista incompleta
-limite=setTimeout(function(){feito=true;},30000);
+function tentar(){
+var im=imgs[0];
+if(!im)return;
+im.onerror=function(){imgs.shift();tentar();};
+im.onload=function(){
+im.onload=im.onerror=null;
+imgs.slice(1).forEach(function(o){
+o.onerror=function(){var sl=o.parentNode;if(sl&&sl.parentNode)sl.parentNode.removeChild(sl);};
+o.setAttribute('src',o._url);
+});
+trocar(imgs);
+};
+im.setAttribute('src',im._url);
+}
+tentar();
 }
 document.addEventListener('DOMContentLoaded',function(){
 if(!window.db)return;
@@ -1169,5 +1175,15 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .bar{display:none}
 </style>
 <!-- fim telemóveis antigos -->
+<!-- KIRA: imagens inteiras (v1) -->
+<style>
+#games .pc .im img{object-fit:contain!important}
+#games.rows .fil-track .pc .im{aspect-ratio:1/1}
+#games.rows .fil-track .pc .bd{position:static;padding:8px 8px 10px;background:none}
+.hero-slide{aspect-ratio:auto;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.hero-slide img.hs,.hero-slide img.hs.logo{position:static;width:100%;height:190px;height:clamp(170px,52vw,300px);flex:none;object-fit:contain;object-position:50% 50%;padding:0;opacity:1}
+.hc{padding:10px 14px 14px;background:none}
+.hc h1,.hc h2{font-size:20px}
+</style>
 </body>
 </html>
