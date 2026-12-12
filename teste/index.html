@@ -447,11 +447,11 @@ var novos=lista.filter(function(g){return g.tag==='Novo'&&!g.soon;});
 function carta(g){
 var v=g.packs.map(function(p){return p.p;}).filter(function(p){return p>0;});
 var m=v.length?Math.min.apply(null,v):0;
-return '<button type="button" class="featured-card" data-featured="'+g.id+'"><div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div><div class="bd"><h3>'+g.name+'</h3><small>'+(m>0?'Desde '+fmtMZN(m):'A confirmar')+'</small></div></button>';
+return '<button type="button" class="featured-card" data-featured="'+esc(g.id)+'"><div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div><div class="bd"><h3>'+esc(g.name)+'</h3><small>'+(m>0?'Desde '+fmtMZN(m):'A confirmar')+'</small></div></button>';
 }
 function fila(nome,l,todos){
 if(!l.length)return '';
-return '<section class="fil" aria-label="'+nome+'"><div class="fil-h"><h2 class="fil-t">'+nome+'</h2>'+(todos?'<button type="button" class="fil-all" data-goto="jogos">Ver todos</button>':'')+'</div><div class="fil-track">'+l.map(carta).join('')+'</div></section>';
+return '<section class="fil" aria-label="'+esc(nome)+'"><div class="fil-h"><h2 class="fil-t">'+esc(nome)+'</h2>'+(todos?'<button type="button" class="fil-all" data-goto="jogos">Ver todos</button>':'')+'</div><div class="fil-track">'+l.map(carta).join('')+'</div></section>';
 }
 el.innerHTML=fila('Jogos',lista,true)+fila('Novos',novos,false);
 el.addEventListener('click',function(e){
@@ -476,8 +476,8 @@ pôr(g.sec||SEC_CAT[g.cat]||'Mais jogos',g,g.sec?'':g.cat);
 ordem.sort(function(a,b){var i=SEC_ORD.indexOf(a),j=SEC_ORD.indexOf(b);return (i<0?99:i)-(j<0?99:j);});
 return ordem.map(function(nome,k){
 var gr=grupos[nome];
-var todos=gr.cat&&document.querySelector('#cats button[data-cat="'+gr.cat+'"]')?'<button type="button" class="fil-all" data-cat="'+gr.cat+'">Ver todos</button>':'';
-return '<section class="fil" aria-label="'+nome+'"><div class="fil-h"><h2 class="fil-t">'+nome+'</h2>'+todos+'</div>'
+var todos=gr.cat&&document.querySelector('#cats button[data-cat="'+gr.cat+'"]')?'<button type="button" class="fil-all" data-cat="'+esc(gr.cat)+'">Ver todos</button>':'';
+return '<section class="fil" aria-label="'+esc(nome)+'"><div class="fil-h"><h2 class="fil-t">'+esc(nome)+'</h2>'+todos+'</div>'
 +'<div class="fil-box"><button type="button" class="fil-nav prev" aria-label="Anterior" hidden>‹</button>'
 +'<div class="fil-track" tabindex="-1">'+gr.jogos.map(cardHtml).join('')+'</div>'
 +'<button type="button" class="fil-nav next" aria-label="Seguinte">›</button></div></section>';
@@ -509,9 +509,9 @@ var validP = g.packs.map(function(p){return p.p;}).filter(function(p){return p >
 var min = validP.length ? Math.min.apply(null, validP) : 0;
 var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) + ' →' : 'A confirmar →';
 var tag = g.tag || '&nbsp;';
-return '<button class="pc card-fade" data-id="'+g.id+'" aria-label="Abrir '+g.name+'">'
+return '<button class="pc card-fade" data-id="'+esc(g.id)+'" aria-label="Abrir '+esc(g.name)+'">'
 +'<div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div>'
-+'<div class="bd"><small>'+tag+'</small><h3>'+g.name+'</h3>'
++'<div class="bd"><small>'+(g.tag?esc(g.tag):tag)+'</small><h3>'+esc(g.name)+'</h3>'
 +'<div class="go">'+priceText+'</div></div></button>';
 };
 if(rows){gamesEl.className='rows';gamesEl.innerHTML=linhasHtml(list,cardHtml);}else{gamesEl.className='grid';gamesEl.innerHTML=list.map(cardHtml).join('');}
@@ -634,7 +634,7 @@ shImg.innerHTML=packVisual(g);
 }
 resetState(g);
 shPacks.innerHTML=g.packs.map(function(p,i){
-return '<button class="po" data-i="'+i+'"><span>'+packLabel(g,p)+'</span><b>'+fmtMZN(p.p)+'</b></button>';
+return '<button class="po" data-i="'+i+'"><span>'+esc(packLabel(g,p))+'</span><b>'+fmtMZN(p.p)+'</b></button>';
 }).join('');
 if(typeof preselect==='number'){
 var target=shPacks.querySelector('[data-i="'+preselect+'"]');
