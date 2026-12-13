@@ -1,3 +1,12 @@
+/* capa que falha: tenta a original, repete uma vez e depois mostra o emoji (sem código inline, por causa da CSP) */
+document.addEventListener('error',function(e){
+var i=e.target;
+if(!i||i.tagName!=='IMG'||!i.hasAttribute('data-capa'))return;
+var o=i.getAttribute('data-original');
+if(o){i.removeAttribute('data-original');i.src=o;}
+else if(!i.getAttribute('data-t')){i.setAttribute('data-t',1);setTimeout(function(){i.src=i.src;},1500);}
+else{i.style.display='none';if(i.nextElementSibling)i.nextElementSibling.hidden=false;}
+},true);
 /* KIRA TOP UP — lógica principal: catálogo, pesquisa, checkout, pedidos, tema */
 (function(){
 'use strict';
@@ -40,7 +49,7 @@ var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:rel
 if(g.img){
 // se a capa nova falhar, volta à capa original
 var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
-return '<img src="'+g.img+'"'+reserva+' alt="" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="var o=this.getAttribute(\'data-original\');if(o){this.removeAttribute(\'data-original\');this.src=o}else if(!this.getAttribute(\'data-t\')){this.setAttribute(\'data-t\',1);var s=this;setTimeout(function(){s.src=s.src},1500)}else{this.style.display=\'none\';this.nextElementSibling.hidden=false}">' + emoji.replace('<span ','<span hidden ');
+return '<img src="'+g.img+'"'+reserva+' alt="" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" data-capa="1">' + emoji.replace('<span ','<span hidden ');
 }
 return emoji;
 }
