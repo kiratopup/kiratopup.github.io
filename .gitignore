@@ -1,0 +1,18 @@
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editores
+.vscode/
+.idea/
+*.swp
+
+# ficheiros de trabalho (não publicar)
+*.zip
+*.bak
+*.tmp
+*.log
+node_modules/
+.env
+.env.*
