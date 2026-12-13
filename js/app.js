@@ -90,7 +90,7 @@ if(name==='pedidos')refreshStatus();
 $$('nav.bot button').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-nav'));});});
 $$('nav.top button').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-top'));});});
 $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-goto'));});});
-var initialView=localStorage.getItem(STORE_VIEW)||'inicio';
+var initialView='inicio'; // abre sempre em Explorar
 showView(initialView);
 function renderFFQuick(){
 var ffPacksEl=$('#ff-packs');
