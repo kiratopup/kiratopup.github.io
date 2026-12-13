@@ -319,3 +319,12 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 [data-view=ajuda] .fa{background:none;border:0;border-bottom:1px solid var(--el);border-radius:0;margin:0;box-shadow:none}
 [data-view=ajuda] .fa summary{padding:14px 0}
 [data-view=ajuda] .fa p{padding-left:0;padding-right:0}
+
+/* Resumo compacto no passo do pagamento */
+.sum.sum3{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:end;padding:14px}
+.sum.sum3 div.sum-main{text-align:left;margin:0;padding:0;border:0;background:none;min-width:0}
+.sum.sum3 div.sum-main span{font-size:14px;font-weight:500;color:var(--m)}
+.sum.sum3 div.sum-preco{display:block;text-align:right;border:0;padding:0}
+.sum.sum3 div.sum-preco span{display:block;font-size:14px}
+.sum.sum3 div.sum-preco b{font-size:22px;font-weight:800;white-space:nowrap}
+.sum.sum3 div.sum-idl{grid-column:1/-1;font-size:15px;font-weight:400;border:0;border-top:1px solid var(--el);margin-top:12px;padding:10px 0 0}
