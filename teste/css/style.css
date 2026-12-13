@@ -312,3 +312,10 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .fil-track .pc{flex:0 0 150px}
 #games.rows .fil-track .pc{flex:0 0 140px}
 }
+
+/* TESTE: Ajuda mais simples */
+[data-view=ajuda] .passos{margin:0;padding-left:20px;line-height:1.6}
+[data-view=ajuda] .passos li{margin-bottom:6px}
+[data-view=ajuda] .fa{background:none;border:0;border-bottom:1px solid var(--el);border-radius:0;margin:0;box-shadow:none}
+[data-view=ajuda] .fa summary{padding:14px 0}
+[data-view=ajuda] .fa p{padding-left:0;padding-right:0}
