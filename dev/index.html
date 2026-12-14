@@ -16,6 +16,9 @@ label{display:block;margin:14px 0 6px}
 select,input,button,a.btn{box-sizing:border-box;width:100%;padding:14px;border-radius:10px;border:1px solid #3b3547;background:#1c1824;color:inherit;font:inherit}
 button,a.btn{display:block;margin-top:14px;background:#6d3fd1;border:0;text-align:center;text-decoration:none;font-weight:600}
 button:disabled{opacity:.5}
+.metodos{display:flex;gap:10px}
+.metodos label{flex:1;margin:0;padding:14px;border:2px solid #3b3547;border-radius:10px;text-align:center;font-weight:700}
+.metodos input{width:auto;margin-right:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -26,13 +29,20 @@ button:disabled{opacity:.5}
 <section id="compra">
   <label for="pacote">Pacote</label><select id="pacote"></select>
   <label for="jogador">ID do jogador</label><input id="jogador" inputmode="numeric" maxlength="12" placeholder="ex.: 123456789">
-  <button id="comprar" disabled>Comprar (teste)</button>
+  <label>Forma de pagamento</label>
+  <div class="metodos">
+    <label style="color:#ff6b6b"><input type="radio" name="metodo" value="mpesa" checked>M-Pesa</label>
+    <label style="color:#ffa04d"><input type="radio" name="metodo" value="emola">e-Mola</label>
+  </div>
+  <label for="numero">Número que vai pagar</label><input id="numero" type="tel" inputmode="numeric" maxlength="12" placeholder="84 123 4567">
+  <button id="comprar" disabled>Pagar (teste)</button>
 </section>
 <section id="pedido" hidden>
   <p>Pedido <b id="codigo"></b></p>
   <p>Estado: <b id="estado"></b></p>
-  <a class="btn" id="epay" rel="noopener noreferrer" target="_blank" hidden>Pagar na ePay</a>
-  <button id="simular" hidden>Simular pagamento</button>
+  <p id="aviso" hidden></p>
+  <button id="repetir" hidden>Tentar outra vez</button>
+  <button id="simular" hidden>Simular PIN confirmado</button>
   <button id="novo">Novo pedido</button>
 </section>
 <p id="erro" role="alert"></p>
@@ -71,10 +81,11 @@ function mostrar(){
   if (!pedido) return;
   $("codigo").textContent = pedido.code;
   $("estado").textContent = NOMES[pedido.status] || pedido.status;
-  const espera = pedido.status === "awaiting_payment";
-  const link = pedido.url && pedido.url.startsWith("https://checkout.epay.co.mz/");
-  $("epay").hidden = !(espera && link); if (link) $("epay").href = pedido.url;
-  $("simular").hidden = !(espera && pedido.simulated);
+  const espera = pedido.status === "awaiting_payment", falhou = pedido.payment === "failed";
+  $("aviso").hidden = !espera;
+  $("aviso").textContent = falhou ? "O pagamento não passou." : "📲 Confirma o pagamento no teu celular com o PIN." + (pedido.simulated ? " (simulado)" : "");
+  $("repetir").hidden = !(espera && falhou);
+  $("simular").hidden = !(espera && !falhou && pedido.simulated);
 }
 async function actualizar(){
   clearTimeout(relogio);
@@ -82,22 +93,36 @@ async function actualizar(){
   try {
     const codigo = pedido.code, d = await loja({action:"status", order_code:codigo});
     if (!pedido || pedido.code !== codigo) return;
-    pedido.status = d.status; guarda.set("kira-dev-pedido", pedido); mostrar(); erro();
+    pedido.status = d.status; pedido.payment = d.payment; guarda.set("kira-dev-pedido", pedido); mostrar(); erro();
   } catch (e) { erro(e); if (e.status === 404 || e.status === 401) return; }
   relogio = setTimeout(actualizar, 3000);
 }
 
+const metodo = () => document.querySelector("input[name=metodo]:checked").value;
+const numero = () => $("numero").value.replace(/\s/g, "").replace(/^\+?258/, "");
+let dados;
+async function cobrar(codigo, estado){
+  const p = await loja({action:"pay", order_code:codigo, ...dados});
+  pedido = {code:codigo, status:estado, payment:"pending", simulated:p.simulated};
+  guarda.set("kira-dev-pedido", pedido); mostrar(); actualizar();
+}
 $("comprar").onclick = async () => {
   const jogador = $("jogador").value.trim();
   if (!/^\d{5,12}$/.test(jogador)) return erro(new Error("ID: 5 a 12 números."));
+  dados = {method: metodo(), phone: numero()};
+  const certo = dados.method === "mpesa" ? /^8[45]\d{7}$/ : /^8[67]\d{7}$/;
+  if (!certo.test(dados.phone)) return erro(new Error("Número errado. M-Pesa: 84 ou 85. e-Mola: 86 ou 87."));
   $("comprar").disabled = true; erro();
   try {
-    const o = await loja({action:"order", product_id:Number($("pacote").value), player_id:jogador});
-    const p = await loja({action:"pay", order_code:o.order.order_code});
-    pedido = {code:o.order.order_code, status:o.order.status, url:p.payment_url, simulated:p.simulated};
-    guarda.set("kira-dev-pedido", pedido); mostrar(); actualizar();
+    const o = await loja({action:"order", product_id:Number($("pacote").value), player_id:jogador, method:dados.method});
+    await cobrar(o.order.order_code, o.order.status);
   } catch (e) { erro(e); }
   $("comprar").disabled = false;
+};
+$("repetir").onclick = async () => {
+  erro();
+  if (!dados) return $("novo").click();
+  try { await cobrar(pedido.code, pedido.status); } catch (e) { erro(e); }
 };
 $("simular").onclick = async () => {
   $("simular").disabled = true; erro();
