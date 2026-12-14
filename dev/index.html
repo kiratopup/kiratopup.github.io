@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://sohheogwioeyytcuscpv.supabase.co; base-uri 'none'; form-action 'none'">
+<title>KIRA TOP UP — Teste</title>
+<style>
+body{margin:0;background:#121016;color:#f3f1f7;font:16px system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:16px}
+h1{font-size:20px}
+.aviso{background:#3a2a05;color:#ffd666;padding:8px;border-radius:8px;text-align:center}
+label{display:block;margin:14px 0 6px}
+select,input,button,a.btn{box-sizing:border-box;width:100%;padding:14px;border-radius:10px;border:1px solid #3b3547;background:#1c1824;color:inherit;font:inherit}
+button,a.btn{display:block;margin-top:14px;background:#6d3fd1;border:0;text-align:center;text-decoration:none;font-weight:600}
+button:disabled{opacity:.5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>KIRA TOP UP</h1>
+<p class="aviso">TESTE — sem dinheiro e sem diamantes reais</p>
+<section id="compra">
+  <label for="pacote">Pacote</label><select id="pacote"></select>
+  <label for="jogador">ID do jogador</label><input id="jogador" inputmode="numeric" maxlength="12" placeholder="ex.: 123456789">
+  <button id="comprar" disabled>Comprar (teste)</button>
+</section>
+<section id="pedido" hidden>
+  <p>Pedido <b id="codigo"></b></p>
+  <p>Estado: <b id="estado"></b></p>
+  <a class="btn" id="epay" rel="noopener noreferrer" target="_blank" hidden>Pagar na ePay</a>
+  <button id="simular" hidden>Simular pagamento</button>
+  <button id="novo">Novo pedido</button>
+</section>
+<p id="erro" role="alert"></p>
+</main>
+<script>
+const URL_DEV = "https://sohheogwioeyytcuscpv.supabase.co";
+const KEY = "sb_publishable_N0Jta5W451B4oKcA5T_lOw_XpOEsxck"; // chave publica do DEV
+const NOMES = {awaiting_payment:"À espera de pagamento",paid:"Pago",processing:"A entregar",completed:"Entregue (simulado)",failed:"Falhou",under_review:"Em revisão",cancelled:"Cancelado",refunded:"Devolvido"};
+const $ = (id) => document.getElementById(id);
+const guarda = {
+  get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},
+  set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+let sessao = guarda.get("kira-dev-sessao"), pedido = guarda.get("kira-dev-pedido"), relogio;
+
+async function pedir(caminho, corpo, token){
+  const headers = {apikey: KEY};
+  if (corpo) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(URL_DEV + caminho, {method: corpo ? "POST" : "GET", headers, body: corpo ? JSON.stringify(corpo) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || d.msg || "Erro " + r.status); e.status = r.status; throw e; }
+  return d;
+}
+async function entrar(){
+  if (sessao && sessao.expires_at * 1000 > Date.now() + 60000) return sessao.access_token;
+  sessao = await pedir("/auth/v1/signup", {});
+  guarda.set("kira-dev-sessao", sessao);
+  return sessao.access_token;
+}
+const loja = async (corpo) => pedir("/functions/v1/dev-shop", corpo, await entrar());
+const erro = (e) => { $("erro").textContent = e ? (e.message || "Sem ligação.") : ""; };
+
+function mostrar(){
+  $("compra").hidden = !!pedido; $("pedido").hidden = !pedido;
+  if (!pedido) return;
+  $("codigo").textContent = pedido.code;
+  $("estado").textContent = NOMES[pedido.status] || pedido.status;
+  const espera = pedido.status === "awaiting_payment";
+  const link = pedido.url && pedido.url.startsWith("https://checkout.epay.co.mz/");
+  $("epay").hidden = !(espera && link); if (link) $("epay").href = pedido.url;
+  $("simular").hidden = !(espera && pedido.simulated);
+}
+async function actualizar(){
+  clearTimeout(relogio);
+  if (!pedido || ["completed","failed","under_review","cancelled","refunded"].includes(pedido.status)) return;
+  try {
+    const codigo = pedido.code, d = await loja({action:"status", order_code:codigo});
+    if (!pedido || pedido.code !== codigo) return;
+    pedido.status = d.status; guarda.set("kira-dev-pedido", pedido); mostrar(); erro();
+  } catch (e) { erro(e); if (e.status === 404 || e.status === 401) return; }
+  relogio = setTimeout(actualizar, 3000);
+}
+
+$("comprar").onclick = async () => {
+  const jogador = $("jogador").value.trim();
+  if (!/^\d{5,12}$/.test(jogador)) return erro(new Error("ID: 5 a 12 números."));
+  $("comprar").disabled = true; erro();
+  try {
+    const o = await loja({action:"order", product_id:Number($("pacote").value), player_id:jogador});
+    const p = await loja({action:"pay", order_code:o.order.order_code});
+    pedido = {code:o.order.order_code, status:o.order.status, url:p.payment_url, simulated:p.simulated};
+    guarda.set("kira-dev-pedido", pedido); mostrar(); actualizar();
+  } catch (e) { erro(e); }
+  $("comprar").disabled = false;
+};
+$("simular").onclick = async () => {
+  $("simular").disabled = true; erro();
+  try { await loja({action:"simulate", order_code:pedido.code}); actualizar(); } catch (e) { erro(e); }
+  $("simular").disabled = false;
+};
+$("novo").onclick = () => { clearTimeout(relogio); pedido = null; guarda.set("kira-dev-pedido", null); erro(); mostrar(); };
+
+(async () => {
+  mostrar(); actualizar();
+  try {
+    const lista = await pedir("/rest/v1/products?select=id,name,price_mt&order=id");
+    for (const p of lista) $("pacote").add(new Option(p.name + " — " + p.price_mt + " MT", p.id));
+    $("comprar").disabled = !lista.length;
+  } catch (e) { erro(e); }
+})();
+</script>
+</body>
+</html>
