@@ -281,7 +281,9 @@ function showPayInfo(){
 var el=$('#sh-payinfo');if(!el||!state.pay)return;
 var c=PAYMENT[state.pay]||{};
 var label=state.pay==='mpesa'?'M-Pesa':'e-Mola';
-if(c.num){
+if(window.KiraPay&&KiraPay.on){
+el.textContent='Depois de confirmares, pagas no teu celular por '+label+'.';
+}else if(c.num){
 el.innerHTML='Envia <b>'+fmtMZN(state.pack.p)+'</b> por <span style="white-space:nowrap">'+label+'</span> para <b>'+c.num+'</b>'+(c.name?' ('+c.name+')':'')+'.';
 el.appendChild(document.createTextNode(' '));el.appendChild(botaoCopiar(c.num));
 }else{
@@ -394,7 +396,7 @@ sumPack.textContent=packLabel(state.game,state.pack);
 $('#sum-game').textContent=state.game.name;
 sumId.textContent=state.playerId+(state.zoneId?' ('+state.zoneId+')':'');
 sumTotal.textContent=fmtMZN(state.pack.p);
-shNext.textContent='Confirmar e abrir WhatsApp';
+shNext.textContent=window.KiraPay&&KiraPay.on?'Confirmar e pagar':'Confirmar e abrir WhatsApp';
 shNext.disabled=true;
 } else {
 if(!state.pay)return;
@@ -455,7 +457,7 @@ saveOrders(arr);
 closeSheet();
 renderOrders();
 showView('pedidos');
-window.location.href=waLink(order);
+if(window.KiraPay&&KiraPay.on&&order.token)KiraPay.abrir(order,waLink(order));else window.location.href=waLink(order);
 },function(e){
 console.warn('Supabase:',e);
 fail(e);
@@ -516,14 +518,23 @@ return '<article class="ord">'
 +'<dt>Total</dt><dd>'+fmtMZN(o.total)+'</dd>'
 +'</dl>'
 +(o.status===0||o.status===1?'<p style="margin:10px 0 0;font-size:14px;font-weight:700" class="passo">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
++(window.KiraPay&&KiraPay.on&&o.token&&(o.status===0||o.status===1)?'<button class="btn" data-pagar="'+esc(o.code)+'" style="width:100%;margin-top:12px">Pagar agora</button>':'')
 +'<div style="display:flex;gap:8px;margin-top:12px"><a class="btn wa" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="flex:1;display:flex;justify-content:center;align-items:center;text-decoration:none">Enviar no WhatsApp</a><button class="btn g" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'" style="width:auto;flex:none;padding:0 16px">Apagar</button></div>'
 +'</article>';
 }).join('');
 $$('#orders [data-codigo]').forEach(function(x){x.appendChild(botaoCopiar(x.getAttribute('data-codigo'),'Copiar código do pedido'));});
 }
+document.addEventListener('kirapay',renderOrders);
+document.addEventListener('kirapay-pago',refreshStatus);
 var ordersEl=$('#orders');
 if(ordersEl){
 ordersEl.addEventListener('click',function(e){
+var pg=e.target.closest('[data-pagar]');
+if(pg){
+var po=loadOrders().filter(function(o){return o.code===pg.getAttribute('data-pagar');})[0];
+if(po&&window.KiraPay)KiraPay.abrir(po,waLink(po));
+return;
+}
 var d=e.target.closest('[data-del]');
 if(d){
 if(confirm('Apagar este pedido do histórico? Isto só apaga neste dispositivo.')){
