@@ -369,3 +369,24 @@ input.f:focus,.search:focus-within{border-color:var(--p)}
 /* textos pequenos sem maiúsculas */
 .grp{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--t)}
 .fil-all{text-transform:none;letter-spacing:0;font-size:14px}
+
+/* ========== TESTE v2: mais força de jogo (cantos cortados, títulos grossos, vermelho-fogo nos destaques) ========== */
+.btn,.cats button,.pack-tile,.po:not([data-pay]),.hero-slide,#games .pc,.featured-card{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.pc,.featured-card{border:0}
+.btn:focus-visible,.cats button:focus-visible,.po:focus-visible,.pack-tile:focus-visible,.pc:focus-visible{outline:0;filter:brightness(1.25)}
+.cats button{background:var(--el);font-weight:800}
+.cats button.on{background:var(--p);color:#14100A}
+.po:not([data-pay]){border-color:transparent}
+.po:not([data-pay]).sel{border-color:transparent;box-shadow:inset 4px 0 0 var(--p);background:color-mix(in srgb,var(--p) 14%,var(--card))}
+/* títulos grossos e inclinados */
+.hc h1,.hc h2,.fil-t,.view h1,.view h2,.sheet h3{font-style:italic;font-weight:900;letter-spacing:-.02em}
+.hc h1,.hc h2{font-size:30px}
+.fil-t{position:relative;padding-left:14px}
+.fil-t::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:5px;background:var(--p);transform:skewX(-14deg)}
+/* vermelho-fogo só em preços de atalho e etiquetas */
+.pack-tile__price{background:var(--fire);color:#fff;border-radius:0}
+.pack-tile:hover .pack-tile__price{background:var(--fire);color:#fff}
+#games .pc small{justify-self:start;align-self:start;width:fit-content;background:var(--fire);color:#fff;padding:2px 7px;min-height:0;font-size:11px;font-weight:800}
+#games .pc small:empty{display:none}
+/* menu de baixo: linha dourada no item activo */
+nav.bot button.on{box-shadow:inset 0 3px 0 var(--p)}

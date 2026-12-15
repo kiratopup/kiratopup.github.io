@@ -195,7 +195,7 @@ var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) + ' →' 
 var tag = g.tag || '&nbsp;';
 return '<button class="pc card-fade" data-id="'+esc(g.id)+'" aria-label="Abrir '+esc(g.name)+'">'
 +'<div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div>'
-+'<div class="bd"><small>'+(g.tag?esc(g.tag):tag)+'</small><h3>'+esc(g.name)+'</h3>'
++'<div class="bd">'+(g.tag?'<small>'+esc(g.tag)+'</small>':'')+'<h3>'+esc(g.name)+'</h3>'
 +'<div class="go">'+priceText+'</div></div></button>';
 };
 if(rows){gamesEl.className='rows';gamesEl.innerHTML=linhasHtml(list,cardHtml);}else{gamesEl.className='grid';gamesEl.innerHTML=list.map(cardHtml).join('');}
