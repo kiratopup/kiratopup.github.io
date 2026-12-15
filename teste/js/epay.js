@@ -28,10 +28,10 @@ fechar();
 var fundo=el('div','position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center');
 var caixa=el('div','background:var(--bg2);color:var(--t);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))');
 caixa.setAttribute('role','dialog');caixa.setAttribute('aria-label','Pagar pedido');
-var titulo=el('p','margin:0 0 4px;font-size:18px;font-weight:800','Pagar '+Number(order.total).toLocaleString('pt-PT')+' MT');
+var titulo=el('p','margin:0 0 4px;font-size:18px;font-weight:800');
 var sub=el('p','margin:0 0 12px;font-size:13px;color:var(--m)',(SIM?'TESTE, sem dinheiro. ':'')+'Pedido '+order.code);
 var metodo=order.pay==='mpesa'?'mpesa':'emola';
-var linha=el('div','display:flex;gap:8px;margin-bottom:10px');
+var linha=el('div','display:none;gap:8px;margin-bottom:10px');// o método já foi escolhido; só volta se o pagamento falhar
 var botoes={};
 [['mpesa','M-Pesa'],['emola','e-Mola']].forEach(function(m){
 var b=el('button','flex:1',m[1]);b.type='button';b.className='btn g';
@@ -41,6 +41,7 @@ botoes[m[0]]=b;linha.appendChild(b);
 var num=el('input','width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid var(--el);background:var(--card);color:var(--t);padding:0 14px;font-size:16px');
 num.type='tel';num.inputMode='numeric';num.autocomplete='tel-national';num.setAttribute('aria-label','Número que vai pagar');
 function pintar(){
+titulo.textContent='Pagar '+Number(order.total).toLocaleString('pt-PT')+' MT por '+(metodo==='mpesa'?'M-Pesa':'e-Mola');
 Object.keys(botoes).forEach(function(k){var s=k===metodo;botoes[k].style.background=s?'var(--p)':'';botoes[k].style.color=s?'#fff':'';botoes[k].setAttribute('aria-pressed',String(s));});
 num.placeholder=metodo==='mpesa'?'Número M-Pesa (84 ou 85)':'Número e-Mola (86 ou 87)';
 }
@@ -55,14 +56,14 @@ fundo.appendChild(caixa);document.body.appendChild(fundo);
 pintar();
 var eu=aberto={fundo:fundo,timer:null};
 
-function soltar(texto){aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
+function soltar(texto){linha.style.display='flex';aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
 function esperar(fim){
 eu.timer=setTimeout(function(){
 pedir({action:'status',token:order.token}).then(function(r){
 if(aberto!==eu)return;
 if(r.status==='pago'||r.status==='entregue'){
 aviso.textContent='✓ Pagamento recebido. Vamos entregar o teu pedido.';
-pagar.hidden=true;linha.hidden=true;num.hidden=true;if(acoes.children[1])acoes.children[1].remove();
+pagar.hidden=true;linha.style.display='none';num.hidden=true;if(acoes.children[1])acoes.children[1].remove();
 document.dispatchEvent(new Event('kirapay-pago'));
 }else if(r.payment==='falhado')soltar('O pagamento não passou.');
 else if(Date.now()>fim)soltar('Ainda sem confirmação. Se já pagaste, não pagues outra vez: vê o estado em Pedidos.');
