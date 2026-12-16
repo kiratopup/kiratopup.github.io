@@ -649,3 +649,75 @@ input.f:focus {
     display: none !important;
   }
    }
+
+
+/* KIRA TOP UP — UNIFORMIZAÇÃO DARK & GOLD */
+:root {
+  --bg: #101116;
+  --bg2: #17181E;
+  --card: #1D1F26;
+  --el: #282A32;
+
+  --p: #C99A35;
+  --p2: #E6B94A;
+  --pt: #E6B94A;
+
+  --ln: #38343A;
+  --b: #526A8A;
+
+  --t: #F5F5F4;
+  --m: #A5A5AD;
+
+  --ok: #22A06B;
+  --bad: #E05252;
+  --warn: #D99B38;
+}
+
+/* Destaques e elementos interactivos */
+button,
+.btn,
+.btn-primary,
+.primary-btn,
+.cta-button {
+  accent-color: #C99A35;
+}
+
+button,
+.btn-primary,
+.primary-btn,
+.cta-button {
+  background-color: #C99A35;
+  border-color: #C99A35;
+  color: #101116;
+}
+
+button:hover,
+.btn-primary:hover,
+.primary-btn:hover,
+.cta-button:hover {
+  background-color: #E6B94A;
+  border-color: #E6B94A;
+}
+
+/* Links e ícones de destaque */
+a,
+.highlight,
+.price-highlight {
+  color: #E6B94A;
+}
+
+/* Foco dos campos */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #C99A35;
+  outline-color: #C99A35;
+}
+
+/* Evitar fundos claros inesperados */
+.card,
+.product-card,
+.game-card,
+.modal-content {
+  background-color: #1D1F26;
+}
