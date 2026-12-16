@@ -1,22 +1,5 @@
 /* KIRA TOP UP — faixa de logos (marquee) e scroll reveal */
 (function(){
-var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* scroll reveal: títulos das filas, faixa e rodapé */
-var io=null;
-if('IntersectionObserver' in window&&!reduz){
-io=new IntersectionObserver(function(es){
-es.forEach(function(e){
-if(e.isIntersecting){e.target.classList.add('rv-on');io.unobserve(e.target);}
-});
-},{threshold:.12});
-}
-function revelar(){
-if(!io)return;
-[].forEach.call(document.querySelectorAll('.marquee:not(.rv),.fil-h:not(.rv),.ft-home:not(.rv)'),function(el){
-el.classList.add('rv');io.observe(el);
-});
-}
 
 /* marquee: usa as imagens dos jogos que já estão no catálogo */
 var faixa=document.getElementById('marquee-faixa'),caixa=document.getElementById('marquee');
@@ -41,10 +24,9 @@ for(var v=0;v<vezes;v++){srcs.forEach(function(s){html+='<img src="'+s+'" alt=""
 faixa.innerHTML=html+html;
 faixa.style.animationDuration=Math.max(20,Math.round(srcs.length*vezes*2.2))+'s';
 caixa.hidden=false;
-revelar();
 }
 var t=null;
-function agendar(){clearTimeout(t);t=setTimeout(function(){montar();revelar();},250);}
+function agendar(){clearTimeout(t);t=setTimeout(function(){montar();},250);}
 var alvo=document.getElementById('games');
 if(alvo)new MutationObserver(agendar).observe(alvo,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',agendar);

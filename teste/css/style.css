@@ -336,6 +336,4 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .marquee-faixa img{width:64px;height:64px;flex:none;margin-right:14px;border-radius:16px;object-fit:cover;background:#000;border:1px solid var(--el)}
 .marquee:hover .marquee-faixa{animation-play-state:paused}
 @keyframes marquee{to{transform:translate3d(-50%,0,0)}}
-.rv{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
-.rv.rv-on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.marquee-faixa{animation:none}}
+@media (prefers-reduced-motion:reduce){.marquee-faixa{animation:none}}
