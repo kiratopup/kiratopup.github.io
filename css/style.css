@@ -721,3 +721,44 @@ textarea:focus {
 .modal-content {
   background-color: #1D1F26;
 }
+
+
+/* KIRA TOP UP — GOLD VIBRANT */
+:root {
+  --p: #F0B323;
+  --p2: #FFD166;
+  --pt: #FFD166;
+}
+
+/* Dourado mais vivo nos destaques */
+button,
+.btn-primary,
+.primary-btn,
+.cta-button {
+  background: linear-gradient(135deg, #F0B323, #FFD166);
+  color: #101116;
+  border-color: #FFD166;
+  font-weight: 700;
+}
+
+/* Brilho subtil nos botões */
+button:hover,
+.btn-primary:hover,
+.primary-btn:hover,
+.cta-button:hover {
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+}
+
+/* Preços e destaques */
+.price,
+.price-highlight,
+.highlight {
+  color: #FFD166;
+}
+
+/* Bordas dos cartões */
+.product-card:hover,
+.game-card:hover {
+  border-color: #F0B323;
+  box-shadow: 0 0 16px rgba(240, 179, 35, 0.16);
+}
