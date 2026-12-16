@@ -360,3 +360,292 @@ h3{font-size:var(--f1)}
 .safe,.fa summary{padding:var(--s2) var(--s3)}
 .fa p{padding:0 var(--s3) var(--s2)}
 @media(min-width:760px){.w{padding-inline:var(--s3)}h1,.hero-content h1{font-size:39px}h2,.fil-t{font-size:var(--f3)}}
+
+/* =====================================================
+   KIRA TOP UP — IDENTIDADE OFICIAL DARK & GOLD
+   Actualização visual | Dezembro 2026
+   ===================================================== */
+
+/* 1. PALETA PRINCIPAL */
+:root {
+  --bg: #101116;
+  --bg2: #17181E;
+  --card: #1D1F26;
+  --el: #282A32;
+
+  --p: #C99A35;
+  --p2: #E6B94A;
+  --pt: #E6B94A;
+
+  --ln: #38343A;
+  --b: #526A8A;
+
+  --t: #F5F5F4;
+  --m: #A5A5AD;
+
+  --ok: #22A06B;
+  --bad: #E05252;
+  --warn: #D99B38;
+
+  --r: 12px;
+  color-scheme: dark;
+}
+
+/* 2. MANTER O TEMA ESCURO COMO PADRÃO */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) {
+    --bg: #101116;
+    --bg2: #17181E;
+    --card: #1D1F26;
+    --el: #282A32;
+    --p: #C99A35;
+    --p2: #E6B94A;
+    --pt: #E6B94A;
+    --ln: #38343A;
+    --t: #F5F5F4;
+    --m: #A5A5AD;
+    color-scheme: dark;
+  }
+}
+
+/* 3. FUNDO E TIPOGRAFIA */
+body {
+  background: var(--bg);
+  color: var(--t);
+}
+
+header,
+nav.bot {
+  background: var(--bg2);
+  border-color: var(--el);
+}
+
+.brand span {
+  color: var(--t);
+}
+
+.sub,
+.go,
+.bar,
+.ft-in p {
+  color: var(--m);
+}
+
+/* 4. BOTÕES E DESTAQUES */
+.btn,
+.cats button.on {
+  background: var(--p2);
+  color: #171717;
+}
+
+.btn:hover {
+  background: #F0C96B;
+  filter: none;
+}
+
+.btn.g {
+  background: var(--el);
+  color: var(--t);
+}
+
+nav.bot button.on,
+.fil-all,
+.ft-in a,
+.ft-links button,
+.ft-soc a:hover {
+  color: var(--p2);
+}
+
+:focus-visible {
+  outline-color: var(--p2);
+}
+
+/* 5. CARTÕES E CATÁLOGO */
+.pc,
+.pack-tile,
+.featured-card,
+.why div,
+.fa,
+.ord,
+.empty,
+.msg {
+  background-color: var(--card);
+  border-color: var(--el);
+}
+
+.pc:hover,
+.pack-tile:hover {
+  border-color: var(--p2);
+}
+
+.pc small,
+.pack-tile__price,
+.po b {
+  color: var(--p2);
+}
+
+.pack-tile:hover {
+  background: rgba(230, 185, 74, .08);
+}
+
+.pack-tile__price {
+  background: var(--el);
+}
+
+.pack-tile:hover .pack-tile__price {
+  background: var(--p2);
+  color: #171717;
+}
+
+/* 6. PESQUISA */
+.search {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+.search:focus-within {
+  border-color: var(--p2);
+}
+
+.hero-search input {
+  background-color: var(--card);
+  border-color: var(--el);
+  color: var(--t);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23E6B94A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+}
+
+.hero-search input::placeholder {
+  color: var(--m);
+}
+
+.hq-res {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+/* 7. JANELA DE COMPRA */
+.sheet {
+  background: var(--bg2);
+}
+
+.po {
+  background: var(--card);
+}
+
+.po.sel {
+  border-color: var(--p2);
+  background: rgba(230, 185, 74, .10);
+}
+
+input.f {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+input.f:focus {
+  border-color: var(--p2);
+}
+
+.sum div.sum-main {
+  border-color: var(--p2);
+  background: rgba(230, 185, 74, .09);
+}
+
+.copiar {
+  border-color: var(--p2);
+}
+
+.pg i.on {
+  background: var(--p2);
+}
+
+/* 8. BANNER E CARROSSEL */
+.hero-content {
+  background: linear-gradient(
+    to top,
+    rgba(16, 17, 22, .96),
+    transparent
+  );
+}
+
+.hc {
+  background: linear-gradient(
+    to top,
+    rgba(16, 17, 22, .94),
+    rgba(16, 17, 22, .45) 55%,
+    transparent
+  );
+}
+
+.hc .hn {
+  color: var(--p2);
+}
+
+#games.rows .fil-track .pc small {
+  color: var(--p2);
+}
+
+/* 9. SPLASH SCREEN */
+.kira-splash {
+  background: #101116;
+}
+
+.kira-splash__name span {
+  color: var(--p2) !important;
+}
+
+.kira-splash__fill {
+  background: var(--p2) !important;
+}
+
+.kira-splash__track {
+  background: rgba(230, 185, 74, .16);
+}
+
+/* 10. ELEMENTOS SECUNDÁRIOS */
+.safe,
+.al {
+  border-left-color: var(--warn);
+}
+
+.ft {
+  border-color: var(--el);
+}
+
+.fa {
+  border-bottom-color: var(--el);
+}
+
+.hero-dots .on i {
+  background: var(--p2);
+}
+
+.hero-nav {
+  background: rgba(16, 17, 22, .8);
+}
+
+#sh {
+  background: rgba(0, 0, 0, .72);
+}
+
+/* 11. COMPATIBILIDADE COM NAVEGADORES ANTIGOS */
+@supports not (background: color-mix(in srgb, red, blue)) {
+  .po.sel {
+    background: rgba(230, 185, 74, .12);
+  }
+
+  .sum div.sum-main {
+    background: rgba(230, 185, 74, .10);
+  }
+
+  .pack-tile:hover {
+    background: rgba(230, 185, 74, .08);
+  }
+}
+
+/* 12. RESPEITAR PREFERÊNCIAS DE MOVIMENTO */
+@media (prefers-reduced-motion: reduce) {
+  .kira-splash {
+    display: none !important;
+  }
+   }
