@@ -328,3 +328,13 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 .sum.sum3 div.sum-preco span{display:block;font-size:14px}
 .sum.sum3 div.sum-preco b{font-size:22px;font-weight:800;white-space:nowrap}
 .sum.sum3 div.sum-idl{grid-column:1/-1;font-size:15px;font-weight:400;border:0;border-top:1px solid var(--el);margin-top:12px;padding:10px 0 0}
+
+/* faixa de logos (marquee) e scroll reveal */
+.marquee{overflow:hidden;margin:18px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee[hidden]{display:none}
+.marquee-faixa{display:flex;width:max-content;animation:marquee 40s linear infinite;will-change:transform}
+.marquee-faixa img{width:64px;height:64px;flex:none;margin-right:14px;border-radius:16px;object-fit:cover;background:#000;border:1px solid var(--el)}
+.marquee:hover .marquee-faixa{animation-play-state:paused}
+@keyframes marquee{to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.marquee-faixa{animation:none}}
+.pk{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 4px}
