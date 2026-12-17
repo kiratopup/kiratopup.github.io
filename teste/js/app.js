@@ -192,7 +192,7 @@ var cardHtml=function(g){
 var validP = g.packs.map(function(p){return p.p;}).filter(function(p){return p > 0;});
 var min = validP.length ? Math.min.apply(null, validP) : 0;
 var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) + ' →' : 'A confirmar →';
-var tag = g.tag || '&nbsp;';
+var tag = g.tag || '';
 return '<button class="pc card-fade" data-id="'+esc(g.id)+'" aria-label="Abrir '+esc(g.name)+'">'
 +'<div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div>'
 +'<div class="bd"><small>'+(g.tag?esc(g.tag):tag)+'</small><h3>'+esc(g.name)+'</h3>'

@@ -313,14 +313,14 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 #games.rows .fil-track .pc{flex:0 0 140px}
 }
 
-/* TESTE: Ajuda mais simples */
+/* Ajuda mais simples */
 [data-view=ajuda] .passos{margin:0;padding-left:20px;line-height:1.6}
 [data-view=ajuda] .passos li{margin-bottom:6px}
 [data-view=ajuda] .fa{background:none;border:0;border-bottom:1px solid var(--el);border-radius:0;margin:0;box-shadow:none}
 [data-view=ajuda] .fa summary{padding:14px 0}
 [data-view=ajuda] .fa p{padding-left:0;padding-right:0}
 
-/* TESTE: resumo compacto no passo do pagamento */
+/* Resumo compacto no passo do pagamento */
 .sum.sum3{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:end;padding:14px}
 .sum.sum3 div.sum-main{text-align:left;margin:0;padding:0;border:0;background:none;min-width:0}
 .sum.sum3 div.sum-main span{font-size:14px;font-weight:500;color:var(--m)}
@@ -338,3 +338,469 @@ header{background:var(--bg2)!important;-webkit-backdrop-filter:none!important;ba
 @keyframes marquee{to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.marquee-faixa{animation:none}}
 .pk{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 4px}
+
+/* ========== Regra de proporção ==========
+   Espaços: sequência de Fibonacci (8, 13, 21, 34), próxima da proporção áurea.
+   Letras: escala 1,25 sobre a base de 16px. */
+:root{--s1:8px;--s2:13px;--s3:21px;--s4:34px;--f0:13px;--f1:16px;--f2:20px;--f3:25px;--f4:31px}
+h1,.hero-content h1{font-size:var(--f4);line-height:1.2}
+h2,.fil-t{font-size:var(--f2);line-height:1.3}
+h3{font-size:var(--f1)}
+.hero-content p,.go,.fil-all{font-size:var(--f0)}
+.w{padding-inline:var(--s2)}
+.sec{margin-block:var(--s4)}
+.rows .fil{margin-bottom:var(--s3)}
+.fil-h,.view h2{margin-bottom:var(--s2)}
+.grid,.fil-track,.why,.quick-grid{gap:var(--s2)}
+.pc .bd{padding:var(--s2);gap:var(--s1)}
+.go{padding-top:var(--s1)}
+.hero-banner{margin-top:var(--s3)}
+.hero-content,.sheet{padding-inline:var(--s3)}
+.why div,.ord{padding:var(--s3)}
+.safe,.fa summary{padding:var(--s2) var(--s3)}
+.fa p{padding:0 var(--s3) var(--s2)}
+@media(min-width:760px){.w{padding-inline:var(--s3)}h1,.hero-content h1{font-size:39px}h2,.fil-t{font-size:var(--f3)}}
+
+/* =====================================================
+   KIRA TOP UP — IDENTIDADE OFICIAL DARK & GOLD
+   Actualização visual | Dezembro 2026
+   ===================================================== */
+
+/* 1. PALETA PRINCIPAL */
+:root {
+  --bg: #101116;
+  --bg2: #17181E;
+  --card: #1D1F26;
+  --el: #282A32;
+
+  --p: #C99A35;
+  --p2: #E6B94A;
+  --pt: #E6B94A;
+
+  --ln: #38343A;
+  --b: #526A8A;
+
+  --t: #F5F5F4;
+  --m: #A5A5AD;
+
+  --ok: #22A06B;
+  --bad: #E05252;
+  --warn: #D99B38;
+
+  --r: 12px;
+  color-scheme: dark;
+}
+
+/* 2. MANTER O TEMA ESCURO COMO PADRÃO */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) {
+    --bg: #101116;
+    --bg2: #17181E;
+    --card: #1D1F26;
+    --el: #282A32;
+    --p: #C99A35;
+    --p2: #E6B94A;
+    --pt: #E6B94A;
+    --ln: #38343A;
+    --t: #F5F5F4;
+    --m: #A5A5AD;
+    color-scheme: dark;
+  }
+}
+
+/* 3. FUNDO E TIPOGRAFIA */
+body {
+  background: var(--bg);
+  color: var(--t);
+}
+
+header,
+nav.bot {
+  background: var(--bg2);
+  border-color: var(--el);
+}
+
+.brand span {
+  color: var(--t);
+}
+
+.sub,
+.go,
+.bar,
+.ft-in p {
+  color: var(--m);
+}
+
+/* 4. BOTÕES E DESTAQUES */
+.btn,
+.cats button.on {
+  background: var(--p2);
+  color: #171717;
+}
+
+.btn:hover {
+  background: #F0C96B;
+  filter: none;
+}
+
+.btn.g {
+  background: var(--el);
+  color: var(--t);
+}
+
+nav.bot button.on,
+.fil-all,
+.ft-in a,
+.ft-links button,
+.ft-soc a:hover {
+  color: var(--p2);
+}
+
+:focus-visible {
+  outline-color: var(--p2);
+}
+
+/* 5. CARTÕES E CATÁLOGO */
+.pc,
+.pack-tile,
+.featured-card,
+.why div,
+.fa,
+.ord,
+.empty,
+.msg {
+  background-color: var(--card);
+  border-color: var(--el);
+}
+
+.pc:hover,
+.pack-tile:hover {
+  border-color: var(--p2);
+}
+
+.pc small,
+.pack-tile__price,
+.po b {
+  color: var(--p2);
+}
+
+.pack-tile:hover {
+  background: rgba(230, 185, 74, .08);
+}
+
+.pack-tile__price {
+  background: var(--el);
+}
+
+.pack-tile:hover .pack-tile__price {
+  background: var(--p2);
+  color: #171717;
+}
+
+/* 6. PESQUISA */
+.search {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+.search:focus-within {
+  border-color: var(--p2);
+}
+
+.hero-search input {
+  background-color: var(--card);
+  border-color: var(--el);
+  color: var(--t);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23E6B94A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+}
+
+.hero-search input::placeholder {
+  color: var(--m);
+}
+
+.hq-res {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+/* 7. JANELA DE COMPRA */
+.sheet {
+  background: var(--bg2);
+}
+
+.po {
+  background: var(--card);
+}
+
+.po.sel {
+  border-color: var(--p2);
+  background: rgba(230, 185, 74, .10);
+}
+
+input.f {
+  background: var(--card);
+  border-color: var(--el);
+}
+
+input.f:focus {
+  border-color: var(--p2);
+}
+
+.sum div.sum-main {
+  border-color: var(--p2);
+  background: rgba(230, 185, 74, .09);
+}
+
+.copiar {
+  border-color: var(--p2);
+}
+
+.pg i.on {
+  background: var(--p2);
+}
+
+/* 8. BANNER E CARROSSEL */
+.hero-content {
+  background: linear-gradient(
+    to top,
+    rgba(16, 17, 22, .96),
+    transparent
+  );
+}
+
+.hc {
+  background: linear-gradient(
+    to top,
+    rgba(16, 17, 22, .94),
+    rgba(16, 17, 22, .45) 55%,
+    transparent
+  );
+}
+
+.hc .hn {
+  color: var(--p2);
+}
+
+#games.rows .fil-track .pc small {
+  color: var(--p2);
+}
+
+/* 9. SPLASH SCREEN */
+.kira-splash {
+  background: #101116;
+}
+
+.kira-splash__name span {
+  color: var(--p2) !important;
+}
+
+.kira-splash__fill {
+  background: var(--p2) !important;
+}
+
+.kira-splash__track {
+  background: rgba(230, 185, 74, .16);
+}
+
+/* 10. ELEMENTOS SECUNDÁRIOS */
+.safe,
+.al {
+  border-left-color: var(--warn);
+}
+
+.ft {
+  border-color: var(--el);
+}
+
+.fa {
+  border-bottom-color: var(--el);
+}
+
+.hero-dots .on i {
+  background: var(--p2);
+}
+
+.hero-nav {
+  background: rgba(16, 17, 22, .8);
+}
+
+#sh {
+  background: rgba(0, 0, 0, .72);
+}
+
+/* 11. COMPATIBILIDADE COM NAVEGADORES ANTIGOS */
+@supports not (background: color-mix(in srgb, red, blue)) {
+  .po.sel {
+    background: rgba(230, 185, 74, .12);
+  }
+
+  .sum div.sum-main {
+    background: rgba(230, 185, 74, .10);
+  }
+
+  .pack-tile:hover {
+    background: rgba(230, 185, 74, .08);
+  }
+}
+
+/* 12. RESPEITAR PREFERÊNCIAS DE MOVIMENTO */
+@media (prefers-reduced-motion: reduce) {
+  .kira-splash {
+    display: none !important;
+  }
+   }
+
+
+/* KIRA TOP UP — UNIFORMIZAÇÃO DARK & GOLD */
+:root {
+  --bg: #101116;
+  --bg2: #17181E;
+  --card: #1D1F26;
+  --el: #282A32;
+
+  --p: #C99A35;
+  --p2: #E6B94A;
+  --pt: #E6B94A;
+
+  --ln: #38343A;
+  --b: #526A8A;
+
+  --t: #F5F5F4;
+  --m: #A5A5AD;
+
+  --ok: #22A06B;
+  --bad: #E05252;
+  --warn: #D99B38;
+}
+
+/* Destaques e elementos interactivos */
+button,
+.btn,
+.btn-primary,
+.primary-btn,
+.cta-button {
+  accent-color: #C99A35;
+}
+
+.btn-primary,
+.primary-btn,
+.cta-button {
+  background-color: #C99A35;
+  border-color: #C99A35;
+  color: #101116;
+}
+
+.btn-primary:hover,
+.primary-btn:hover,
+.cta-button:hover {
+  background-color: #E6B94A;
+  border-color: #E6B94A;
+}
+
+/* Links e ícones de destaque */
+a,
+.highlight,
+.price-highlight {
+  color: #E6B94A;
+}
+
+/* Foco dos campos */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #C99A35;
+  outline-color: #C99A35;
+}
+
+/* Evitar fundos claros inesperados */
+.card,
+.product-card,
+.game-card,
+.modal-content {
+  background-color: #1D1F26;
+}
+
+
+/* KIRA TOP UP — GOLD VIBRANT */
+:root {
+  --p: #F0B323;
+  --p2: #FFD166;
+  --pt: #FFD166;
+}
+
+/* Dourado mais vivo nos destaques */
+.btn-primary,
+.primary-btn,
+.cta-button {
+  background: linear-gradient(135deg, #F0B323, #FFD166);
+  color: #101116;
+  border-color: #FFD166;
+  font-weight: 700;
+}
+
+/* Brilho subtil nos botões */
+.btn-primary:hover,
+.primary-btn:hover,
+.cta-button:hover {
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+}
+
+/* Preços e destaques */
+.price,
+.price-highlight,
+.highlight {
+  color: #FFD166;
+}
+
+/* Bordas dos cartões */
+.product-card:hover,
+.game-card:hover {
+  border-color: #F0B323;
+  box-shadow: 0 0 16px rgba(240, 179, 35, 0.16);
+}
+
+.kebab-button {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+* {
+  transition-duration: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== KIRA: MAIS VIDA (dourado + fogo) — em teste ===== */
+:root{--fogo:#FF4D2E;--chama:linear-gradient(100deg,#FFD166,#FF9F1C 55%,#FF4D2E)}
+body{background:radial-gradient(120% 420px at 50% 0,rgba(255,111,28,.16),transparent) no-repeat,var(--bg)}
+header{border-bottom:2px solid transparent;border-image:var(--chama) 1}
+.hero-wrap .hero-slide{box-shadow:inset 0 0 0 2px rgba(255,159,28,.75)}
+.hero-wrap{filter:drop-shadow(0 8px 18px rgba(255,100,30,.28))}
+.fil-t{display:flex;align-items:center;gap:9px;text-transform:uppercase;font-style:italic;letter-spacing:.02em}
+.fil-t::before{content:"";width:6px;height:20px;border-radius:2px;background:var(--chama);transform:skewX(-12deg)}
+.btn:not(.g),.cats button.on{background:var(--chama);color:#140d05;border:0}
+.btn:not(.g):not(:disabled){box-shadow:0 6px 18px rgba(255,111,28,.35);position:relative;overflow:hidden}
+.btn:not(.g):not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;transform:skewX(-20deg);background:rgba(255,255,255,.45);animation:kira-brilho 3.6s ease-in-out infinite}
+@keyframes kira-brilho{0%,60%{left:-60px}100%{left:120%}}
+.pc{border-color:rgba(255,183,58,.38);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.pc:active{border-color:var(--fogo);box-shadow:0 0 18px rgba(255,77,46,.55)}
+#games .pc small:not(:empty){justify-self:start;background:var(--fogo);color:#fff!important;padding:2px 8px;border-radius:5px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#games .pc .go{color:#FFD166!important;font-weight:800}
+.po.sel,#sh-pay .po.sel{background:#3a2a10!important;border-color:#FFB627;box-shadow:0 0 14px rgba(255,159,28,.4)}
+.po.sel span{color:#fff}.po.sel b{color:#FFD166!important}
+#sh .pg i.on{background:var(--chama)}
+nav.bot button.on{color:#FFB627;box-shadow:inset 0 3px 0 var(--fogo)}
