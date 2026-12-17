@@ -11,6 +11,32 @@
   var ORDERS = [];
   var PRODUCTS = [];
   var SHOP_GAMES = [];
+  var EPAY = [];
+
+  // pagamentos ePay confirmados ou para rever (só leitura)
+  function lerEpay() {
+    return db.from('epay_payments').select('id,order_id,status,amount_mt,orders(order_code)')
+      .in('status', ['pago', 'revisao']).order('created_at', { ascending: false }).limit(200);
+  }
+  function vistos() {
+    try { return JSON.parse(localStorage.getItem('kira_epay_vistos') || '[]'); } catch (e) { return []; }
+  }
+  function avisoRever() {
+    var v = vistos();
+    var l = EPAY.filter(function (p) { return p.status === 'revisao' && v.indexOf(p.id) === -1; });
+    if (!l.length) return null;
+    return el('div', { cls: 'card rever' }, [el('strong', { text: '⚠️ Pagamentos ePay para rever' })].concat(l.map(function (p) {
+      var codigo = (p.orders && p.orders.order_code) || ('pedido ' + p.order_id);
+      var b = el('button', { type: 'button', cls: 'ghost', text: 'Já resolvi' });
+      b.addEventListener('click', function () {
+        if (!confirm('Tirar o aviso de ' + codigo + '?')) return;
+        try { localStorage.setItem('kira_epay_vistos', JSON.stringify(vistos().concat(p.id))); } catch (e) {}
+        renderOrders();
+      });
+      return el('div', { cls: 'row' }, [el('span', { text: codigo + ' · ' + fmt(p.amount_mt) }),
+        el('button', { type: 'button', cls: 'cp', text: 'Copiar código', 'data-copy': codigo }), b]);
+    })));
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -145,6 +171,9 @@
       SHOP_GAMES = g.data || [];
       ORDERS = o.data || [];
       PRODUCTS = p.data || [];
+      var ep = await lerEpay();
+      if (!ep.error) EPAY = ep.data || [];
+      else console.warn('ePay:', ep.error);
       render();
       await loadBanner();
     } catch (e) {
@@ -172,20 +201,29 @@
     if (avisoPor || document.hidden || $('panel').hidden) return;
     avisoPor = true;
     try {
+      var avisos = [];
       var r = await db.from('orders').select('id,created_at').order('created_at', { ascending: false }).limit(5);
       if (!r.error && r.data) {
         var conhecidos = {};
         ORDERS.forEach(function (o) { conhecidos[o.id] = true; });
         var topo = ORDERS.length ? new Date(ORDERS[0].created_at) : null;
         var novos = r.data.filter(function (o) { return !conhecidos[o.id] && (!topo || new Date(o.created_at) > topo); });
-        var aEscrever = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-        if (novos.length) {
-          apitar();
-          document.title = '🔔 Pedido novo · ' + tituloBase;
-          toast(novos.length === 1 ? '🔔 Chegou um pedido novo' : '🔔 Chegaram ' + novos.length + ' pedidos novos');
-          // não actualiza a lista enquanto estás a escrever, para não apagar o que escreveste
-          if (!aEscrever) await loadAll();
-        }
+        if (novos.length) avisos.push(novos.length === 1 ? '🔔 Chegou um pedido novo' : '🔔 Chegaram ' + novos.length + ' pedidos novos');
+      }
+      var ep = await lerEpay();
+      if (!ep.error && ep.data) {
+        var ja = {};
+        EPAY.forEach(function (p) { ja[p.id + p.status] = true; });
+        var mudou = ep.data.filter(function (p) { return !ja[p.id + p.status]; });
+        if (mudou.some(function (p) { return p.status === 'pago'; })) avisos.unshift('💰 Pagamento recebido');
+        if (mudou.some(function (p) { return p.status === 'revisao'; })) avisos.unshift('⚠️ Pagamento para rever');
+      }
+      if (avisos.length) {
+        apitar();
+        document.title = avisos[0] + ' · ' + tituloBase;
+        toast(avisos.join(' · '));
+        // não actualiza a lista enquanto estás a escrever, para não apagar o que escreveste
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) await loadAll();
       }
     } catch (e) { console.warn('Aviso:', e); }
     avisoPor = false;
@@ -225,7 +263,7 @@
   }
 
   function placarInicio() {
-    try { return Number(localStorage.getItem('kira_placar_inicio') || 0); } catch (e) { return 0; }
+    try { return Number(localStorage.getItem('teste_kira_placar_inicio') || 0); } catch (e) { return 0; }
   }
   function placarBase() {
     var t = placarInicio();
@@ -243,11 +281,11 @@
     r.dataset.on = '1';
     r.addEventListener('click', function () {
       if (!confirm('Recomeçar a contagem a partir de agora? Os pedidos não são apagados.')) return;
-      try { localStorage.setItem('kira_placar_inicio', String(Date.now())); } catch (e) {}
+      try { localStorage.setItem('teste_kira_placar_inicio', String(Date.now())); } catch (e) {}
       renderStats();
     });
     b.addEventListener('click', function () {
-      try { localStorage.removeItem('kira_placar_inicio'); } catch (e) {}
+      try { localStorage.removeItem('teste_kira_placar_inicio'); } catch (e) {}
       renderStats();
     });
   }
@@ -299,8 +337,18 @@
     });
   }
 
-  var STATUS_ORDER = ['pendente', 'pago', 'entregue', 'cancelado'];
-  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Pagos, por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
+  var STATUS_ORDER = ['pago', 'pendente', 'entregue', 'cancelado'];
+  var OPEN_ORDER = {}, OPEN_PROD = {};
+
+  // abre/fecha e lembra a escolha quando a lista é actualizada
+  function dobra(cls, map, key, forcar, head, body) {
+    var s = el('summary', {}, head);
+    var d = el('details', { cls: cls }, [s, body]);
+    d.open = forcar || !!map[key];
+    s.addEventListener('click', function () { map[key] = !d.open; });
+    return d;
+  }
+  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
   // só as mudanças que a base de dados aceita
   var ACTIONS = {
     pendente: [['pago', 'Marcar pago', 'warn'], ['cancelado', 'Cancelar', 'bad']],
@@ -322,18 +370,20 @@
       if (o.hidden) actions = [];
       actions.push(el('button', { type: 'button', cls: o.hidden ? 'good' : 'bad', text: o.hidden ? 'Mostrar de novo' : 'Esconder', 'data-hide': String(o.id) }));
     }
-    return el('article', { cls: 'order ' + o.status }, [
-      el('div', { cls: 'order-head' }, [
-        el('span', { cls: 'code', text: o.order_code }),
-        el('span', { cls: 'badge ' + o.status, text: STATUS_LABEL[o.status] || o.status })
-      ]),
+    var ep = EPAY.filter(function (p) { return p.order_id === o.id; });
+    var rever = ep.some(function (p) { return p.status === 'revisao'; });
+    var quando = fmtDate(o.created_at);
+    var card = dobra('order ' + o.status, OPEN_ORDER, o.id, $('f-search').value.trim() !== '', [
       el('div', { cls: 'o-main' }, [
         el('div', {}, [
-          el('span', { cls: 'muted', text: game.name || '—' }),
-          el('span', { cls: 'o-pack', text: prod.name || '—' })
+          el('span', { cls: 'o-pack', text: prod.name || '—' }),
+          el('span', { cls: 'muted', text: (game.name || '—') + ' · ' + quando }),
+          ep.length ? el('span', { cls: 'o-epay' + (rever ? ' mau' : ''), text: rever ? '⚠️ ePay: rever pagamento' : '💰 Pago pela ePay' }) : null
         ]),
         el('span', { cls: 'o-price', text: fmt(o.price_mt) })
-      ]),
+      ])
+    ], el('div', { cls: 'o-body' }, [
+      el('div', { cls: 'muted', text: o.order_code + ' · ' + pay }),
       el('div', { cls: 'o-id' }, [
         el('span', { text: 'ID' }),
         (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : ''),
@@ -342,19 +392,21 @@
           o.zone_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar zona', 'data-copy': String(o.zone_id) }) : null
         ])
       ]),
-      el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
       o.customer_name || o.customer_whatsapp
         ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
         : null,
       actions.length ? el('div', { cls: 'row' }, actions) : null
-    ]);
+    ]));
+    return card;
   }
 
-  var OPEN = { pendente: true, pago: false, entregue: false, cancelado: false };
+  var OPEN = { pendente: true, pago: true, entregue: false, cancelado: false };
 
   function renderOrders() {
     var box = $('orders');
     box.textContent = '';
+    var aviso = avisoRever();
+    if (aviso) box.appendChild(aviso);
     var list = filteredOrders();
     if (!list.length) {
       box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
@@ -457,11 +509,10 @@
   }
 
   function productRow(p) {
-    return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
-      el('div', { cls: 'p-top' }, [
-        el('span', { cls: 'code', text: p.name }),
-        el('span', { cls: 'o-price', text: fmt(p.price_mt) })
-      ]),
+    return dobra('p-row' + (p.is_active ? '' : ' off'), OPEN_PROD, p.id, false, [
+      el('span', { cls: 'code', text: p.name + (p.is_active ? '' : ' (inativo)') }),
+      el('span', { cls: 'o-price', text: fmt(p.price_mt) })
+    ], el('div', {}, [
       el('div', { cls: 'row' }, [moveButton(p, -1), moveButton(p, 1)]),
       p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
       el('div', { cls: 'row' }, [
@@ -469,7 +520,7 @@
         el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) }),
         el('button', { type: 'button', cls: 'bad', text: 'Remover', 'data-remove': String(p.id) })
       ])
-    ]);
+    ]));
   }
 
   function renderProducts() {
@@ -852,7 +903,7 @@
     'roblox': 'capa-roblox', 'playstation': 'capa-playstation', 'valorant': 'capa-valorant'
   };
   function imgUrl(path) {
-    return path.indexOf('images/') === 0 ? path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
+    return path.indexOf('images/') === 0 ? '../' + path : SUPABASE_URL + '/storage/v1/object/public/imagens/' + path;
   }
 
   async function loadBanner() {
@@ -954,7 +1005,7 @@
     var box = $('cover-list');
     box.textContent = '';
     SHOP_GAMES.forEach(function (g) {
-      var original = CAPAS[g.slug] ? 'images/' + (CAPAS[g.slug].indexOf('capa-') === 0 ? '' : 'img-') + CAPAS[g.slug] + '.webp' : '';
+      var original = CAPAS[g.slug] ? '../images/' + (CAPAS[g.slug].indexOf('capa-') === 0 ? '' : 'img-') + CAPAS[g.slug] + '.webp' : '';
       var path = g.image_url || original;
       var buttons = [el('button', { type: 'button', cls: 'ghost', text: 'Trocar capa', 'data-cover': String(g.id) })];
       if (g.image_url) buttons.push(el('button', { type: 'button', cls: 'ghost', text: 'Repor original', 'data-cover-reset': String(g.id) }));
