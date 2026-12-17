@@ -112,3 +112,9 @@ button.good{background:#065f46}
 .img-row strong{overflow-wrap:anywhere}
 .img-note{margin:0 0 10px}
 [hidden]{display:none!important}
+
+/* ePay */
+.card.rever{border:2px solid #FF4D2E;margin-bottom:12px}
+.card.rever .row{align-items:center;flex-wrap:wrap;margin-top:8px}
+.o-epay{font-weight:800;color:#22C55E}
+.o-epay.mau{color:#FF4D2E}

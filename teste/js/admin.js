@@ -11,6 +11,32 @@
   var ORDERS = [];
   var PRODUCTS = [];
   var SHOP_GAMES = [];
+  var EPAY = [];
+
+  // pagamentos ePay confirmados ou para rever (só leitura)
+  function lerEpay() {
+    return db.from('epay_payments').select('id,order_id,status,amount_mt,orders(order_code)')
+      .in('status', ['pago', 'revisao']).order('created_at', { ascending: false }).limit(200);
+  }
+  function vistos() {
+    try { return JSON.parse(localStorage.getItem('kira_epay_vistos') || '[]'); } catch (e) { return []; }
+  }
+  function avisoRever() {
+    var v = vistos();
+    var l = EPAY.filter(function (p) { return p.status === 'revisao' && v.indexOf(p.id) === -1; });
+    if (!l.length) return null;
+    return el('div', { cls: 'card rever' }, [el('strong', { text: '⚠️ Pagamentos ePay para rever' })].concat(l.map(function (p) {
+      var codigo = (p.orders && p.orders.order_code) || ('pedido ' + p.order_id);
+      var b = el('button', { type: 'button', cls: 'ghost', text: 'Já resolvi' });
+      b.addEventListener('click', function () {
+        if (!confirm('Tirar o aviso de ' + codigo + '?')) return;
+        try { localStorage.setItem('kira_epay_vistos', JSON.stringify(vistos().concat(p.id))); } catch (e) {}
+        renderOrders();
+      });
+      return el('div', { cls: 'row' }, [el('span', { text: codigo + ' · ' + fmt(p.amount_mt) }),
+        el('button', { type: 'button', cls: 'cp', text: 'Copiar código', 'data-copy': codigo }), b]);
+    })));
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -145,6 +171,9 @@
       SHOP_GAMES = g.data || [];
       ORDERS = o.data || [];
       PRODUCTS = p.data || [];
+      var ep = await lerEpay();
+      if (!ep.error) EPAY = ep.data || [];
+      else console.warn('ePay:', ep.error);
       render();
       await loadBanner();
     } catch (e) {
@@ -172,20 +201,29 @@
     if (avisoPor || document.hidden || $('panel').hidden) return;
     avisoPor = true;
     try {
+      var avisos = [];
       var r = await db.from('orders').select('id,created_at').order('created_at', { ascending: false }).limit(5);
       if (!r.error && r.data) {
         var conhecidos = {};
         ORDERS.forEach(function (o) { conhecidos[o.id] = true; });
         var topo = ORDERS.length ? new Date(ORDERS[0].created_at) : null;
         var novos = r.data.filter(function (o) { return !conhecidos[o.id] && (!topo || new Date(o.created_at) > topo); });
-        var aEscrever = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-        if (novos.length) {
-          apitar();
-          document.title = '🔔 Pedido novo · ' + tituloBase;
-          toast(novos.length === 1 ? '🔔 Chegou um pedido novo' : '🔔 Chegaram ' + novos.length + ' pedidos novos');
-          // não actualiza a lista enquanto estás a escrever, para não apagar o que escreveste
-          if (!aEscrever) await loadAll();
-        }
+        if (novos.length) avisos.push(novos.length === 1 ? '🔔 Chegou um pedido novo' : '🔔 Chegaram ' + novos.length + ' pedidos novos');
+      }
+      var ep = await lerEpay();
+      if (!ep.error && ep.data) {
+        var ja = {};
+        EPAY.forEach(function (p) { ja[p.id + p.status] = true; });
+        var mudou = ep.data.filter(function (p) { return !ja[p.id + p.status]; });
+        if (mudou.some(function (p) { return p.status === 'pago'; })) avisos.unshift('💰 Pagamento recebido');
+        if (mudou.some(function (p) { return p.status === 'revisao'; })) avisos.unshift('⚠️ Pagamento para rever');
+      }
+      if (avisos.length) {
+        apitar();
+        document.title = avisos[0] + ' · ' + tituloBase;
+        toast(avisos.join(' · '));
+        // não actualiza a lista enquanto estás a escrever, para não apagar o que escreveste
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) await loadAll();
       }
     } catch (e) { console.warn('Aviso:', e); }
     avisoPor = false;
@@ -322,6 +360,8 @@
       if (o.hidden) actions = [];
       actions.push(el('button', { type: 'button', cls: o.hidden ? 'good' : 'bad', text: o.hidden ? 'Mostrar de novo' : 'Esconder', 'data-hide': String(o.id) }));
     }
+    var ep = EPAY.filter(function (p) { return p.order_id === o.id; });
+    var rever = ep.some(function (p) { return p.status === 'revisao'; });
     return el('article', { cls: 'order ' + o.status }, [
       el('div', { cls: 'order-head' }, [
         el('span', { cls: 'code', text: o.order_code }),
@@ -343,6 +383,7 @@
         ])
       ]),
       el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
+      ep.length ? el('div', { cls: 'o-epay' + (rever ? ' mau' : ''), text: rever ? '⚠️ ePay: rever este pagamento' : '💰 Pago pela ePay' }) : null,
       o.customer_name || o.customer_whatsapp
         ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
         : null,
@@ -355,6 +396,8 @@
   function renderOrders() {
     var box = $('orders');
     box.textContent = '';
+    var aviso = avisoRever();
+    if (aviso) box.appendChild(aviso);
     var list = filteredOrders();
     if (!list.length) {
       box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
