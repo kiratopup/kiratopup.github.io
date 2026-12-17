@@ -68,11 +68,11 @@ button.good{background:#065f46}
 .p-row .row button{flex:1;min-height:42px}
 .p-row.off .p-top{opacity:.6}
 .sec{margin-bottom:10px}
-.sec summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
-.sec summary::-webkit-details-marker{display:none}
-.sec summary::before{content:"▸";color:var(--mut);width:14px}
-.sec[open] summary::before{content:"▾"}
-.sec summary .badge{margin-left:auto;background:var(--bg);font-size:14px}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:"▸";color:var(--mut);width:14px}
+.sec[open]>summary::before{content:"▾"}
+.sec>summary .badge{margin-left:auto;background:var(--bg);font-size:14px}
 .sec-body{padding-top:10px}
 .sec-body .empty{padding:10px}
 .order{border-left:5px solid var(--line)}
@@ -112,3 +112,31 @@ button.good{background:#065f46}
 .img-row strong{overflow-wrap:anywhere}
 .img-note{margin:0 0 10px}
 [hidden]{display:none!important}
+
+/* ePay */
+.card.rever{border:2px solid #FF4D2E;margin-bottom:12px}
+.card.rever .row{align-items:center;flex-wrap:wrap;margin-top:8px}
+.o-epay{font-weight:800;color:#22C55E}
+.o-epay.mau{color:#FF4D2E}
+
+/* organização compacta: uma linha por pedido/produto, detalhes ao tocar */
+.sec{margin-bottom:18px}
+.sec>summary{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px}
+.sec[data-sec=pago]>summary{border-bottom:2px solid #60a5fa}
+.sec[data-sec=pendente]>summary{border-bottom:2px solid var(--warn)}
+.order,.p-row{padding:0;margin-bottom:6px;border-radius:10px;overflow:hidden}
+.order>summary,.p-row>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 12px;cursor:pointer;list-style:none}
+.order>summary::-webkit-details-marker,.p-row>summary::-webkit-details-marker{display:none}
+.order>summary::after,.p-row>summary::after{content:"▾";color:var(--mut);flex:none}
+.order[open]>summary::after,.p-row[open]>summary::after{content:"▴"}
+.order[open],.p-row[open]{background:var(--card2)}
+.order[open] .o-id{background:var(--bg)}
+.order .o-main{flex:1;margin:0;align-items:center}
+.order .o-pack,.order .o-price{font-size:16px}
+.order .o-epay{display:block;font-size:12px}
+.o-body,.p-row>div{padding:0 12px 12px}
+.p-row>summary .code{flex:1}
+.p-row.off>summary{opacity:.6}
+summary:focus-visible{outline:2px solid #a855f7;outline-offset:-2px}
+.filters{grid-template-columns:2fr 1fr}
+.filters label{margin-top:0}
