@@ -628,7 +628,7 @@ var calmo=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: redu
 var n=0,timer=null,pausa=false,raf=0;
 function lista(){return track.querySelectorAll('.hero-slide');}
 function ir(i){var l=lista();if(!l.length)return;i=(i+l.length)%l.length;n=i;track.scrollTo({left:l[i].offsetLeft,behavior:calmo?'auto':'smooth'});}
-function auto(){clearInterval(timer);if(calmo||pausa||lista().length<2)return;timer=setInterval(function(){if(!document.hidden&&!pausa)ir(n+1);},5000);}
+function auto(){clearInterval(timer);return;if(calmo||pausa||lista().length<2)return;timer=setInterval(function(){if(!document.hidden&&!pausa)ir(n+1);},5000);}
 function parar(){pausa=true;clearInterval(timer);}
 function seguir(){pausa=false;auto();}
 track.addEventListener('scroll',function(){
