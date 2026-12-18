@@ -21,7 +21,7 @@ return Promise.resolve({status:fim&&!simFalha?'pago':'pendente',payment:fim?(sim
 
 function el(tag,css,texto){var e=document.createElement(tag);if(css)e.style.cssText=css;if(texto)e.textContent=texto;return e;}
 var aberto=null;
-function fechar(){if(!aberto)return;clearTimeout(aberto.timer);aberto.fundo.remove();aberto=null;}
+function fechar(){if(!aberto)return;var c=aberto.code;clearTimeout(aberto.timer);aberto.fundo.remove();aberto=null;document.dispatchEvent(new CustomEvent('kirapay-fechou',{detail:{code:c}}));}
 
 function abrir(order,waUrl){
 fechar();
@@ -54,7 +54,7 @@ if(waUrl){var wa=el('a','flex:1;text-align:center','Pagar pelo WhatsApp');wa.cla
 [titulo,sub,linha,num,aviso,pagar,acoes].forEach(function(x){caixa.appendChild(x);});
 fundo.appendChild(caixa);document.body.appendChild(fundo);
 pintar();
-var eu=aberto={fundo:fundo,timer:null};
+var eu=aberto={fundo:fundo,timer:null,code:order.code};
 
 function soltar(texto){linha.style.display='flex';aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
 function esperar(fim){
@@ -64,7 +64,7 @@ if(aberto!==eu)return;
 if(r.status==='pago'||r.status==='entregue'){
 aviso.textContent='✓ Pagamento recebido. Vamos entregar o teu pedido.';
 pagar.hidden=true;linha.style.display='none';num.hidden=true;if(acoes.children[1])acoes.children[1].remove();
-document.dispatchEvent(new Event('kirapay-pago'));
+document.dispatchEvent(new CustomEvent('kirapay-pago',{detail:{code:order.code}}));
 }else if(r.payment==='falhado')soltar('O pagamento não passou.');
 else if(Date.now()>fim)soltar('Ainda sem confirmação. Se já pagaste, não pagues outra vez: vê o estado em Pedidos.');
 else esperar(fim);

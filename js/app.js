@@ -455,9 +455,8 @@ var arr=loadOrders();
 arr.unshift(order);
 saveOrders(arr);
 closeSheet();
-renderOrders();
-showView('pedidos');
-if(window.KiraPay&&KiraPay.on&&order.token)KiraPay.abrir(order,waLink(order));else window.location.href=waLink(order);
+if(window.KiraPay&&KiraPay.on&&order.token){EM_PAG[order.code]=true;renderOrders();KiraPay.abrir(order,waLink(order));}
+else{renderOrders();showView('pedidos');window.location.href=waLink(order);}
 },function(e){
 console.warn('Supabase:',e);
 fail(e);
@@ -496,36 +495,40 @@ if(changed){saveOrders(arr);renderOrders();}
 });
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var EM_PAG={};// pedidos a meio do pagamento online: só entram na lista depois de pagos ou ao fechar a janela
 function renderOrders(){
 var el=$('#orders');
 if(!el)return;
-var arr=loadOrders();
+var arr=loadOrders().filter(function(o){return !EM_PAG[o.code];});
 if(!arr.length){
 el.innerHTML='<div class="empty">Ainda não tens pedidos. Escolhe um jogo para começar.</div>';
 return;
 }
-el.innerHTML='<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn g" id="clear-orders" style="width:auto;min-height:40px;padding:0 16px">Apagar histórico</button></div>'+arr.map(function(o){
+el.innerHTML=arr.map(function(o){
 var payLabel=o.pay==='mpesa'?'M-Pesa':'e-Mola';
 var stLabel=STATUS[o.status]||'—';
 return '<article class="ord">'
 +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">'
 +'<span data-codigo="'+esc(o.code)+'" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>'+esc(o.code)+'</b></span><span class="st s'+esc(o.status)+'">'+esc(stLabel)+'</span></div>'
-+'<dl>'
-+'<dt>Jogo</dt><dd>'+esc(o.game)+'</dd>'
-+'<dt>Pacote</dt><dd>'+esc(o.pack)+'</dd>'
-+'<dt>ID</dt><dd>'+esc(o.playerId)+(o.zoneId?' ('+esc(o.zoneId)+')':'')+'</dd>'
-+'<dt>Pagamento</dt><dd>'+payLabel+'</dd>'
-+'<dt>Total</dt><dd>'+fmtMZN(o.total)+'</dd>'
-+'</dl>'
-+(o.status===0||o.status===1?'<p style="margin:10px 0 0;font-size:14px;font-weight:700" class="passo">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
-+(window.KiraPay&&KiraPay.on&&o.token&&(o.status===0||o.status===1)?'<button class="btn" data-pagar="'+esc(o.code)+'" style="width:100%;margin-top:12px">Pagar agora</button>':'')
-+'<div style="display:flex;gap:8px;margin-top:12px"><a class="btn wa" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="flex:1;display:flex;justify-content:center;align-items:center;text-decoration:none">Enviar no WhatsApp</a><button class="btn g" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'" style="width:auto;flex:none;padding:0 16px">Apagar</button></div>'
++'<div class="ord-l1"><b>'+esc(o.pack)+'</b><span class="ord-tot">'+fmtMZN(o.total)+'</span></div>'
++'<div class="ord-l2">'+esc(o.game)+' · ID '+esc(o.playerId)+(o.zoneId?' ('+esc(o.zoneId)+')':'')+' · '+payLabel+'</div>'
++(function(){
+var aberto=o.status===0||o.status===1;
+var pagar=window.KiraPay&&KiraPay.on&&o.token&&aberto;
+return (aberto&&!pagar?'<p class="passo ord-nota">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
++'<div class="ord-acts">'
++(pagar?'<button class="btn" data-pagar="'+esc(o.code)+'">Pagar agora</button>':'')
++'<a class="btn wa'+(pagar?' sec':'')+'" href="'+esc(waLink(o))+'" target="_blank" rel="noopener">'+(pagar?'WhatsApp':'Enviar no WhatsApp')+'</a>'
++'<button class="ord-del" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'">Apagar</button>'
++'</div>';
+})()
 +'</article>';
-}).join('');
+}).join('')+'<div class="ord-hist"><button class="ord-del" id="clear-orders">Apagar histórico</button></div>';
 $$('#orders [data-codigo]').forEach(function(x){x.appendChild(botaoCopiar(x.getAttribute('data-codigo'),'Copiar código do pedido'));});
 }
 document.addEventListener('kirapay',renderOrders);
-document.addEventListener('kirapay-pago',refreshStatus);
+document.addEventListener('kirapay-pago',function(ev){var c=ev.detail&&ev.detail.code;if(c){delete EM_PAG[c];renderOrders();showView('pedidos');}refreshStatus();});
+document.addEventListener('kirapay-fechou',function(ev){var c=ev.detail&&ev.detail.code;if(c&&EM_PAG[c]){delete EM_PAG[c];renderOrders();showView('pedidos');}});
 var ordersEl=$('#orders');
 if(ordersEl){
 ordersEl.addEventListener('click',function(e){

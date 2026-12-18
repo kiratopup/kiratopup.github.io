@@ -784,7 +784,7 @@ textarea:focus {
   }
 }
 
-/* ===== KIRA: MAIS VIDA (dourado + fogo) ===== */
+/* ===== KIRA: MAIS VIDA (dourado + fogo) — em teste ===== */
 :root{--fogo:#FF4D2E;--chama:linear-gradient(100deg,#FFD166,#FF9F1C 55%,#FF4D2E)}
 body{background:radial-gradient(120% 420px at 50% 0,rgba(255,111,28,.16),transparent) no-repeat,var(--bg)}
 header{border-bottom:2px solid transparent;border-image:var(--chama) 1}
@@ -804,3 +804,34 @@ header{border-bottom:2px solid transparent;border-image:var(--chama) 1}
 .po.sel span{color:#fff}.po.sel b{color:#FFD166!important}
 #sh .pg i.on{background:var(--chama)}
 nav.bot button.on{color:#FFB627;box-shadow:inset 0 3px 0 var(--fogo)}
+
+/* Pedidos: um botão principal, o resto discreto */
+.btn.sec,.btn.sec:not(:disabled){background:transparent;color:var(--t);border:1px solid rgba(255,183,58,.55);box-shadow:none;min-height:44px}
+.btn.sec::after{display:none!important}
+.ord-nota{margin:10px 0 0;font-size:14px;font-weight:700}
+.ord-del{display:block;margin:12px auto 0;background:none;border:0;color:var(--m);font-size:13px;text-decoration:underline;padding:8px 12px;min-height:36px}
+.ord-hist{text-align:center;margin-top:8px}
+
+/* Pedidos: cartão compacto */
+.ord{padding:12px;margin-bottom:8px}
+.ord-l1{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:16px}
+.ord-tot{font-weight:800;white-space:nowrap}
+.ord-l2{margin-top:2px;font-size:13px;color:var(--m)}
+.ord .btn{min-height:42px;padding:8px 16px;margin-top:10px!important;font-size:15px}
+.ord .btn.sec{margin-top:6px!important}
+.ord-nota{margin:8px 0 0;font-size:13px}
+.ord-del{margin-top:4px}
+
+.ord-acts{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ord-acts .btn{flex:1;min-height:38px;padding:6px 12px;margin:0!important;font-size:14px;border-radius:10px}
+.ord-acts .btn.sec{flex:0 0 auto}
+.ord-acts .ord-del{flex:0 0 auto;margin:0;padding:6px 4px;min-height:38px}
+
+/* Pedidos: tudo proporcional ao tamanho do cartão (que acompanha a largura do ecrã) */
+.ord{font-size:clamp(13px,3.7vw,16px);padding:.85em;margin-bottom:.6em}
+.ord-l1{font-size:1.1em;margin-top:.4em;gap:.7em}
+.ord-l2{font-size:.85em;margin-top:.15em}
+.ord-nota{font-size:.85em;margin:.6em 0 0}
+.ord-acts{gap:.55em;margin-top:.7em}
+.ord-acts .btn{font-size:1em;min-height:2.6em;padding:.35em .9em;border-radius:.7em}
+.ord-acts .ord-del{font-size:.85em;min-height:2.6em;padding:.35em .3em}
