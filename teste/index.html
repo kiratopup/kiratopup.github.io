@@ -38,7 +38,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 <meta property="og:image:alt" content="KIRA TOP UP: recargas gaming em Moçambique">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD166'/%3E%3Cstop offset='1' stop-color='%23FF4D2E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='800' fill='%23140d05' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16x">
 <style>/* SÓ TESTE */body{padding-top:32px!important}header{top:32px!important}</style>
 </head>
 <body>
@@ -74,6 +74,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     </a>
     <nav class="top" aria-label="Navegação principal">
       <button class="on" data-top="inicio">Explorar</button>
+      <button data-top="megas">Megas</button>
       <button data-top="pedidos">Pedidos</button>
       <button data-top="ajuda">Ajuda</button>
     </nav>
@@ -141,9 +142,61 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     <p class="ft-copy">© 2026 KIRA TOP UP. Todos os direitos reservados.</p>
   </div>
 </footer>
-  </section>
+  <div class="mg-dock" id="mg-dock" hidden>
+  <div><small id="mg-dk-name"></small><b id="mg-dk-price"></b></div>
+  <a class="mg-cta" href="#mg-order">Continuar</a>
+</div>
+</section>
 
   <!-- ===== VIEW: PEDIDOS ===== -->
+  <!-- ===== VIEW: MEGAS ===== -->
+  <section data-view="megas" class="view" id="mg">
+  <section class="mg-intro">
+    <h1>Megas e pacotes</h1>
+    <p>Escolhe a rede, o pacote e o número. O pedido segue para o WhatsApp, onde confirmamos tudo antes de qualquer pagamento.</p>
+    <p class="mg-demo" id="mg-demo" hidden>Pacotes de exemplo: os valores reais ainda estão a ser confirmados.</p>
+  </section>
+
+  <div class="mg-layout">
+    <div class="mg-flow">
+      <section aria-labelledby="mg-h-op">
+        <h2 id="mg-h-op">Qual é a tua rede?</h2>
+        <div class="mg-ops" id="mg-ops">
+          <button type="button" class="mg-op" data-op="vodacom" aria-pressed="false"><i></i>Vodacom</button>
+          <button type="button" class="mg-op" data-op="movitel" aria-pressed="false"><i></i>Movitel</button>
+          <button type="button" class="mg-op" data-op="tmcel" aria-pressed="false"><i></i>Tmcel</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="mg-h-pk">
+        <h2 id="mg-h-pk">Pacotes</h2>
+        <div class="mg-cats" id="mg-cats" role="group" aria-label="Categoria"></div>
+        <div class="mg-subs" id="mg-subs" role="group" aria-label="Combinação" hidden></div>
+        <div class="mg-tabs" id="mg-tabs" role="group" aria-label="Período" hidden></div>
+        <div class="mg-list" id="mg-list" aria-live="polite">
+          <div class="mg-empty"><b>Escolhe uma rede</b>Os pacotes disponíveis aparecem aqui.</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="mg-order" id="mg-order" aria-labelledby="mg-h-or">
+      <h2 id="mg-h-or">O teu pedido</h2>
+      <dl class="mg-sum">
+        <div><dt>Rede</dt><dd id="mg-s-op">—</dd></div>
+        <div><dt>Pacote</dt><dd id="mg-s-pk">—</dd></div>
+        <div class="mg-total"><dt>Total</dt><dd id="mg-s-price">—</dd></div>
+      </dl>
+      <label for="mg-phone">Número que vai receber o pacote</label>
+      <div class="mg-phone"><span>+258</span><input id="mg-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="84 123 4567"></div>
+      <p class="mg-msg" id="mg-msg" role="alert"></p>
+      <button type="button" class="mg-cta" id="mg-cta" disabled>Enviar pedido pelo WhatsApp</button>
+      <p class="mg-note">Nenhum pagamento é feito nesta página. Nunca partilhes o teu PIN.</p>
+    </aside>
+  </div>
+  <a class="mg-cta" href="#mg-order">Continuar</a>
+</div>
+  </section>
+
   <section data-view="pedidos" class="view">
     <section class="sec" style="margin-top:18px">
       <h1>Os meus pedidos</h1>
@@ -210,6 +263,10 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
   <button class="on" data-nav="inicio" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
     Explorar
+  </button>
+  <button data-nav="megas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M10 19v-8M15 19V7M20 19V3"/></svg>
+    Megas
   </button>
   <button data-nav="pedidos">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/></svg>
@@ -288,6 +345,8 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 window.addEventListener('scroll',function(){var y=window.scrollY;d.classList.toggle('hide',y>l+4&&y>140);if(y<l-4)d.classList.remove('hide');l=y;},{passive:true});})();
 </script>
 <script src="js/app.js?v=9"></script>
+<script src="js/megas-dados.js?v=1"></script>
+<script src="js/megas.js?v=1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
 <script src="js/supabase-init.js?v=1"></script>
