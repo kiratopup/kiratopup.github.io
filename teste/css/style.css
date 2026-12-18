@@ -804,3 +804,10 @@ header{border-bottom:2px solid transparent;border-image:var(--chama) 1}
 .po.sel span{color:#fff}.po.sel b{color:#FFD166!important}
 #sh .pg i.on{background:var(--chama)}
 nav.bot button.on{color:#FFB627;box-shadow:inset 0 3px 0 var(--fogo)}
+
+/* Pedidos: um botão principal, o resto discreto */
+.btn.sec,.btn.sec:not(:disabled){background:transparent;color:var(--t);border:1px solid rgba(255,183,58,.55);box-shadow:none;min-height:44px}
+.btn.sec::after{display:none!important}
+.ord-nota{margin:10px 0 0;font-size:14px;font-weight:700}
+.ord-del{display:block;margin:12px auto 0;background:none;border:0;color:var(--m);font-size:13px;text-decoration:underline;padding:8px 12px;min-height:36px}
+.ord-hist{text-align:center;margin-top:8px}

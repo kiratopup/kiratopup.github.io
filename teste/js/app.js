@@ -512,7 +512,7 @@ if(!arr.length){
 el.innerHTML='<div class="empty">Ainda não tens pedidos. Escolhe um jogo para começar.</div>';
 return;
 }
-el.innerHTML='<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn g" id="clear-orders" style="width:auto;min-height:40px;padding:0 16px">Apagar histórico</button></div>'+arr.map(function(o){
+el.innerHTML=arr.map(function(o){
 var payLabel=o.pay==='mpesa'?'M-Pesa':'e-Mola';
 var stLabel=STATUS[o.status]||'—';
 return '<article class="ord">'
@@ -525,11 +525,16 @@ return '<article class="ord">'
 +'<dt>Pagamento</dt><dd>'+payLabel+'</dd>'
 +'<dt>Total</dt><dd>'+fmtMZN(o.total)+'</dd>'
 +'</dl>'
-+(o.status===0||o.status===1?'<p style="margin:10px 0 0;font-size:14px;font-weight:700" class="passo">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
-+(window.KiraPay&&KiraPay.on&&o.token&&(o.status===0||o.status===1)?'<button class="btn" data-pagar="'+esc(o.code)+'" style="width:100%;margin-top:12px">Pagar agora</button>':'')
-+'<div style="display:flex;gap:8px;margin-top:12px"><a class="btn wa" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="flex:1;display:flex;justify-content:center;align-items:center;text-decoration:none">Enviar no WhatsApp</a><button class="btn g" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'" style="width:auto;flex:none;padding:0 16px">Apagar</button></div>'
++(function(){
+var aberto=o.status===0||o.status===1;
+var pagar=window.KiraPay&&KiraPay.on&&o.token&&aberto;
+return (aberto&&!pagar?'<p class="passo ord-nota">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
++(pagar?'<button class="btn" data-pagar="'+esc(o.code)+'" style="width:100%;margin-top:12px">Pagar agora</button>':'')
++'<a class="btn wa'+(pagar?' sec':'')+'" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="width:100%;margin-top:'+(pagar?'8':'12')+'px">'+(pagar?'Prefiro pagar pelo WhatsApp':'Enviar no WhatsApp')+'</a>'
++'<button class="ord-del" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'">Apagar pedido</button>';
+})()
 +'</article>';
-}).join('');
+}).join('')+'<div class="ord-hist"><button class="ord-del" id="clear-orders">Apagar histórico</button></div>';
 $$('#orders [data-codigo]').forEach(function(x){x.appendChild(botaoCopiar(x.getAttribute('data-codigo'),'Copiar código do pedido'));});
 }
 document.addEventListener('kirapay',renderOrders);
