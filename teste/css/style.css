@@ -851,3 +851,17 @@ nav.bot button.on svg{transform:translateY(-2px) scale(1.1)}
 nav.bot button.on::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ff5a1f;box-shadow:0 0 8px #ff5a1f}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){nav.bot{display:none}body{padding-bottom:30px}}
+
+/* ===== Dock v2: maior e com mais vida ===== */
+nav.bot{width:min(94vw,410px);padding:9px;gap:6px;border-radius:34px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+background:linear-gradient(180deg,rgba(32,26,20,.78),rgba(12,10,9,.86));
+border:1px solid rgba(255,182,39,.28);
+box-shadow:0 16px 44px rgba(0,0,0,.65),0 0 26px rgba(255,111,28,.18),inset 0 1px 0 rgba(255,220,150,.18)}
+nav.bot button{min-height:64px;border-radius:26px;font-size:13px;gap:4px;color:#b3a79a}
+nav.bot button svg{width:27px;height:27px;stroke-width:1.9}
+nav.bot button.on{color:#FFD27A;background:linear-gradient(180deg,rgba(255,182,39,.22),rgba(255,111,28,.14));
+box-shadow:0 0 18px rgba(255,140,30,.28),inset 0 1px 0 rgba(255,230,170,.25)}
+nav.bot button.on svg{filter:drop-shadow(0 0 6px rgba(255,170,40,.7))}
+nav.bot button.on::after{bottom:5px;width:5px;height:5px;margin-left:-2.5px}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+@media(min-width:760px){body{padding-bottom:30px}}
