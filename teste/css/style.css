@@ -865,3 +865,46 @@ nav.bot button.on svg{filter:drop-shadow(0 0 6px rgba(255,170,40,.7))}
 nav.bot button.on::after{bottom:5px;width:5px;height:5px;margin-left:-2.5px}
 body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){body{padding-bottom:30px}}
+
+/* ===== Visual iOS: cabeçalho e site a combinar com o dock ===== */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,.fil-t{letter-spacing:-.02em}
+
+/* Cabeçalho: vidro, logo com brilho, botões redondos */
+header{background:linear-gradient(180deg,rgba(28,22,16,.78),rgba(14,12,10,.7));
+-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+border-bottom:1px solid rgba(255,182,39,.22);border-image:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+header .w{height:64px}
+.brand{gap:11px}
+.brand img{width:40px;height:40px;border-radius:13px;box-shadow:0 4px 16px rgba(255,111,28,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.brand span{font-weight:800;font-size:18px;letter-spacing:.04em;background:var(--chama);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ib{width:42px;height:42px;min-width:42px;padding:0;border-radius:50%;color:#FFD27A;
+background:rgba(255,255,255,.07);border:1px solid rgba(255,182,39,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+transition:transform .25s cubic-bezier(.2,.9,.3,1.4),background .2s}
+.ib:active{transform:scale(.88)}
+nav.top{background:rgba(255,255,255,.06);border:1px solid rgba(255,182,39,.2);border-radius:999px;padding:4px;gap:2px}
+nav.top button{border-radius:999px;padding:9px 18px;min-height:40px}
+nav.top button.on{background:linear-gradient(180deg,rgba(255,182,39,.28),rgba(255,111,28,.18));color:#FFD27A}
+
+/* Pesquisa e categorias: pílulas suaves */
+.hero-search .f,.search{border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,182,39,.22);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.07);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hero-search .f:focus,.search:focus-within{border-color:#FFB627;box-shadow:0 0 0 4px rgba(255,182,39,.15)}
+.cats button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);transition:transform .25s cubic-bezier(.2,.9,.3,1.4),background .2s}
+.cats button:active{transform:scale(.93)}
+
+/* Banner e cartões: cantos grandes, sombra suave */
+.hero-wrap,.hero-wrap .hero-slide,.hero-track{border-radius:24px}
+.hero-wrap .hero-slide{box-shadow:inset 0 0 0 1.5px rgba(255,182,39,.55)}
+.pc,.featured-card,.pack-tile{border-radius:22px;border:1px solid rgba(255,182,39,.25);
+background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02)),var(--card);
+box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.pc{transition:transform .35s cubic-bezier(.2,.9,.3,1.3),border-color .2s,box-shadow .3s}
+.pc:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 20px rgba(255,140,30,.22)}
+.pc .im{border-radius:0}
+.po,.ord,.sec .box{border-radius:18px}
+.btn{border-radius:16px;font-weight:800;letter-spacing:.01em}
+.btn:not(.g):active{transform:scale(.96)}
+
+/* Folha de pedido (bottom sheet) estilo iOS */
+#sh .sheet,#sh>div{border-radius:28px 28px 0 0}
