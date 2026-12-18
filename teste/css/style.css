@@ -811,3 +811,13 @@ nav.bot button.on{color:#FFB627;box-shadow:inset 0 3px 0 var(--fogo)}
 .ord-nota{margin:10px 0 0;font-size:14px;font-weight:700}
 .ord-del{display:block;margin:12px auto 0;background:none;border:0;color:var(--m);font-size:13px;text-decoration:underline;padding:8px 12px;min-height:36px}
 .ord-hist{text-align:center;margin-top:8px}
+
+/* Pedidos: cartão compacto */
+.ord{padding:12px;margin-bottom:8px}
+.ord-l1{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:16px}
+.ord-tot{font-weight:800;white-space:nowrap}
+.ord-l2{margin-top:2px;font-size:13px;color:var(--m)}
+.ord .btn{min-height:42px;padding:8px 16px;margin-top:10px!important;font-size:15px}
+.ord .btn.sec{margin-top:6px!important}
+.ord-nota{margin:8px 0 0;font-size:13px}
+.ord-del{margin-top:4px}
