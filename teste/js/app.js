@@ -524,9 +524,11 @@ return '<article class="ord">'
 var aberto=o.status===0||o.status===1;
 var pagar=window.KiraPay&&KiraPay.on&&o.token&&aberto;
 return (aberto&&!pagar?'<p class="passo ord-nota">📷 Envia a foto do comprovativo no WhatsApp.</p>':'')
-+(pagar?'<button class="btn" data-pagar="'+esc(o.code)+'" style="width:100%;margin-top:12px">Pagar agora</button>':'')
-+'<a class="btn wa'+(pagar?' sec':'')+'" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" style="width:100%;margin-top:'+(pagar?'8':'12')+'px">'+(pagar?'Prefiro pagar pelo WhatsApp':'Enviar no WhatsApp')+'</a>'
-+'<button class="ord-del" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'">Apagar pedido</button>';
++'<div class="ord-acts">'
++(pagar?'<button class="btn" data-pagar="'+esc(o.code)+'">Pagar agora</button>':'')
++'<a class="btn wa'+(pagar?' sec':'')+'" href="'+esc(waLink(o))+'" target="_blank" rel="noopener">'+(pagar?'WhatsApp':'Enviar no WhatsApp')+'</a>'
++'<button class="ord-del" data-del="'+esc(o.code)+'" aria-label="Apagar pedido '+esc(o.code)+'">Apagar</button>'
++'</div>';
 })()
 +'</article>';
 }).join('')+'<div class="ord-hist"><button class="ord-del" id="clear-orders">Apagar histórico</button></div>';

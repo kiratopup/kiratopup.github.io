@@ -821,3 +821,8 @@ nav.bot button.on{color:#FFB627;box-shadow:inset 0 3px 0 var(--fogo)}
 .ord .btn.sec{margin-top:6px!important}
 .ord-nota{margin:8px 0 0;font-size:13px}
 .ord-del{margin-top:4px}
+
+.ord-acts{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ord-acts .btn{flex:1;min-height:38px;padding:6px 12px;margin:0!important;font-size:14px;border-radius:10px}
+.ord-acts .btn.sec{flex:0 0 auto}
+.ord-acts .ord-del{flex:0 0 auto;margin:0;padding:6px 4px;min-height:38px}
