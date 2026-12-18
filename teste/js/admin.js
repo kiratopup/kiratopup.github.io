@@ -337,8 +337,18 @@
     });
   }
 
-  var STATUS_ORDER = ['pendente', 'pago', 'entregue', 'cancelado'];
-  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Pagos, por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
+  var STATUS_ORDER = ['pago', 'pendente', 'entregue', 'cancelado'];
+  var OPEN_ORDER = {}, OPEN_PROD = {};
+
+  // abre/fecha e lembra a escolha quando a lista é actualizada
+  function dobra(cls, map, key, forcar, head, body) {
+    var s = el('summary', {}, head);
+    var d = el('details', { cls: cls }, [s, body]);
+    d.open = forcar || !!map[key];
+    s.addEventListener('click', function () { map[key] = !d.open; });
+    return d;
+  }
+  var GROUP_LABEL = { pendente: 'Pendentes', pago: 'Por entregar', entregue: 'Entregues', cancelado: 'Cancelados' };
   // só as mudanças que a base de dados aceita
   var ACTIONS = {
     pendente: [['pago', 'Marcar pago', 'warn'], ['cancelado', 'Cancelar', 'bad']],
@@ -362,18 +372,18 @@
     }
     var ep = EPAY.filter(function (p) { return p.order_id === o.id; });
     var rever = ep.some(function (p) { return p.status === 'revisao'; });
-    return el('article', { cls: 'order ' + o.status }, [
-      el('div', { cls: 'order-head' }, [
-        el('span', { cls: 'code', text: o.order_code }),
-        el('span', { cls: 'badge ' + o.status, text: STATUS_LABEL[o.status] || o.status })
-      ]),
+    var quando = fmtDate(o.created_at);
+    var card = dobra('order ' + o.status, OPEN_ORDER, o.id, $('f-search').value.trim() !== '', [
       el('div', { cls: 'o-main' }, [
         el('div', {}, [
-          el('span', { cls: 'muted', text: game.name || '—' }),
-          el('span', { cls: 'o-pack', text: prod.name || '—' })
+          el('span', { cls: 'o-pack', text: prod.name || '—' }),
+          el('span', { cls: 'muted', text: (game.name || '—') + ' · ' + quando }),
+          ep.length ? el('span', { cls: 'o-epay' + (rever ? ' mau' : ''), text: rever ? '⚠️ ePay: rever pagamento' : '💰 Pago pela ePay' }) : null
         ]),
         el('span', { cls: 'o-price', text: fmt(o.price_mt) })
-      ]),
+      ])
+    ], el('div', { cls: 'o-body' }, [
+      el('div', { cls: 'muted', text: o.order_code + ' · ' + pay }),
       el('div', { cls: 'o-id' }, [
         el('span', { text: 'ID' }),
         (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : ''),
@@ -382,16 +392,15 @@
           o.zone_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar zona', 'data-copy': String(o.zone_id) }) : null
         ])
       ]),
-      el('div', { cls: 'muted', text: pay + ' · ' + fmtDate(o.created_at) }),
-      ep.length ? el('div', { cls: 'o-epay' + (rever ? ' mau' : ''), text: rever ? '⚠️ ePay: rever este pagamento' : '💰 Pago pela ePay' }) : null,
       o.customer_name || o.customer_whatsapp
         ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
         : null,
       actions.length ? el('div', { cls: 'row' }, actions) : null
-    ]);
+    ]));
+    return card;
   }
 
-  var OPEN = { pendente: true, pago: false, entregue: false, cancelado: false };
+  var OPEN = { pendente: true, pago: true, entregue: false, cancelado: false };
 
   function renderOrders() {
     var box = $('orders');
@@ -500,11 +509,10 @@
   }
 
   function productRow(p) {
-    return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
-      el('div', { cls: 'p-top' }, [
-        el('span', { cls: 'code', text: p.name }),
-        el('span', { cls: 'o-price', text: fmt(p.price_mt) })
-      ]),
+    return dobra('p-row' + (p.is_active ? '' : ' off'), OPEN_PROD, p.id, false, [
+      el('span', { cls: 'code', text: p.name + (p.is_active ? '' : ' (inativo)') }),
+      el('span', { cls: 'o-price', text: fmt(p.price_mt) })
+    ], el('div', {}, [
       el('div', { cls: 'row' }, [moveButton(p, -1), moveButton(p, 1)]),
       p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
       el('div', { cls: 'row' }, [
@@ -512,7 +520,7 @@
         el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) }),
         el('button', { type: 'button', cls: 'bad', text: 'Remover', 'data-remove': String(p.id) })
       ])
-    ]);
+    ]));
   }
 
   function renderProducts() {
@@ -533,7 +541,10 @@
         el('span', { text: game }),
         el('span', { cls: 'badge', text: String(items.length) })
       ]);
-      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body' }, items.map(productRow))]);
+      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body pk-grid' }, items.map(productRow))]);
+      // cada jogo tem a sua cor (a partir do nome), as pacotes aparecem em gradiente
+      var hue = 0; for (var i = 0; i < game.length; i++) hue = (hue * 31 + game.charCodeAt(i)) % 360;
+      sec.style.setProperty('--h', String(hue));
       sec.open = !!OPEN_GAME[game];
       title.addEventListener('click', function () { OPEN_GAME[game] = !sec.open; });
       box.appendChild(sec);
