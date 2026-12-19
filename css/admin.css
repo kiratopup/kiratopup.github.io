@@ -219,3 +219,8 @@ button.bad{border-color:#777}
 .pk-grid .p-row>summary::after{color:#9a9a9a}
 .tabs button.on{background:#2a2a2a;color:#fff}
 .tabs b{background:#f2f2f2;color:#0d0d0d}
+.banner{background:#222;border:1px solid #777;color:#f2f2f2}
+summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f2f2f2;outline-offset:2px}
+input,select,button{accent-color:#f2f2f2;caret-color:#f2f2f2}
+::selection{background:#555;color:#fff}
+.toast{background:#222;color:#f2f2f2;border:1px solid #555}.toast.ok,.toast.err{color:#f2f2f2}
