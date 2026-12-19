@@ -1051,3 +1051,12 @@ html:root:root:root #mg{--mg-bg:var(--bg);--mg-s1:var(--card);--mg-s2:var(--el);
 /* slide inicial (até chegar a 1.ª imagem): dourado e fogo, não preto */
 .hero-slide.ph{background:linear-gradient(135deg,#FFD166 0%,#FF9F1C 50%,#FF4D2E 100%)}
 .hero-slide.ph .hc h1{color:#140d05}.hero-slide.ph .hc p{color:#3a2208}
+
+/* ===== Mais leve: sem desfoque (blur) em cima do scroll; slide inicial escuro em vez de dourado ===== */
+nav.bot{background:rgba(18,18,20,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+header{background:linear-gradient(180deg,rgb(28,22,16),rgb(14,12,10));-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-search .f,.search{background:rgba(255,255,255,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hc .hn,.hero-nav{background:rgba(20,14,8,.85);-webkit-backdrop-filter:none;backdrop-filter:none}
+.mg-dock{-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-slide.ph{background:linear-gradient(135deg,#1c1610,#0e0c0a)}
+.hero-slide.ph .hc h1{color:#fff}.hero-slide.ph .hc p{color:rgba(255,255,255,.8)}
