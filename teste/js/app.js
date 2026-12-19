@@ -733,6 +733,12 @@ im.setAttribute('src',url);
 limite=setTimeout(function(){feito=true;},30000);
 }
 document.addEventListener('DOMContentLoaded',function(){
+// visita repetida: mostra logo a 1.ª imagem do banner guardada no telemóvel
+try{
+var g=JSON.parse(localStorage.getItem('kira_b0')||'null'),ug=g&&caminho(String(g.path||''));
+if(ug&&track.querySelector('.hero-slide.ph')){var ic=new Image();ic.alt='';ic.decoding='async';ic._m=g;ic.className='hs'+(g.inteira?' logo':'');
+ic.onload=function(){if(track.querySelector('.hero-slide.ph'))trocar([ic]);};ic.setAttribute('src',ug);}
+}catch(e){}
 if(!window.db)return;
 function pedir(c){return window.db.from('banner_images').select(c).eq('removed',false).order('sort_order').order('id');}
 function entrar(r){
@@ -741,6 +747,7 @@ var agora=Date.now();
 var lista=(r.data||[]).filter(function(x){return x.ativo!==false&&(!x.inicio||new Date(x.inicio).getTime()<=agora)&&(!x.fim||new Date(x.fim).getTime()>=agora);});
 // a 1.ª imagem do banner entra logo que chega; as outras vêm depois
 var p0=lista[0],u0=p0?caminho(String(p0.path||'')):'';
+try{if(p0)localStorage.setItem('kira_b0',JSON.stringify({path:p0.path,inteira:p0.inteira,titulo:p0.titulo,texto:p0.texto,botao_texto:p0.botao_texto,botao_destino:p0.botao_destino}));else localStorage.removeItem('kira_b0');}catch(e){}
 if(u0){var i0=new Image();i0.alt='';i0.decoding='async';i0._m=p0;i0.className='hs'+(p0.inteira?' logo':'');
 i0.onload=function(){if(track.querySelector('.hero-slide.ph'))trocar([i0]);};i0.setAttribute('src',u0);}
 depoisDasCapas(function(){preparar(lista);});
