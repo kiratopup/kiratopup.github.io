@@ -50,7 +50,7 @@ var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:rel
 if(g.img){
 // se a capa nova falhar, volta à capa original
 var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
-return '<img src="'+g.img+'"'+reserva+' alt="" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" data-capa="1">' + emoji.replace('<span ','<span hidden ');
+return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" data-capa="1">' + emoji.replace('<span ','<span hidden ');
 }
 return emoji;
 }
