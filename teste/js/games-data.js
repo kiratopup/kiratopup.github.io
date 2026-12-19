@@ -1,7 +1,7 @@
 /* KIRA TOP UP — catálogo de jogos e preços (MT).
    Para mudar preços/pacotes edita só este ficheiro. */
 window.KIRA_GAMES=[
-{id:'ff', name:'Free Fire — Diamantes', cat:'battle', tag:'Popular', emoji:'🔥', img:'../images/img-ec41043e0356.webp', color:'#f59e0b',
+{id:'ff', name:'Free Fire — Diamantes', cat:'battle', tag:'Popular', emoji:'🔥', img:'../images/img-f6b5e8baa203.webp', color:'#f59e0b',
 packs:[{d:110,p:85},{d:220,p:170},{d:330,p:250},{d:440,p:340},{d:583,p:470},{d:693,p:540},{d:1188,p:890},{d:2420,p:1800},{d:6160,p:4300}]},
 {id:'ff-ass', name:'FF — Assinatura', cat:'assinatura', tag:'Assinatura', emoji:'🔥', img:'../images/img-d14e6a8ce0ec.webp', color:'#f59e0b',
 packs:[{d:450,p:190,label:'Semanal · 450 💎',img:'../images/img-4278b128c8a4.webp'},{d:2600,p:920,label:'Mensal · 2600 💎',img:'../images/img-d14e6a8ce0ec.webp'}]},

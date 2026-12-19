@@ -900,7 +900,7 @@
   var BANNER = null;
   // capas que já vêm com o site
   var CAPAS = {
-    'ff': 'ec41043e0356', 'ff-ass': 'd14e6a8ce0ec', 'ff-pass': '14ce2e81727c', 'pubgm': '604e3cfb8976',
+    'ff': 'f6b5e8baa203', 'ff-ass': 'd14e6a8ce0ec', 'ff-pass': '14ce2e81727c', 'pubgm': '604e3cfb8976',
     'mlbb': 'fa28ea72c8dc', 'mlbb-pass': 'fa28ea72c8dc', 'hok': 'cc9c8d84140a', 'codm': '541d0f245057',
     'blood-strike': 'capa-blood-strike', 'razer-gold': 'capa-razer-gold', 'xbox': 'capa-xbox', 'steam': 'capa-steam',
     'roblox': 'capa-roblox', 'playstation': 'capa-playstation', 'valorant': 'capa-valorant'
