@@ -1040,3 +1040,104 @@ background:linear-gradient(to top,var(--bg) 20%,transparent);pointer-events:none
 nav.bot{grid-template-columns:repeat(4,1fr)}
 nav.bot button{font-size:12px}
 html:root:root:root #mg{--mg-bg:var(--bg);--mg-s1:var(--card);--mg-s2:var(--el);--mg-line:var(--el);--mg-tx:var(--t);--mg-mu:var(--m)}
+
+
+/* KIRA TOP UP — Splash Dark & Gold */
+.kira-splash {
+  background: #080808 !important;
+}
+
+.kira-splash::before {
+  background-image:
+    linear-gradient(rgba(201,154,53,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,154,53,.07) 1px,transparent 1px) !important;
+}
+
+.kira-splash::after {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(201,154,53,.22),
+    transparent 65%
+  ) !important;
+}
+
+.kira-splash__glow {
+  background: radial-gradient(
+    circle,
+    rgba(230,185,74,.32),
+    transparent 68%
+  ) !important;
+}
+
+.kira-splash__c {
+  border-color: rgba(230,185,74,.65) !important;
+}
+
+.kira-splash__ring::before {
+  background: conic-gradient(
+    transparent 0deg,
+    #C99A35 120deg,
+    #FFD166 240deg,
+    #C99A35 330deg,
+    transparent 360deg
+  ) !important;
+}
+
+.kira-splash__ring::after {
+  border-color: rgba(230,185,74,.3) !important;
+}
+
+.kira-splash__logo {
+  box-shadow:
+    0 0 26px rgba(230,185,74,.35),
+    0 0 60px rgba(201,154,53,.2) !important;
+}
+
+.kira-splash__name {
+  text-shadow:
+    0 0 18px rgba(230,185,74,.35),
+    0 0 42px rgba(201,154,53,.2) !important;
+}
+
+.kira-splash__name span {
+  color: #FFD166 !important;
+}
+
+.kira-splash__tag {
+  color: rgba(255,209,102,.85) !important;
+}
+
+.kira-splash__tag::before,
+.kira-splash__tag::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #C99A35
+  ) !important;
+}
+
+.kira-splash__tag::after {
+  background: linear-gradient(
+    270deg,
+    transparent,
+    #C99A35
+  ) !important;
+}
+
+.kira-splash__track {
+  background: rgba(201,154,53,.18) !important;
+}
+
+.kira-splash__fill {
+  background: linear-gradient(
+    90deg,
+    #A87920,
+    #FFD166,
+    #C99A35
+  ) !important;
+  box-shadow: 0 0 12px rgba(230,185,74,.65) !important;
+}
+
+.kira-splash__load {
+  color: rgba(255,209,102,.65) !important;
+}
