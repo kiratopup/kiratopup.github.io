@@ -49,7 +49,7 @@ var emoji = '<span style="font-size:clamp(32px,10vw,48px);z-index:1;position:rel
 if(g.img){
 // se a capa nova falhar, volta à capa original
 var reserva = g.imgOriginal ? ' data-original="'+g.imgOriginal+'"' : '';
-return '<img src="'+g.img+'"'+reserva+' alt="" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" data-capa="1">' + emoji.replace('<span ','<span hidden ');
+return '<img src="'+g.img+'"'+reserva+' alt="" loading="lazy" decoding="async" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2" data-capa="1">' + emoji.replace('<span ','<span hidden ');
 }
 return emoji;
 }
@@ -695,10 +695,13 @@ auto();
 }
 // as capas do ecrã descem primeiro; o resto do banner vem depois (no máximo 20 s de espera)
 function depoisDasCapas(seguir){
-var capas=document.querySelectorAll('#games img');
+// regra: só espera pelas capas do primeiro ecrã (no máximo 8); as outras abrem com o scroll (loading lazy)
+var capas=[].filter.call(document.querySelectorAll('#games img'),function(c){
+var r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+}).slice(0,8);
 var faltam=capas.length,feito=false;
 function acabar(){if(feito)return;feito=true;clearTimeout(limite);seguir();}
-var limite=setTimeout(acabar,20000);
+var limite=setTimeout(acabar,6000);
 if(!faltam)return acabar();
 function uma(){if(--faltam===0)acabar();}
 [].forEach.call(capas,function(c){var im=new Image();im.onload=uma;im.onerror=uma;im.src=c.getAttribute('src');});
