@@ -742,7 +742,7 @@ var lista=(r.data||[]).filter(function(x){return x.ativo!==false&&(!x.inicio||ne
 // a 1.ª imagem do banner entra logo que chega; as outras vêm depois
 var p0=lista[0],u0=p0?caminho(String(p0.path||'')):'';
 if(u0){var i0=new Image();i0.alt='';i0.decoding='async';i0._m=p0;i0.className='hs'+(p0.inteira?' logo':'');
-i0.onload=function(){if(track.querySelector('.hero-slide.sk'))trocar([i0]);};i0.setAttribute('src',u0);}
+i0.onload=function(){if(track.querySelector('.hero-slide.ph'))trocar([i0]);};i0.setAttribute('src',u0);}
 depoisDasCapas(function(){preparar(lista);});
 }
 pedir('path,inteira,titulo,texto,botao_texto,botao_destino,ativo,inicio,fim').then(function(r){
