@@ -1048,3 +1048,6 @@ html:root:root:root #mg{--mg-bg:var(--bg);--mg-s1:var(--card);--mg-s2:var(--el);
 .hero-slide.sk .hc{visibility:hidden}
 @keyframes heroSk{to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.hero-slide.sk::before{animation:none}}
+/* slide inicial (até chegar a 1.ª imagem): dourado e fogo, não preto */
+.hero-slide.ph{background:linear-gradient(135deg,#FFD166 0%,#FF9F1C 50%,#FF4D2E 100%)}
+.hero-slide.ph .hc h1{color:#140d05}.hero-slide.ph .hc p{color:#3a2208}
