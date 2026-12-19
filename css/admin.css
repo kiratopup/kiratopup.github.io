@@ -140,3 +140,82 @@ button.good{background:#065f46}
 summary:focus-visible{outline:2px solid #a855f7;outline-offset:-2px}
 .filters{grid-template-columns:2fr 1fr}
 .filters label{margin-top:0}
+
+
+/* ===== VISUAL APP (preto e dourado, como o site) ===== */
+:root{--bg:#0B0B12;--card:#16161f;--card2:#1e1e29;--txt:#f8fafc;--mut:#9a9aa8;--acc:#FFB627;--line:#2a2a37;--chama:linear-gradient(100deg,#FFD166,#FF9F1C 55%,#FF4D2E)}
+body{background:radial-gradient(120% 60% at 50% -10%,#1d1630 0,#0B0B12 60%) fixed,#0B0B12}
+main{max-width:640px;padding:16px 14px 120px}
+header{margin-bottom:14px}
+header h1{font-size:19px;letter-spacing:.2px}
+h2{font-size:15px;margin:22px 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button{background:var(--chama);color:#1a1005;font-weight:800;border-radius:14px}
+button.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+button.good{background:#14803c;color:#fff}button.bad{background:#7f1d1d;color:#fff}button.warn{background:#92400e;color:#fff}
+input,select{background:var(--card);border-radius:14px;padding:13px}
+.card,.order,.p-row,.stat{border-radius:18px}
+.card,.stat{background:var(--card);border:1px solid var(--line)}
+.hero{background:var(--chama);color:#1a1005}
+.lnk{background:var(--chama);color:#1a1005}
+.bar,.col .fill{background:var(--chama)}
+.chips button.on{background:var(--chama);color:#1a1005;border-color:transparent}
+.add-btn{background:var(--chama);color:#1a1005}
+
+/* menu em baixo: dock flutuante como no site */
+.tabs{max-width:400px;padding:8px;background:rgba(14,14,20,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:34px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.tabs button{flex-direction:column;gap:3px;min-height:58px;padding:6px 4px;border-radius:26px;background:transparent;color:var(--mut);font-weight:700}
+.tabs button.on{flex:1;background:rgba(255,182,39,.14);color:#FFB627}
+.tabs span{display:block;font-size:11px}
+.tabs svg{width:22px;height:22px}
+.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
+
+/* pedidos: estados com cor suave */
+.order{border-left:0;border:1px solid var(--line);background:var(--card)}
+.order.pendente{box-shadow:inset 4px 0 0 var(--warn)}
+.order.pago{box-shadow:inset 4px 0 0 #60a5fa}
+.order.entregue{box-shadow:inset 4px 0 0 var(--ok)}
+.order.cancelado{box-shadow:inset 4px 0 0 var(--err)}
+.sec>summary{border-bottom:1px solid var(--line);font-size:15px}
+
+/* produtos: jogo com a sua cor, pacotes em gradiente, 2 por linha */
+#products .sec{--h:260}
+#products .sec>summary{border:0;border-radius:18px;padding:14px 16px;min-height:60px;color:#fff;font-size:17px;
+background:linear-gradient(120deg,hsl(var(--h) 75% 42%),hsl(calc(var(--h) + 45) 80% 24%))}
+#products .sec>summary .badge{background:rgba(0,0,0,.35);color:#fff}
+#products .sec>summary::before{color:#fff}
+.pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px}
+.pk-grid .p-row{margin:0;border:0;border-radius:18px;min-height:96px;
+background:linear-gradient(145deg,hsl(var(--h) 80% 50%),hsl(calc(var(--h) + 40) 85% 28%));box-shadow:0 8px 20px hsl(var(--h) 80% 20% / .5)}
+.pk-grid .p-row[open]{grid-column:1/-1;background:linear-gradient(145deg,hsl(var(--h) 70% 34%),hsl(calc(var(--h) + 40) 75% 20%))}
+.pk-grid .p-row>summary{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:96px;padding:12px;color:#fff}
+.pk-grid .p-row>summary::after{position:absolute;right:12px;top:10px;opacity:.7;color:#fff}
+.pk-grid .p-row{position:relative}
+.pk-grid .p-row>summary .code{font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;padding-right:16px}
+.pk-grid .p-row>summary .o-price{font-size:22px;font-weight:900}
+.pk-grid .p-row.off{filter:grayscale(.9);opacity:.6}
+.pk-grid .p-row>div{background:rgba(0,0,0,.28)}
+.pk-grid .p-row .row button{min-height:44px}
+.pk-grid .p-row .ghost{background:rgba(0,0,0,.35);color:#fff;border:0}
+
+/* ===== SEM CORES: só preto, cinzento e branco ===== */
+:root{--bg:#0d0d0d;--card:#181818;--card2:#222;--txt:#f2f2f2;--mut:#9a9a9a;--acc:#f2f2f2;--line:#2e2e2e;--ok:#f2f2f2;--warn:#f2f2f2;--err:#f2f2f2;--chama:#f2f2f2}
+body{background:#0d0d0d}
+button,.add-btn,.lnk,.hero,.chips button.on{background:#f2f2f2;color:#0d0d0d}
+button.ghost,button.good,button.bad,button.warn{background:#222;color:#f2f2f2;border:1px solid #333}
+button.bad{border-color:#777}
+.bar,.col .fill{background:#f2f2f2}
+.stat.s-pago b,.stat.s-ent b,.stat.s-canc b{color:#f2f2f2}
+.order,.order.pendente,.order.pago,.order.entregue,.order.cancelado{box-shadow:none;border:1px solid #2e2e2e}
+.badge.pendente,.badge.pago,.badge.entregue,.badge.cancelado{color:#f2f2f2}
+.sec[data-sec=pago]>summary,.sec[data-sec=pendente]>summary{border-bottom:1px solid #2e2e2e}
+.card.rever{border:1px solid #777}
+.o-epay,.o-epay.mau{color:#f2f2f2}
+#products .sec>summary{background:#222;color:#f2f2f2;border:1px solid #2e2e2e}
+#products .sec>summary .badge{background:#0d0d0d;color:#f2f2f2}
+.pk-grid .p-row,.pk-grid .p-row[open]{background:#181818;border:1px solid #2e2e2e;box-shadow:none;color:#f2f2f2}
+.pk-grid .p-row[open]{background:#222}
+.pk-grid .p-row>div{background:transparent}
+.pk-grid .p-row .ghost{background:#2a2a2a;color:#f2f2f2;border:1px solid #3a3a3a}
+.pk-grid .p-row>summary::after{color:#9a9a9a}
+.tabs button.on{background:#2a2a2a;color:#fff}
+.tabs b{background:#f2f2f2;color:#0d0d0d}

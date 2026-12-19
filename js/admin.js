@@ -541,7 +541,10 @@
         el('span', { text: game }),
         el('span', { cls: 'badge', text: String(items.length) })
       ]);
-      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body' }, items.map(productRow))]);
+      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body pk-grid' }, items.map(productRow))]);
+      // cada jogo tem a sua cor (a partir do nome), as pacotes aparecem em gradiente
+      var hue = 0; for (var i = 0; i < game.length; i++) hue = (hue * 31 + game.charCodeAt(i)) % 360;
+      sec.style.setProperty('--h', String(hue));
       sec.open = !!OPEN_GAME[game];
       title.addEventListener('click', function () { OPEN_GAME[game] = !sec.open; });
       box.appendChild(sec);
