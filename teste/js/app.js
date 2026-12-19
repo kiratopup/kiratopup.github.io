@@ -701,12 +701,15 @@ n=0;track.scrollLeft=0;
 if(bP)bP.hidden=total<2;if(bN)bN.hidden=total<2;
 auto();
 }
-// as capas do ecrã descem primeiro; o resto do banner vem depois (no máximo 20 s de espera)
+// as capas do primeiro ecrã descem primeiro; o resto do banner vem depois (no máximo 6 s de espera)
 function depoisDasCapas(seguir){
-var capas=document.querySelectorAll('#games img');
+// regra: só espera pelas capas do primeiro ecrã (no máximo 8); as outras abrem com o scroll (loading lazy)
+var capas=[].filter.call(document.querySelectorAll('#games img'),function(c){
+var r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+}).slice(0,8);
 var faltam=capas.length,feito=false;
 function acabar(){if(feito)return;feito=true;clearTimeout(limite);seguir();}
-var limite=setTimeout(acabar,20000);
+var limite=setTimeout(acabar,6000);
 if(!faltam)return acabar();
 function uma(){if(--faltam===0)acabar();}
 [].forEach.call(capas,function(c){var im=new Image();im.onload=uma;im.onerror=uma;im.src=c.getAttribute('src');});
