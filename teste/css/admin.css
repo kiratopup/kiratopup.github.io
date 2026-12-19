@@ -196,3 +196,26 @@ background:linear-gradient(145deg,hsl(var(--h) 80% 50%),hsl(calc(var(--h) + 40) 
 .pk-grid .p-row>div{background:rgba(0,0,0,.28)}
 .pk-grid .p-row .row button{min-height:44px}
 .pk-grid .p-row .ghost{background:rgba(0,0,0,.35);color:#fff;border:0}
+
+/* ===== SEM CORES: só preto, cinzento e branco ===== */
+:root{--bg:#0d0d0d;--card:#181818;--card2:#222;--txt:#f2f2f2;--mut:#9a9a9a;--acc:#f2f2f2;--line:#2e2e2e;--ok:#f2f2f2;--warn:#f2f2f2;--err:#f2f2f2;--chama:#f2f2f2}
+body{background:#0d0d0d}
+button,.add-btn,.lnk,.hero,.chips button.on{background:#f2f2f2;color:#0d0d0d}
+button.ghost,button.good,button.bad,button.warn{background:#222;color:#f2f2f2;border:1px solid #333}
+button.bad{border-color:#777}
+.bar,.col .fill{background:#f2f2f2}
+.stat.s-pago b,.stat.s-ent b,.stat.s-canc b{color:#f2f2f2}
+.order,.order.pendente,.order.pago,.order.entregue,.order.cancelado{box-shadow:none;border:1px solid #2e2e2e}
+.badge.pendente,.badge.pago,.badge.entregue,.badge.cancelado{color:#f2f2f2}
+.sec[data-sec=pago]>summary,.sec[data-sec=pendente]>summary{border-bottom:1px solid #2e2e2e}
+.card.rever{border:1px solid #777}
+.o-epay,.o-epay.mau{color:#f2f2f2}
+#products .sec>summary{background:#222;color:#f2f2f2;border:1px solid #2e2e2e}
+#products .sec>summary .badge{background:#0d0d0d;color:#f2f2f2}
+.pk-grid .p-row,.pk-grid .p-row[open]{background:#181818;border:1px solid #2e2e2e;box-shadow:none;color:#f2f2f2}
+.pk-grid .p-row[open]{background:#222}
+.pk-grid .p-row>div{background:transparent}
+.pk-grid .p-row .ghost{background:#2a2a2a;color:#f2f2f2;border:1px solid #3a3a3a}
+.pk-grid .p-row>summary::after{color:#9a9a9a}
+.tabs button.on{background:#2a2a2a;color:#fff}
+.tabs b{background:#f2f2f2;color:#0d0d0d}
