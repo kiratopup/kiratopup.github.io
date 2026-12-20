@@ -712,6 +712,7 @@ var prontas=[],faltam=0,feito=false,limite=null;
 function acabar(){
 if(feito)return;feito=true;clearTimeout(limite);
 var boas=prontas.filter(Boolean);
+track.classList.toggle('so1',boas.length===1);
 if(boas.length)trocar(boas);
 }
 linhas.forEach(function(x,k){
