@@ -1662,3 +1662,7 @@ nav.bot button { color: var(--color-text-secondary); }
 nav.bot button.on { color: var(--color-accent); background: var(--color-surface-hover); }
 nav.bot button.on svg { filter: none; }
 nav.bot button.on::after { background: var(--color-accent); box-shadow: none; }
+/* marca: KIRA branco + TOP UP amarelo; preços normais brancos (amarelo só em destaques) */
+.brand span { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--color-white); }
+.brand span b { color: var(--color-accent); font-weight: inherit; }
+.po b { color: var(--color-text); }
