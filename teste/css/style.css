@@ -1576,3 +1576,48 @@ header { background:linear-gradient(180deg,rgb(28,22,16),rgb(14,12,10)); -webkit
 
 /* o rodapé não aparece a meio do ecrã antes do catálogo carregar (menos salto ao abrir) */
 #games:empty:not(.pronto) { min-height:160vh; }
+
+/* ===== KIRA TOP UP — SISTEMA DE CORES OFICIAL (grafite + branco + amarelo) — fase 1: variáveis ===== */
+:root,
+:root[data-theme="dark"],
+:root:not([data-theme="dark"]):not([data-theme="light"]) {
+  /* Marca */
+  --color-primary: #17191F;
+  --color-white: #FFFFFF;
+  --color-accent: #F5B800;
+  /* Superfícies */
+  --color-background: #17191F;
+  --color-background-deep: #101115;
+  --color-surface: #252830;
+  --color-surface-hover: #2D3039;
+  --color-overlay: rgba(16, 17, 21, 0.8);
+  /* Textos */
+  --color-text: #FFFFFF;
+  --color-text-secondary: #A1A1AA;
+  --color-text-disabled: #A1A1AA;
+  --color-on-accent: #17191F;
+  /* Bordas */
+  --color-border: #383B44;
+  /* Interações */
+  --color-accent-hover: #FFD45C;
+  --color-disabled: #383B44;
+  /* Estados */
+  --color-success: #22C55E;
+  --color-error: #EF4444;
+  --color-error-text: #F87171;
+
+  /* Ligação às variáveis já usadas no site */
+  --bg: var(--color-background);
+  --bg2: var(--color-background);
+  --card: var(--color-surface);
+  --el: var(--color-surface-hover);
+  --ln: var(--color-border);
+  --t: var(--color-text);
+  --m: var(--color-text-secondary);
+  --p: var(--color-accent);
+  --p2: var(--color-accent-hover);
+  --pt: var(--color-accent-hover);
+  --ok: var(--color-success);
+  --bad: var(--color-error);
+  color-scheme: dark;
+}
