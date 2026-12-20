@@ -1621,3 +1621,44 @@ header { background:linear-gradient(180deg,rgb(28,22,16),rgb(14,12,10)); -webkit
   --bad: var(--color-error);
   color-scheme: dark;
 }
+
+/* ===== KIRA TOP UP — SISTEMA DE CORES OFICIAL — fase 2: sem fogo, sem brilhos, sem castanhos ===== */
+:root { --fogo: var(--color-accent); --chama: var(--color-accent); }
+body { background: var(--color-background); }
+header { background: var(--color-background); border-bottom: 1px solid var(--color-border); }
+.brand img { box-shadow: none; }
+.ib { color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); }
+nav.top { background: var(--color-surface); border-color: var(--color-border); }
+nav.top button.on { background: var(--color-surface-hover); color: var(--color-accent); }
+.hero-search .f, .search { background: var(--color-surface); border-color: var(--color-border); box-shadow: none; }
+.hero-search .f:focus, .search:focus-within { border-color: var(--color-accent); box-shadow: none; }
+.cats button { color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); }
+.cats button.on { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+.hc .hn, .hero-nav { background: var(--color-overlay); border: 1px solid var(--color-border); color: var(--color-text); }
+.hc .hn { color: var(--color-text); }
+.hero-wrap .hero-slide { box-shadow: none; }
+.hero-slide { border-color: var(--color-border); }
+.hero-slide::after { background: linear-gradient(to top, rgba(16,17,21,.92) 0%, rgba(16,17,21,.55) 32%, transparent 62%), linear-gradient(to bottom, rgba(0,0,0,.28), transparent 28%); }
+.hero-slide.ph { background: linear-gradient(135deg, var(--color-surface), var(--color-background-deep)); }
+.hero-slide.sk::before { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.06) 50%, transparent 80%); }
+/* botões */
+.btn:not(.g), .btn:not(.g):hover { background: var(--color-accent); color: var(--color-on-accent); border: 0; }
+.btn:not(.g):not(:disabled):hover { background: var(--color-accent-hover); }
+.btn:not(.g):not(:disabled) { box-shadow: none; }
+.btn:not(.g):disabled { background: var(--color-disabled); color: var(--color-text-disabled); opacity: 1; }
+.btn.sec, .btn.sec:not(:disabled) { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+/* cartões */
+.pc, .featured-card, .pack-tile { border-color: var(--color-border); box-shadow: none; }
+.pc:hover { border-color: var(--color-accent); box-shadow: none; }
+.pc:active { border-color: var(--color-accent); box-shadow: none; }
+.product-card:hover, .game-card:hover { box-shadow: none; }
+#games .pc small:not(:empty) { background: var(--color-accent); color: var(--color-on-accent) !important; }
+#games .pc .go { color: var(--color-accent) !important; }
+.po.sel, #sh-pay .po.sel { background: var(--color-surface-hover) !important; border-color: var(--color-accent); box-shadow: none; }
+.po.sel b { color: var(--color-accent) !important; }
+/* dock */
+nav.bot { background: var(--color-background-deep); border-color: var(--color-border); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+nav.bot button { color: var(--color-text-secondary); }
+nav.bot button.on { color: var(--color-accent); background: var(--color-surface-hover); }
+nav.bot button.on svg { filter: none; }
+nav.bot button.on::after { background: var(--color-accent); box-shadow: none; }
