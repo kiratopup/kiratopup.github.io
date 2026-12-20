@@ -749,7 +749,8 @@ if(u0){var i0=new Image();i0.alt='';i0.decoding='async';i0._m=p0;i0.className='h
 i0.onload=function(){if(track.querySelector('.hero-slide.ph'))trocar([i0]);};i0.setAttribute('src',u0);}
 depoisDasCapas(function(){preparar(lista);});
 }
-pedir('path,inteira,titulo,texto,botao_texto,botao_destino,ativo,inicio,fim').then(function(r){
+var COLS='path,inteira,titulo,texto,botao_texto,botao_destino,ativo,inicio,fim';
+(window.__bannerCedo?window.__bannerCedo.then(function(d){return d?{data:d,error:null}:pedir(COLS);}):pedir(COLS)).then(function(r){
 if(r.error){pedir('path,inteira').then(entrar);return;}
 entrar(r);
 }).catch(function(e){console.warn('Banner:',e);});
