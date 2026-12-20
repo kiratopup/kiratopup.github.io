@@ -1573,3 +1573,6 @@ header { background:linear-gradient(180deg,rgb(28,22,16),rgb(14,12,10)); -webkit
 .hero-slide.ph { background:linear-gradient(135deg,#1c1610,#0e0c0a); }
 .hero-slide.ph .hc h1 { color:#fff; }
 .hero-slide.ph .hc p { color:rgba(255,255,255,.8); }
+
+/* o rodapé não aparece a meio do ecrã antes do catálogo carregar (menos salto ao abrir) */
+#games:empty:not(.pronto) { min-height:160vh; }

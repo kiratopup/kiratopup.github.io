@@ -199,6 +199,7 @@ return '<button class="pc" data-id="'+esc(g.id)+'" aria-label="Abrir '+esc(g.nam
 +'<div class="go">'+priceText+'</div></div></button>';
 };
 if(rows){gamesEl.className='rows';gamesEl.innerHTML=linhasHtml(list,cardHtml);}else{gamesEl.className='grid';gamesEl.innerHTML=list.map(cardHtml).join('');}
+gamesEl.classList.add('pronto');
 observeFade();
 }
 window.kiraAbrirJogo=function(id){openSheet(id);};
