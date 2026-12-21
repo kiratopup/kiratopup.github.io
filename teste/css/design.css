@@ -1,0 +1,79 @@
+/* KIRA — preto e dourado. Regra: dourado só em botões principais e no que está escolhido. */
+@font-face { font-family:"Archivo Black"; src:url("../fonts/archivo-black.woff") format("woff"); font-display:swap; }
+
+html[data-theme=dark] {
+  --color-background:#0B0B0D; --color-background-deep:#0B0B0D; --color-surface:#17171A;
+  --color-surface-hover:#222226; --color-border:#26262B; --color-text:#F5F5F2;
+  --color-text-secondary:#A8A6A0; --color-text-disabled:#A8A6A0; --color-accent:#F5B800;
+  --color-on-accent:#0B0B0D;
+  --bg:#0B0B0D; --bg2:#0B0B0D; --card:#17171A; --el:#222226; --ln:#26262B;
+  --t:#F5F5F2; --m:#A8A6A0;
+  --mg-bg:#0B0B0D; --mg-s1:#17171A; --mg-s2:#222226; --mg-line:#26262B; --mg-tx:#F5F5F2; --mg-mu:#A8A6A0;
+}
+html[data-theme=dark] body { background:#0B0B0D; }
+
+/* letra dos títulos */
+.brand span, .hc h1, .hc h2, #mg h1, .view[data-view] > .sec > h1, .view[data-view] > .sec > h2,
+#sh-title, #sh .grp, #sh-packs .po span, #sh .sum3 .sum-preco b {
+  font-family:"Archivo Black", system-ui, sans-serif; font-weight:400 !important; letter-spacing:0;
+}
+.brand b { color:var(--t) !important; }
+
+/* banner e pesquisa */
+html .w .hero-wrap { margin-inline:calc(-1 * var(--s2)); }
+.hero-track { scroll-padding-left:var(--s2); }
+.hero-slide { border-radius:12px; }
+.hero-search input {
+  border-radius:8px; min-height:48px; background-color:#17171A !important; padding-left:44px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8A6A0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:14px 50%; background-size:20px;
+}
+@media(min-width:760px) { html .w .hero-wrap { margin-inline:calc(-1 * var(--s3)); } }
+
+/* categorias */
+.cats button { border-radius:8px; min-height:44px; }
+html .cats button.on { background:#F5F5F2 !important; color:#0B0B0D !important; box-shadow:none !important; }
+
+/* catálogo em grelha, nome por baixo da capa */
+#games.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 8px; }
+#games.grid .pc { background:none; border:0; border-radius:12px; padding:0; box-shadow:none; overflow:visible; text-align:left; min-width:0; display:flex; flex-direction:column; }
+#games.grid .pc .im { position:relative; width:100%; height:0; padding-bottom:100%; border-radius:12px; overflow:hidden; flex:none; }
+#games.grid .pc .bd { position:static; padding:6px 0 0; gap:2px; align-content:start; }
+#games.grid .pc small { display:none; }
+#games.grid .pc h3 { font-size:13px; line-height:1.25; margin:0; color:var(--t); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#games.grid .pc .go { border:0; padding:0; margin:0; font-size:12px; font-weight:500; color:var(--m); }
+@media(min-width:620px) { #games.grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(min-width:900px) { #games.grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:24px 16px; } }
+
+/* folha de compra */
+html #sh .sheet { background:#17171A; }
+html #sh .pg i { height:3px; }
+html #sh .pg i.on { background:#F5F5F2; }
+#sh .grp { text-transform:none; font-size:18px; color:var(--t); }
+html #sh #sh-packs { grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; }
+html #sh #sh-packs .po { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:6px; min-height:84px; margin:0; padding:12px; text-align:left; border:2px solid #222226; border-radius:12px; background:#222226; box-shadow:none; }
+html #sh #sh-packs .po span { font-size:17px; line-height:1.2; color:var(--t); }
+html #sh #sh-packs .po b { font-size:14px; color:var(--t) !important; }
+html #sh #sh-packs .po.sel { border-color:#F5B800 !important; background:#2A2414 !important; }
+html #sh .btn { border-radius:8px; min-height:52px; }
+
+/* talão */
+html #sh .sum.sum3 { display:flex; flex-direction:column; align-items:stretch; background:#F5F5F2; color:#0B0B0D; border-radius:12px; padding:16px; }
+html #sh .sum.sum3 > div { color:#0B0B0D; }
+html #sh .sum.sum3 span { color:#55534E; }
+html #sh .sum.sum3 div.sum-main { order:1; }
+html #sh .sum.sum3 div.sum-main b { color:#0B0B0D; }
+html #sh .sum.sum3 div.sum-idl { order:2; display:flex; justify-content:space-between; border:0; margin:8px 0 0; padding:0; }
+html #sh .sum.sum3 div.sum-idl b { color:#0B0B0D; }
+html #sh .sum.sum3 div.sum-preco { order:3; display:flex; justify-content:space-between; align-items:center; position:relative; margin-top:12px; padding:12px 0 0; border-top:2px dashed #B9B6AD; }
+html #sh .sum.sum3 div.sum-preco::before, html #sh .sum.sum3 div.sum-preco::after { content:""; position:absolute; top:-9px; left:-24px; width:16px; height:16px; border-radius:8px; background:#17171A; }
+html #sh .sum.sum3 div.sum-preco::after { left:auto; right:-24px; }
+html #sh .sum.sum3 div.sum-preco b { font-size:28px; color:#0B0B0D; }
+
+/* pagamento: cor da marca só no ícone, dourado no escolhido */
+html #sh #sh-pay .po[data-pay] { min-height:52px; border:2px solid #222226; border-radius:12px; background:#222226; box-shadow:none; }
+html #sh #sh-pay .po[data-pay].sel { border-color:#F5B800 !important; background:#2A2414 !important; box-shadow:none !important; }
+
+/* Megas: não cortar no telemóvel */
+.mg-layout > * { min-width:0; }
+@media(max-width:899px) { .mg-layout { grid-template-columns:minmax(0,1fr); } }
