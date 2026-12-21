@@ -1666,3 +1666,13 @@ nav.bot button.on::after { background: var(--color-accent); box-shadow: none; }
 .brand span { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--color-white); }
 .brand span b { color: var(--color-accent); font-weight: inherit; }
 .po b { color: var(--color-text); }
+/* regra: amarelo só em ações (Comprar), seleção ativa, foco e preços promocionais */
+.fil-t::before { background: var(--color-text-secondary); }
+.fil-all { color: var(--color-text-secondary); }
+.fil-all:hover { color: var(--color-text); }
+.pc .go, #games .pc .go, #games.rows .fil-track .pc .go { color: var(--color-text) !important; }
+#games .pc small:not(:empty) { background: var(--color-overlay); color: var(--color-text) !important; border: 1px solid var(--color-border); }
+.ft-in a, .ft-links button { color: var(--color-text); }
+.ft-soc a { color: var(--color-text-secondary); }
+.ft-soc a:hover { color: var(--color-text); }
+.ft-in a.btn { color: var(--color-on-accent); }
