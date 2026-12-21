@@ -1541,7 +1541,7 @@ body::after {
 }
 .mg-dock { display:none!important; }
 #mg { padding-bottom:110px; }
-nav.bot { grid-template-columns:repeat(4,1fr); }
+nav.bot { grid-template-columns:repeat(3,1fr); }
 nav.bot button { font-size:12px; }
 html:root:root:root #mg { --mg-bg:var(--bg); --mg-s1:var(--card); --mg-s2:var(--el); --mg-line:var(--el); --mg-tx:var(--t); --mg-mu:var(--m); }
 
