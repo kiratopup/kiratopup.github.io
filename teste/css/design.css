@@ -110,3 +110,30 @@ html .hero-slide .hc .hero-btn { animation:none !important; }
 html .hero-slide .hc .hero-btn::before, html .hero-slide .hc .hero-btn::after { display:none !important; }
 #games.rows .fil-track .pc .bd { background:none !important; }
 html body .w .hero-track { padding:0 !important; }
+
+/* ===== Regras de proporção (valem para todo o site) =====
+   Espaços 8·13·21·34 | Letra 13·16·20·25·31 | Cantos 8·13·21
+   Banner 16:9 (telemóvel) e 21:9 (computador) | Capas 1:1 */
+html .hero-track .hero-slide { aspect-ratio:16/9; max-height:none; height:auto; }
+html .hero-slide .hc { padding:0 13px 13px; }
+html .hero-slide .hc h1, html .hero-slide .hc h2 { font-size:20px; line-height:1.2; margin:0; }
+html .hero-slide .hc p { display:none; }
+html .hero-slide .hc .hero-btn { min-height:44px; padding:0 21px; margin-top:8px; font-size:13px; }
+@media(min-width:760px) {
+  html .hero-track .hero-slide { aspect-ratio:21/9; max-height:none; }
+  html .hero-slide .hc { padding:0 34px 34px; }
+  html .hero-slide .hc h1, html .hero-slide .hc h2 { font-size:31px; }
+  html .hero-slide .hc p { display:block; font-size:16px; margin-top:8px; }
+}
+html .w .hero-search { margin:13px 0; }
+html .w .cats { margin-bottom:21px; }
+html #games.rows .fil { margin-bottom:21px; }
+html #games.rows .fil-t, html #mg h2, html #sh .grp { font-size:20px; }
+html #games.rows .fil-track .pc { flex-basis:clamp(128px,36vw,170px); border-radius:13px; }
+html #games.rows .fil-track .pc .im { padding-bottom:100%; border-radius:13px; }
+html #games.grid { gap:21px 8px; }
+html #games.grid .pc .im { border-radius:13px; }
+html #sh .sum.sum3, html #sh #sh-packs .po, html #sh #sh-pay .po[data-pay] { border-radius:13px; }
+/* mesma margem lateral em tudo */
+html body #games.rows .fil { margin-inline:0; }
+html body #games.rows .fil-h, html body #games.rows .fil-track { padding-inline:0; margin-inline:0; scroll-padding-left:0; }
