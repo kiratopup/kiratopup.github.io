@@ -74,7 +74,6 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 </header>
 <!-- CONTEÚDO PRINCIPAL COM VIEWS -->
 <main id="app" class="w">
-<div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
 
   <!-- ===== VIEW: INÍCIO ===== -->
   <section data-view="inicio" class="view on">
@@ -289,8 +288,6 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     </div>
 
     <div class="pg" id="sh-pg"><i class="on"></i><i></i><i></i></div>
-
-    <div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
 <div data-step="1">
       <p class="grp">1. Escolhe o pacote</p>
       <div class="pk" id="sh-packs"></div>
@@ -340,7 +337,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 (function(){var d=document.querySelector('nav.bot'),l=window.scrollY;if(!d)return;
 window.addEventListener('scroll',function(){var y=window.scrollY;d.classList.toggle('hide',y>l+4&&y>140);if(y<l-4)d.classList.remove('hide');l=y;},{passive:true});})();
 </script>
-<script src="js/app.js?v=16"></script>
+<script src="js/app.js?v=17"></script>
 <script src="js/megas-dados.js?v=1"></script>
 <script src="js/megas.js?v=1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

@@ -563,7 +563,7 @@ if(confirm('Apagar todo o histórico de pedidos? Isto só apaga neste dispositiv
 }
  // KIRA: ler preços e pacotes do Supabase
 function avisoReserva(mostrar){
-$$('.kira-reserva').forEach(function(el){el.style.display=mostrar?'block':'none';});
+$$('.kira-reserva').forEach(function(el){el.style.display='none';});
 }
 // a ordem e o número de cada pacote vêm da base de dados; do site vêm só as imagens e os textos
 function juntarPacotes(locais,linhas){
