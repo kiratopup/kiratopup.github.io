@@ -186,7 +186,7 @@ return (hasPrice(g)||g.soon)&&(currentCat==='all'||g.cat===currentCat)&&(!q||g.n
 });
 if(countEl)countEl.textContent=list.length+' '+(list.length===1?'produto':'produtos');
 if(noresEl)noresEl.hidden=list.length>0;
-var rows=false; // catálogo em grelha
+var rows=!q&&list.length>0; // filas; grelha só na pesquisa
 var cardHtml=function(g){
 var validP = g.packs.map(function(p){return p.p;}).filter(function(p){return p > 0;});
 var min = validP.length ? Math.min.apply(null, validP) : 0;
