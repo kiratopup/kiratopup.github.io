@@ -137,3 +137,8 @@ html #sh .sum.sum3, html #sh #sh-packs .po, html #sh #sh-pay .po[data-pay] { bor
 /* mesma margem lateral em tudo */
 html body #games.rows .fil { margin-inline:0; }
 html body #games.rows .fil-h, html body #games.rows .fil-track { padding-inline:0; margin-inline:0; scroll-padding-left:0; }
+
+/* o banner espreita: mostra a ponta do slide seguinte */
+html body .w .hero-track { padding:13px 13px 0 !important; gap:8px; scroll-padding-left:13px; }
+html body .hero-track .hero-slide { flex:0 0 88%; border-radius:13px !important; scroll-snap-align:start; }
+html body .hero-track.so1 .hero-slide:only-child { flex-basis:100%; }
