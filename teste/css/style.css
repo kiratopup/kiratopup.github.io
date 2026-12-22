@@ -1686,3 +1686,17 @@ body::after {
   nav.bot button, nav.bot .dk-ic { transition:none; }
   nav.bot button:active { transform:none; }
 }
+
+/* dock: efeito espelho (brilho de vidro + reflexo do ícone central); sem blur, para continuar leve */
+nav.bot::before {
+  content:""; position:absolute; left:1px; right:1px; top:1px; height:46%; border-radius:25px 25px 50% 50%/25px 25px 14px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03));
+  pointer-events:none; z-index:1;
+}
+nav.bot button.dk-main { position:relative; overflow:hidden; }
+nav.bot button.dk-main::before {
+  content:""; position:absolute; top:-20%; bottom:-20%; left:12%; width:22%; transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent); pointer-events:none;
+}
+nav.bot button.dk-main .dk-ic { width:40px; height:40px; margin-bottom:8px; -webkit-box-reflect:below -7px linear-gradient(transparent 55%,rgba(0,0,0,.45)); }
+
