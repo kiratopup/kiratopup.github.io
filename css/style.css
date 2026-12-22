@@ -1642,44 +1642,49 @@ header { background: var(--color-background); border-bottom: 1px solid var(--col
 .ft-soc a:hover { color: var(--color-text); }
 .ft-in a.btn { color: var(--color-on-accent); }
 
-/* ===== GAMING DOCK: única navegação principal (telemóvel e computador) ===== */
+/* ===== GAMING DOCK: cápsula central (Explorar) + Pedidos e Ajuda ===== */
 nav.bot {
-  --dk-obs:#101116; --dk-graf:#191A21; --dk-chumbo:#272832;
-  --dk-ouro:#E6B94A; --dk-branco:#F5F5F7; --dk-cinza:#A5A5B0;
   position:fixed; z-index:20; left:50%; transform:translateX(-50%);
   bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:6px;
-  width:min(calc(100% - 24px),400px);
-  background:var(--dk-graf); border:1px solid var(--dk-chumbo); border-radius:22px;
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; gap:6px; padding:8px;
+  width:min(calc(100% - 24px),420px);
+  background:#101116; border:1px solid #272832; border-radius:26px;
+  box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
 }
 nav.bot button {
-  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-  min-width:44px; min-height:56px; padding:6px 8px;
-  background:transparent; border:0; border-radius:16px;
-  color:var(--dk-cinza); font-size:12px; font-weight:600; line-height:1.2;
-  transition:background-color .2s ease,color .2s ease,transform .2s ease;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-width:44px; min-height:64px; padding:4px; background:transparent; border:1px solid transparent; border-radius:18px;
+  color:#A5A5B0; font-size:12px; font-weight:600; line-height:1.2;
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;
 }
-nav.bot button svg { width:22px; height:22px; stroke-width:1.9; }
-nav.bot button.on { background:var(--dk-chumbo); color:var(--dk-ouro); }
-nav.bot button.on::after { content:""; position:absolute; top:0; left:50%; width:20px; height:3px; margin-left:-10px; border-radius:0 0 3px 3px; background:var(--dk-ouro); }
-nav.bot button:focus-visible { outline:2px solid var(--dk-branco); outline-offset:-2px; }
-@media(hover:hover) and (pointer:fine) {
-  nav.bot button:not(.on):hover { color:var(--dk-branco); background:var(--dk-obs); }
+nav.bot .dk-ic { width:34px; height:34px; filter:grayscale(1) brightness(.85); transition:filter .2s ease,transform .2s ease; }
+nav.bot button.on { color:#F5F5F7; background:#191A21; }
+nav.bot button.on .dk-ic { filter:none; transform:translateY(-1px); }
+nav.bot button.dk-main {
+  flex-direction:row; gap:12px; border-radius:20px;
+  background:linear-gradient(180deg,#24232a,#17171d); border-color:#3a3a45;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
 }
-body { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
+nav.bot button.dk-main .dk-ic { width:46px; height:46px; }
+nav.bot button.dk-main span { display:flex; flex-direction:column; align-items:flex-start; font-size:16px; font-weight:800; }
+nav.bot button.dk-main small { font-size:11px; font-weight:500; color:#A5A5B0; }
+nav.bot button.dk-main.on {
+  background:linear-gradient(180deg,#3a301b,#201b12); border-color:#E6B94A;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.4);
+}
+nav.bot button.dk-main.on small { color:#E6B94A; }
+nav.bot button:active { transform:scale(.96); }
+nav.bot button:focus-visible { outline:2px solid #F5F5F7; outline-offset:-3px; }
+body { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
 body::after {
   content:""; position:fixed; left:0; right:0; bottom:0; z-index:19; pointer-events:none;
-  height:calc(96px + env(safe-area-inset-bottom,0px));
+  height:calc(104px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(to top,var(--bg) 20%,transparent);
 }
-@media(min-width:760px) {
-  nav.bot { width:auto; grid-template-columns:repeat(3,minmax(140px,auto)); bottom:20px; border-radius:18px; }
-  nav.bot button { flex-direction:row; gap:8px; min-height:48px; padding:0 20px; border-radius:12px; font-size:14px; }
-}
+@media(min-width:760px) { nav.bot { width:440px; bottom:20px; } }
 @media(prefers-reduced-motion:reduce) {
-  nav.bot button { transition:none; }
-  nav.bot button:active { transform:none!important; }
+  nav.bot button, nav.bot .dk-ic { transition:none; }
+  nav.bot button:active { transform:none; }
 }
 
 /* ===== Design preto e dourado (aprovado) ===== */
@@ -1828,4 +1833,3 @@ html body .w .hero-track { padding:13px 13px 0 !important; gap:8px; scroll-paddi
 html body .hero-track .hero-slide { flex:0 0 88%; border-radius:13px !important; scroll-snap-align:start; }
 html body .hero-track.so1 .hero-slide:only-child { flex-basis:100%; }
 /* Megas escondido por agora: menu com 3 separadores */
-html body nav.bot { grid-template-columns:repeat(3,1fr); }
