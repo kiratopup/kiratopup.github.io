@@ -59,8 +59,7 @@ if(t==='light'){document.documentElement.setAttribute('data-theme','light');}
 else if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}
 else{document.documentElement.removeAttribute('data-theme');}
 }
-var savedTheme=localStorage.getItem(STORE_THEME);
-if(savedTheme)applyTheme(savedTheme);
+applyTheme('dark');
 if(themeBtn){
 themeBtn.addEventListener('click',function(){
 var cur=document.documentElement.getAttribute('data-theme');
@@ -186,11 +185,11 @@ return (hasPrice(g)||g.soon)&&(currentCat==='all'||g.cat===currentCat)&&(!q||g.n
 });
 if(countEl)countEl.textContent=list.length+' '+(list.length===1?'produto':'produtos');
 if(noresEl)noresEl.hidden=list.length>0;
-var rows=!q&&list.length>0;
+var rows=!q&&list.length>0; // filas; grelha só na pesquisa
 var cardHtml=function(g){
 var validP = g.packs.map(function(p){return p.p;}).filter(function(p){return p > 0;});
 var min = validP.length ? Math.min.apply(null, validP) : 0;
-var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) + ' →' : 'A confirmar →';
+var priceText = g.soon ? 'Em breve' : min > 0 ? 'Desde ' + fmtMZN(min) : 'A confirmar';
 var tag = g.tag || '';
 return '<button class="pc" data-id="'+esc(g.id)+'" aria-label="Abrir '+esc(g.name)+'">'
 +'<div class="im" style="background:linear-gradient(135deg,'+g.color+'55,#000)">'+packVisual(g)+'</div>'
@@ -252,6 +251,7 @@ var pgDots=$$('#sh-pg i');
 var state={game:null,pack:null,playerId:'',zoneId:'',pay:null,step:1};
 function ffIdOk(v){return /^[0-9]{8,12}$/.test(v)&&!/^([0-9])\1+$/.test(v)&&'01234567890123456789'.indexOf(v)<0&&'98765432109876543210'.indexOf(v)<0;}
 function idOk(){if(state.game&&/^ff(-ass|-pass)?$/.test(state.game.id))return ffIdOk(state.playerId);if(state.game&&state.game.riot)return /^[^#\s][^#]{1,15}#[A-Za-z0-9]{3,5}$/.test(state.playerId);return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
+function rotuloContinuar(){return state.pack?'Continuar, '+fmtMZN(state.pack.p):'Continuar';}
 function showStep(n){
 state.step=n;
 var tb=$('#turnstile-box');if(tb)tb.classList.toggle('espera',n!==3);
@@ -328,6 +328,7 @@ if(target){
 target.classList.add('sel');
 state.pack=g.packs[preselect];
 shNext.disabled=false;
+shNext.textContent=rotuloContinuar();
 }
 }
 sh.classList.add('on');
@@ -352,6 +353,7 @@ shPacks.addEventListener('click',function(e){
 var b=e.target.closest('.po');if(!b)return;
 $$('#sh-packs .po').forEach(function(x){x.classList.toggle('sel',x===b);});
 state.pack=state.game.packs[+b.getAttribute('data-i')];
+shNext.textContent=rotuloContinuar();
 if(state.pack.img&&shImg)shImg.innerHTML=packVisual({emoji:state.game.emoji,img:state.pack.img});
 shNext.disabled=false;
 });
@@ -470,7 +472,7 @@ shBack.addEventListener('click',function(){
 if(state.step===2){
 showStep(1);
 shBack.hidden=true;
-shNext.textContent='Continuar';
+shNext.textContent=rotuloContinuar();
 shNext.disabled=!state.pack;
 } else if(state.step===3){
 showStep(2);
@@ -694,7 +696,7 @@ n=0;track.scrollLeft=0;
 if(bP)bP.hidden=total<2;if(bN)bN.hidden=total<2;
 auto();
 }
-// as capas do ecrã descem primeiro; o resto do banner vem depois (no máximo 20 s de espera)
+// as capas do primeiro ecrã descem primeiro; o resto do banner vem depois (no máximo 6 s de espera)
 function depoisDasCapas(seguir){
 // regra: só espera pelas capas do primeiro ecrã (no máximo 8); as outras abrem com o scroll (loading lazy)
 var capas=[].filter.call(document.querySelectorAll('#games img'),function(c){
