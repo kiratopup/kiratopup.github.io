@@ -28,7 +28,7 @@
 <!-- Ligações antecipadas e estilos -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tgvyfodlmjheblzkeczx.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 <script src="js/banner-cedo.js?v=1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"KIRA TOP UP","url":"https://kiratopup.github.io/","logo":"https://kiratopup.github.io/images/icone-maskable-512.png","description":"Recargas de jogos mobile em Moçambique: Free Fire, PUBG, MLBB, Honor of Kings, COD Mobile e outros. Paga em meticais com M-Pesa ou e-Mola.","areaServed":"MZ","email":"kiratopupx@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+258878329226","availableLanguage":"pt"},"sameAs":["https://www.facebook.com/profile.php?id=61596961964802","https://www.instagram.com/kiratopup","https://www.youtube.com/@KIRATOPUP"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Como compro diamantes Free Fire em Moçambique?","acceptedAnswer":{"@type":"Answer","text":"Escolhe o jogo e o pacote, escreve o teu ID, paga por M-Pesa ou e-Mola e envia o comprovativo no WhatsApp."}},{"@type":"Question","name":"Que formas de pagamento aceitam?","acceptedAnswer":{"@type":"Answer","text":"M-Pesa e e-Mola. Os preços estão em meticais (MT)."}},{"@type":"Question","name":"Quanto tempo demora a recarga?","acceptedAnswer":{"@type":"Answer","text":"De 1 a 15 minutos depois de confirmarmos o pagamento. Nas horas de muito movimento pode demorar mais."}},{"@type":"Question","name":"Preciso de criar conta ou dar a palavra-passe do jogo?","acceptedAnswer":{"@type":"Answer","text":"Não. Só precisas do ID do jogador (e do Zone ID, no MLBB). Nunca pedimos a tua palavra-passe do jogo."}},{"@type":"Question","name":"Que jogos posso recarregar?","acceptedAnswer":{"@type":"Answer","text":"Free Fire, PUBG, MLBB, Honor of Kings, COD Mobile e outros. A lista completa está na aba Explorar."}},{"@type":"Question","name":"Paguei e não recebi. O que faço?","acceptedAnswer":{"@type":"Answer","text":"Envia-nos no WhatsApp o código KT e o comprovativo. Analisamos o caso e fazemos a entrega em falta ou devolvemos o valor."}},{"@type":"Question","name":"Posso pedir reembolso?","acceptedAnswer":{"@type":"Answer","text":"Sim, até 48 horas depois do pagamento, se a recarga não foi entregue. Depois de entregue na conta indicada não há reembolso, incluindo quando o ID foi escrito errado. Confirma os dados antes de pagar."}},{"@type":"Question","name":"Onde vejo o meu pedido?","acceptedAnswer":{"@type":"Answer","text":"Na aba Pedidos, neste telemóvel, com o teu código KT."}}]}</script>
@@ -45,17 +45,28 @@
       <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD166'/%3E%3Cstop offset='1' stop-color='%23FF4D2E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' font-family='system-ui,sans-serif' font-size='40' font-weight='800' fill='%23140d05' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E" alt="" width="32" height="32">
       <span>KIRA TOP UP</span>
     </a>
-    <nav class="top" aria-label="Navegação principal">
-      <button class="on" data-top="inicio">Explorar</button>
-      <button data-top="pedidos">Pedidos</button>
-      <button data-top="ajuda">Ajuda</button>
-    </nav>
     <button class="ib" id="theme-btn" aria-label="Alternar tema claro/escuro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
     </button>
     <a class="ib" id="adm-btn" href="admin.html" aria-label="Administração" title="Administração"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg></a>
   </div>
 </header>
+
+<!-- GAMING DOCK (navegação principal) -->
+<nav class="bot" aria-label="Navegação principal">
+  <button class="on" data-nav="inicio" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    Explorar
+  </button>
+  <button data-nav="pedidos">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/></svg>
+    Pedidos
+  </button>
+  <button data-nav="ajuda">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>
+    Ajuda
+  </button>
+</nav>
 <!-- CONTEÚDO PRINCIPAL COM VIEWS -->
 <main id="app" class="w">
 <div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
@@ -237,22 +248,6 @@
 
 </main>
 
-
-<!-- NAV INFERIOR MOBILE -->
-<nav class="bot" aria-label="Navegação principal">
-  <button class="on" data-nav="inicio" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-    Explorar
-  </button>
-  <button data-nav="pedidos">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/></svg>
-    Pedidos
-  </button>
-  <button data-nav="ajuda">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>
-    Ajuda
-  </button>
-</nav>
 
 <!-- BOTTOM SHEET DE PEDIDO -->
 <div id="sh" role="dialog" aria-modal="true" aria-labelledby="sh-title">
