@@ -42,7 +42,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tgvyfodlmjheblzkeczx.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=16zk">
-<link rel="stylesheet" href="css/design.css?v=7">
+<link rel="stylesheet" href="css/design.css?v=8">
 <script src="js/banner-cedo.js?v=1"></script>
 <style>/* SÓ TESTE */body{padding-top:32px!important}header{top:32px!important}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"KIRA TOP UP","url":"https://kiratopup.github.io/","logo":"https://kiratopup.github.io/images/icone-maskable-512.png","description":"Recargas de jogos mobile em Moçambique: Free Fire, PUBG, MLBB, Honor of Kings, COD Mobile e outros. Paga em meticais com M-Pesa ou e-Mola.","areaServed":"MZ","email":"kiratopupx@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+258878329226","availableLanguage":"pt"},"sameAs":["https://www.facebook.com/profile.php?id=61596961964802","https://www.instagram.com/kiratopup","https://www.youtube.com/@KIRATOPUP"]}</script>
@@ -304,7 +304,10 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
         <button class="po" data-pay="mpesa"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>M-Pesa</span></button>
         <button class="po" data-pay="emola"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>e-Mola</span></button>
       </div>
+      <input class="f" id="sh-num" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Número que vai pagar" hidden>
+      <p id="sh-numerro" role="alert" hidden></p>
       <div class="al" id="sh-payinfo" hidden style="margin-top:12px"></div>
+      <div id="sh-pagar"></div>
       <p style="margin:10px 0 0;font-size:12px;color:var(--m)">Ao confirmares, aceitas os Termos e a Política de reembolso.</p>
     </div>
 <div id="turnstile-box" class="espera">
@@ -319,12 +322,12 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 
 <script>setTimeout(function(){var s=document.querySelector(".hero-slide.sk");if(s)s.classList.remove("sk")},8000)</script>
 <script src="js/games-data.js?v=1"></script>
-<script src="js/epay.js?v=3"></script>
+<script src="js/epay.js?v=4"></script>
 <script>
 (function(){var d=document.querySelector('nav.bot'),l=window.scrollY;if(!d)return;
 window.addEventListener('scroll',function(){var y=window.scrollY;d.classList.toggle('hide',y>l+4&&y>140);if(y<l-4)d.classList.remove('hide');l=y;},{passive:true});})();
 </script>
-<script src="js/app.js?v=19"></script>
+<script src="js/app.js?v=21"></script>
 <script src="js/megas-dados.js?v=1"></script>
 <script src="js/megas.js?v=1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

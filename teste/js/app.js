@@ -281,10 +281,15 @@ return b;
 }
 function showPayInfo(){
 var el=$('#sh-payinfo');if(!el||!state.pay)return;
+if($('#sh-pagar').firstChild){if(window.KiraPay)KiraPay.metodo(state.pay);return;}
 var c=PAYMENT[state.pay]||{};
 var label=state.pay==='mpesa'?'M-Pesa':'e-Mola';
+var n=$('#sh-num');
+n.hidden=!(window.KiraPay&&KiraPay.on);
+n.placeholder=state.pay==='mpesa'?'Número M-Pesa (84 ou 85)':'Número e-Mola (86 ou 87)';
+$('#sh-numerro').hidden=true;
 if(window.KiraPay&&KiraPay.on){
-el.textContent='Depois de confirmares, pagas no teu celular por '+label+'.';
+el.hidden=true;return;
 }else if(c.num){
 el.innerHTML='Envia <b>'+fmtMZN(state.pack.p)+'</b> por <span style="white-space:nowrap">'+label+'</span> para <b>'+c.num+'</b>'+(c.name?' ('+c.name+')':'')+'.';
 el.appendChild(document.createTextNode(' '));el.appendChild(botaoCopiar(c.num));
@@ -310,7 +315,20 @@ var zw=$('#sh-zone-wrap'),zi=$('#sh-zone');if(zi)zi.value='';if(zw)zw.hidden=!(g
 textosId(game);
 $$('#sh-pay .po').forEach(function(x){x.classList.remove('sel');});
 }
+function limparPagamento(){
+var c=$('#sh-pagar');if(c)c.textContent='';
+var n=$('#sh-num');if(n)n.hidden=true;
+var e=$('#sh-numerro');if(e)e.hidden=true;
+shNext.parentNode.hidden=false;shPay.classList.remove('parado');
+}
+function pagarNaFolha(order){
+EM_PAG[order.code]=true;renderOrders();
+$('#sh-num').hidden=true;$('#sh-payinfo').hidden=true;shNext.parentNode.hidden=true;shPay.classList.add('parado');
+shBack.disabled=false;
+KiraPay.abrir(order,waLink(order),{dentro:$('#sh-pagar'),numero:state.num,ocupado:function(s){shPay.classList.toggle('parado',s);}});
+}
 function openSheet(gameId,preselect){
+limparPagamento();
 var g=GAMES.filter(function(x){return x.id===gameId;})[0];
 if(!g||!sh||g.soon)return;
 shTitle.textContent=g.name;
@@ -337,6 +355,8 @@ document.body.style.overflow='hidden';
 }
 function closeSheet(){
 if(!sh)return;
+if($('#sh-pagar').firstChild&&window.KiraPay)KiraPay.fechar();
+limparPagamento();
 sh.classList.remove('on');
 document.body.style.overflow='';
 }
@@ -383,7 +403,7 @@ var b=e.target.closest('.po');if(!b)return;
 $$('#sh-pay .po').forEach(function(x){x.classList.toggle('sel',x===b);});
 state.pay=b.getAttribute('data-pay');
 showPayInfo();
-shNext.disabled=false;
+if(!$('#sh-pagar').firstChild)shNext.disabled=false;
 });
 }
 if(shNext){
@@ -404,6 +424,10 @@ shNext.textContent=window.KiraPay&&KiraPay.on?'Confirmar e pagar':'Confirmar e a
 shNext.disabled=true;
 } else {
 if(!state.pay)return;
+if(window.KiraPay&&KiraPay.on){
+if(!KiraPay.numeroOk(state.pay,$('#sh-num').value)){var ne=$('#sh-numerro');ne.textContent='Número errado. '+(state.pay==='mpesa'?'M-Pesa começa em 84 ou 85.':'e-Mola começa em 86 ou 87.');ne.hidden=false;$('#sh-num').focus();return;}
+state.num=KiraPay.limpo($('#sh-num').value);$('#sh-numerro').hidden=true;
+}
   var game=state.game,pack=state.pack;
 var order={
 game:game.name,
@@ -458,23 +482,22 @@ shBack.disabled=false;
 var arr=loadOrders();
 arr.unshift(order);
 saveOrders(arr);
-closeSheet();
-if(window.KiraPay&&KiraPay.on&&order.token){EM_PAG[order.code]=true;renderOrders();KiraPay.abrir(order,waLink(order));}
-else{renderOrders();showView('pedidos');window.location.href=waLink(order);}
+if(window.KiraPay&&KiraPay.on&&order.token){pagarNaFolha(order);}
+else{closeSheet();renderOrders();showView('pedidos');window.location.href=waLink(order);}
 },function(e){
 console.warn('Supabase:',e);
 if(e&&e.code==='TESTE'&&window.KiraPay){
 order.code='KT-TESTE';order.token='teste';
 shNext.disabled=false;shBack.disabled=false;
 var lista=loadOrders();lista.unshift(order);saveOrders(lista);
-closeSheet();EM_PAG[order.code]=true;renderOrders();
-KiraPay.abrir(order,waLink(order));return;
+pagarNaFolha(order);return;
 }
 fail(e);
 });
 }
 });
 }
+var shNum=$('#sh-num');if(shNum)shNum.addEventListener('input',function(){$('#sh-numerro').hidden=true;});
 if(shBack){
 shBack.addEventListener('click',function(){
 if(state.step===2){
