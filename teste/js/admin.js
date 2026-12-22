@@ -242,6 +242,8 @@
     $('st-ent').textContent = c.entregue;
     $('st-canc').textContent = c.cancelado;
     renderChart();
+    var ini = placarInicio();
+    $('st-desde').textContent = ini ? 'Desde ' + new Date(ini).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : 'Todo o histórico';
     ligarPlacar();
     placarNota();
     var d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -359,84 +361,75 @@
 
   var VER_ESCONDIDOS = false;
 
-  function orderCard(o) {
-    var prod = o.products || {};
-    var game = prod.games || {};
-    var pay = o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || '—'));
-    var actions = (ACTIONS[o.status] || []).map(function (a) {
-      return el('button', { type: 'button', cls: a[2], text: a[1], 'data-order': String(o.id), 'data-status': a[0] });
-    });
-    if (o.status === 'cancelado') {
-      if (o.hidden) actions = [];
-      actions.push(el('button', { type: 'button', cls: o.hidden ? 'good' : 'bad', text: o.hidden ? 'Mostrar de novo' : 'Esconder', 'data-hide': String(o.id) }));
-    }
-    var ep = EPAY.filter(function (p) { return p.order_id === o.id; });
-    var rever = ep.some(function (p) { return p.status === 'revisao'; });
-    var quando = fmtDate(o.created_at);
-    var card = dobra('order ' + o.status, OPEN_ORDER, o.id, $('f-search').value.trim() !== '', [
-      el('div', { cls: 'o-main' }, [
-        el('div', {}, [
-          el('span', { cls: 'o-pack', text: prod.name || '—' }),
-          el('span', { cls: 'muted', text: (game.name || '—') + ' · ' + quando }),
-          ep.length ? el('span', { cls: 'o-epay' + (rever ? ' mau' : ''), text: rever ? '⚠️ ePay: rever pagamento' : '💰 Pago pela ePay' }) : null
-        ]),
-        el('span', { cls: 'o-price', text: fmt(o.price_mt) })
-      ])
-    ], el('div', { cls: 'o-body' }, [
-      el('div', { cls: 'muted', text: o.order_code + ' · ' + pay }),
-      el('div', { cls: 'o-id' }, [
-        el('span', { text: 'ID' }),
-        (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : ''),
-        el('div', {}, [
-          o.player_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar ID', 'data-copy': String(o.player_id) }) : null,
-          o.zone_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar zona', 'data-copy': String(o.zone_id) }) : null
-        ])
-      ]),
-      o.customer_name || o.customer_whatsapp
-        ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') })
-        : null,
-      actions.length ? el('div', { cls: 'row' }, actions) : null
-    ]));
-    return card;
+  var PASSO = {
+    pendente: ['pago', '✅ Já pagou', 'Vê se o dinheiro chegou.'],
+    pago: ['entregue', '💎 Já entreguei', 'Copia o ID, carrega os diamantes e depois toca no botão verde.']
+  };
+
+  function botao(o, status, texto, cls) {
+    return el('button', { type: 'button', cls: cls, text: texto, 'data-order': String(o.id), 'data-status': status });
   }
 
-  var OPEN = { pendente: true, pago: true, entregue: false, cancelado: false };
+  function orderCard(o) {
+    var prod = o.products || {}, game = prod.games || {};
+    var passo = PASSO[o.status];
+    var ep = EPAY.filter(function (p) { return p.order_id === o.id; });
+    var rever = ep.some(function (p) { return p.status === 'revisao'; });
+    var pay = o.payment_method === 'emola' ? 'e-Mola' : (o.payment_method === 'mpesa' ? 'M-Pesa' : (o.payment_method || ''));
+    var outros = [];
+    if (o.status === 'pendente') outros.push(botao(o, 'cancelado', 'Cancelar pedido', 'ghost'));
+    if (o.status === 'pago') outros.push(botao(o, 'pendente', 'Ainda não pagou', 'ghost'), botao(o, 'cancelado', 'Cancelar pedido', 'ghost'));
+    if (o.status === 'cancelado') {
+      if (!o.hidden) outros.push(botao(o, 'pendente', 'Recuperar pedido', 'ghost'));
+      outros.push(el('button', { type: 'button', cls: 'ghost', text: o.hidden ? 'Mostrar de novo' : 'Esconder', 'data-hide': String(o.id) }));
+    }
+    return el('div', { cls: 'order pedido' }, [
+      el('div', { cls: 'o-main' }, [el('span', { cls: 'o-pack', text: prod.name || '—' }), el('span', { cls: 'o-price', text: fmt(o.price_mt) })]),
+      el('div', { cls: 'muted', text: [game.name, fmtDate(o.created_at), pay].filter(Boolean).join(' · ') }),
+      o.status === 'entregue' ? el('div', { cls: 'selo', text: '✔ Entregue' }) : null,
+      o.status === 'cancelado' ? el('div', { cls: 'selo', text: '✖ Cancelado' }) : null,
+      ep.length ? el('div', { cls: 'selo', text: rever ? '⚠️ ePay: confirma este pagamento' : '💰 Pago pela ePay' }) : null,
+      el('div', { cls: 'o-id' }, [el('span', { text: 'ID' }), (o.player_id || '—') + (o.zone_id ? ' (zona ' + o.zone_id + ')' : ''),
+        el('div', {}, [
+          o.player_id ? el('button', { type: 'button', cls: 'cp', text: '📋 Copiar ID', 'data-copy': String(o.player_id) }) : null,
+          o.zone_id ? el('button', { type: 'button', cls: 'cp', text: 'Copiar zona', 'data-copy': String(o.zone_id) }) : null
+        ])]),
+      o.customer_name || o.customer_whatsapp ? el('div', { cls: 'muted', text: [o.customer_name, o.customer_whatsapp].filter(Boolean).join(' · ') }) : null,
+      el('div', { cls: 'muted', text: 'Código: ' + o.order_code }),
+      passo ? el('p', { cls: 'dica', text: passo[2] }) : null,
+      passo ? botao(o, passo[0], passo[1], 'full grande verde') : null,
+      outros.length ? el('div', { cls: 'row' }, outros) : null
+    ]);
+  }
+
+  var TAB = null;
+  var GRUPOS = [['pendente', '1. Falta pagar', ['pendente']], ['pago', '2. Entregar', ['pago']], ['feitos', 'Terminados', ['entregue', 'cancelado']]];
 
   function renderOrders() {
-    var box = $('orders');
-    box.textContent = '';
+    var box = $('orders'), tabs = $('o-tabs');
+    box.textContent = ''; tabs.textContent = '';
     var aviso = avisoRever();
     if (aviso) box.appendChild(aviso);
     var list = filteredOrders();
-    if (!list.length) {
-      box.appendChild(el('div', { cls: 'empty', text: ORDERS.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.' }));
-      return;
-    }
-    var rank = function (o) { var i = STATUS_ORDER.indexOf(o.status); return i < 0 ? STATUS_ORDER.length : i; };
-    // ordenação estável: dentro de cada estado, os mais recentes continuam primeiro
-    var sorted = list.slice().sort(function (a, b) { return rank(a) - rank(b); });
     var searching = $('f-search').value.trim() !== '';
-    var filtering = searching || $('f-status').value !== '';
-    STATUS_ORDER.forEach(function (st) {
-      var items = sorted.filter(function (o) { return o.status === st; });
-      // os escondidos só aparecem ao pesquisar ou ao tocar em "Ver escondidos"
-      var escondidos = items.filter(function (o) { return o.hidden; }).length;
-      if (!searching && escondidos) items = items.filter(function (o) { return !!o.hidden === VER_ESCONDIDOS; });
-      if (filtering && !items.length && !escondidos) return;
-      var body = el('div', { cls: 'sec-body' }, items.slice(0, 100).map(orderCard));
-      if (!items.length) body.appendChild(el('div', { cls: 'empty', text: 'Sem pedidos.' }));
-      if (items.length > 100) body.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + items.length + '. Usa os filtros para afinar.' }));
-      if (!searching && escondidos) body.appendChild(el('button', { type: 'button', cls: 'ghost', 'data-ver': '1', text: VER_ESCONDIDOS ? 'Voltar à lista' : 'Ver escondidos (' + escondidos + ')' }));
-      var title = el('summary', {}, [
-        el('span', { text: GROUP_LABEL[st] }),
-        el('span', { cls: 'badge ' + st, text: String(items.length) })
-      ]);
-      var sec = el('details', { cls: 'sec', 'data-sec': st }, [title, body]);
-      sec.open = filtering || OPEN[st];
-      // guarda o que o administrador abriu ou fechou, para não se perder ao actualizar
-      title.addEventListener('click', function () { if (!filtering) OPEN[st] = !sec.open; });
-      box.appendChild(sec);
+    function de(estados) { return list.filter(function (o) { return estados.indexOf(o.status) !== -1; }); }
+    if (!TAB && ORDERS.length) TAB = de(['pago']).length ? 'pago' : 'pendente';
+    var atual = GRUPOS.filter(function (g) { return g[0] === (TAB || 'pendente'); })[0];
+    tabs.hidden = searching;
+    GRUPOS.forEach(function (g) {
+      var on = g === atual;
+      var b = el('button', { type: 'button', cls: on ? 'on' : '', 'aria-pressed': String(on) },
+        [el('b', { text: String(de(g[2]).filter(function (o) { return !o.hidden; }).length) }), el('span', { text: g[1] })]);
+      b.addEventListener('click', function () { TAB = g[0]; VER_ESCONDIDOS = false; renderOrders(); });
+      tabs.appendChild(b);
     });
+    var items = searching ? list : de(atual[2]);
+    var escondidos = searching ? 0 : items.filter(function (o) { return o.hidden; }).length;
+    if (!searching) items = items.filter(function (o) { return !!o.hidden === (VER_ESCONDIDOS && escondidos > 0); });
+    items.slice(0, 100).forEach(function (o) { box.appendChild(orderCard(o)); });
+    if (!items.length) box.appendChild(el('div', { cls: 'empty', text: searching ? 'Nenhum pedido encontrado.' : 'Nada aqui. Tudo em dia 👍' }));
+    if (items.length > 100) box.appendChild(el('div', { cls: 'muted', text: 'A mostrar 100 de ' + items.length + '.' }));
+    if (escondidos) box.appendChild(el('button', { type: 'button', cls: 'ghost full', 'data-ver': '1', text: VER_ESCONDIDOS ? 'Voltar à lista' : 'Ver escondidos (' + escondidos + ')' }));
   }
 
   var OPEN_GAME = {};
@@ -509,18 +502,19 @@
   }
 
   function productRow(p) {
-    return dobra('p-row' + (p.is_active ? '' : ' off'), OPEN_PROD, p.id, false, [
-      el('span', { cls: 'code', text: p.name + (p.is_active ? '' : ' (inativo)') }),
-      el('span', { cls: 'o-price', text: fmt(p.price_mt) })
-    ], el('div', {}, [
+    var extra = el('details', { cls: 'extra' }, [el('summary', { text: 'Mais opções' }),
       el('div', { cls: 'row' }, [moveButton(p, -1), moveButton(p, 1)]),
-      p.is_active ? null : el('div', { cls: 'muted', text: 'Inativo: não aparece no site.' }),
       el('div', { cls: 'row' }, [
-        el('button', { type: 'button', cls: 'ghost', text: 'Alterar preço', 'data-price': String(p.id) }),
-        el('button', { type: 'button', cls: p.is_active ? 'ghost' : 'good', text: p.is_active ? 'Desativar' : 'Ativar', 'data-toggle': String(p.id) }),
-        el('button', { type: 'button', cls: 'bad', text: 'Remover', 'data-remove': String(p.id) })
-      ])
-    ]));
+        el('button', { type: 'button', cls: 'ghost', text: p.is_active ? 'Esconder do site' : 'Mostrar no site', 'data-toggle': String(p.id) }),
+        el('button', { type: 'button', cls: 'ghost', text: 'Apagar', 'data-remove': String(p.id) })
+      ])]);
+    extra.open = !!OPEN_PROD[p.id];
+    extra.firstChild.addEventListener('click', function () { OPEN_PROD[p.id] = !extra.open; });
+    return el('div', { cls: 'p-row' + (p.is_active ? '' : ' off') }, [
+      el('div', { cls: 'p-top' }, [el('span', { cls: 'code', text: p.name + (p.is_active ? '' : ' (escondido)') }), el('span', { cls: 'o-price', text: fmt(p.price_mt) })]),
+      el('button', { type: 'button', cls: 'full', text: '✏️ Mudar preço', 'data-price': String(p.id) }),
+      extra
+    ]);
   }
 
   function renderProducts() {
@@ -536,19 +530,34 @@
       if (!games.has(game)) games.set(game, []);
       games.get(game).push(p);
     });
-    games.forEach(function (items, game) {
+    var q = $('p-search').value.trim().toLowerCase();
+    function categoria(n) {
+      if (/^(free fire|ff)\b/i.test(n)) return 'Free Fire';
+      if (/gift|razer|steam|xbox|playstation|psn/i.test(n)) return 'Cartões e saldo';
+      return 'Outros jogos';
+    }
+    ['Free Fire', 'Outros jogos', 'Cartões e saldo'].forEach(function (cat) {
+      var primeiro = true;
+      games.forEach(function (todos, game) {
+      if (categoria(game) !== cat) return;
+      var items = q && game.toLowerCase().indexOf(q) === -1
+        ? todos.filter(function (p) { return p.name.toLowerCase().indexOf(q) !== -1; }) : todos;
+      if (!items.length) return;
+      if (primeiro) { box.appendChild(el('h3', { text: cat })); primeiro = false; }
       var title = el('summary', {}, [
         el('span', { text: game }),
         el('span', { cls: 'badge', text: String(items.length) })
       ]);
-      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body pk-grid' }, items.map(productRow))]);
+      var sec = el('details', { cls: 'sec' }, [title, el('div', { cls: 'sec-body' }, items.map(productRow))]);
       // cada jogo tem a sua cor (a partir do nome), as pacotes aparecem em gradiente
       var hue = 0; for (var i = 0; i < game.length; i++) hue = (hue * 31 + game.charCodeAt(i)) % 360;
       sec.style.setProperty('--h', String(hue));
-      sec.open = !!OPEN_GAME[game];
-      title.addEventListener('click', function () { OPEN_GAME[game] = !sec.open; });
+      sec.open = !!q || !!OPEN_GAME[game];
+      title.addEventListener('click', function () { if (!q) OPEN_GAME[game] = !sec.open; });
       box.appendChild(sec);
+      });
     });
+    if (!box.firstChild) box.appendChild(el('div', { cls: 'empty', text: 'Nada encontrado.' }));
   }
 
   function render() {
@@ -582,7 +591,7 @@
     if (!o) return;
     var ref = null;
     if (status === 'pago') {
-      ref = prompt('Referência da transação M-Pesa ou e-Mola (mínimo 4 caracteres):', '');
+      ref = prompt('Escreve o código que veio na SMS do M-Pesa ou e-Mola:', '');
       if (ref === null) return;
       ref = ref.trim();
       if (ref.length < 4) { toast('A referência tem de ter pelo menos 4 caracteres.', 'err'); return; }
@@ -789,16 +798,19 @@
   function showTab(name) {
     document.querySelectorAll('[data-view]').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
     document.querySelectorAll('[data-tab]').forEach(function (b) {
-      var on = b.getAttribute('data-tab') === name;
+      var on = b.getAttribute('data-tab') === (name === 'resumo' || name === 'site' ? 'mais' : name);
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
   }
+  document.querySelectorAll('[data-ir]').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-ir')); });
+  });
   $('go-pend').addEventListener('click', function () {
     $('f-search').value = '';
     $('f-period').value = 'all';
-    OPEN.pendente = true;
+    TAB = 'pendente';
     renderOrders();
     showTab('pedidos');
   });
@@ -873,6 +885,8 @@
     var r = await productAction('admin_remove_product', { p_id: p.id });
     if (r && r.ok) toast('Removido do site.', 'ok');
   }
+
+  $('p-search').addEventListener('input', renderProducts);
 
   ['f-search', 'f-status', 'f-period'].forEach(function (id) {
     $(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderOrders);

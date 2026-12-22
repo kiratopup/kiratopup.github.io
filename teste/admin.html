@@ -22,7 +22,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>TESTE · Administração · KIRA TOP UP</title>
-<link rel="stylesheet" href="css/admin.css?v=6">
+<link rel="stylesheet" href="css/admin.css?v=7">
 </head>
 <body>
 <div role="note" style="position:sticky;top:0;z-index:20;background:#B91C1C;color:#fff;text-align:center;font-weight:700;padding:8px">PAINEL DE TESTE · só para ver, não grava</div>
@@ -104,12 +104,13 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
         </select>
       </div>
     </div>
+    <div id="o-tabs" class="o-tabs" role="group" aria-label="Estado"></div>
     <div id="orders"></div>
 
     </div>
     <div data-view="produtos" hidden>
-    <h2>Produtos e preços</h2>
-    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar pedido</button>
+    <h2>Preços</h2>
+    <button type="button" class="full add-btn" id="add-open" aria-expanded="false" aria-controls="add-form">+ Adicionar produto</button>
     <form id="add-form" class="card add-form" autocomplete="off" hidden>
       <p class="muted" style="margin:0 0 6px">Jogo (toca num)</p>
       <div id="add-games" class="chips" role="group" aria-label="Jogos"></div>
@@ -123,19 +124,26 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       </div>
       <div id="add-msg" class="muted" role="status" style="margin-top:10px"></div>
     </form>
+    <input id="p-search" class="p-search" type="search" placeholder="Procurar jogo ou pacote" aria-label="Procurar produto">
     <div id="products"></div>
 
     </div>
     <div data-view="resumo" hidden>
-    <h2>Resumo</h2>
+    <button type="button" class="ghost" data-ir="mais">← Voltar</button>
+    <h2>Vendas</h2>
     <button type="button" class="hero" id="go-pend">
       <span>Pendentes</span><b id="st-pend">0</b><span class="hero-go">Ver pedidos →</span>
     </button>
     <div class="stats">
-      <div class="stat s-pago"><span>Pagas, por entregar</span><b id="st-pago">0</b></div>
-      <div class="stat s-ent"><span>Entregues</span><b id="st-ent">0</b></div>
-      <div class="stat s-canc"><span>Canceladas</span><b id="st-canc">0</b></div>
-      <div class="stat"><span>Total de encomendas</span><b id="st-total">0</b></div>
+      <div class="stat wide"><span>Pagas, por entregar</span><b id="st-pago">0</b></div>
+    </div>
+    <h3 id="st-desde">Histórico</h3>
+    <div class="stats tres">
+      <div class="stat"><span>Entregues</span><b id="st-ent">0</b></div>
+      <div class="stat"><span>Canceladas</span><b id="st-canc">0</b></div>
+      <div class="stat"><span>Total</span><b id="st-total">0</b></div>
+    </div>
+    <div class="stats">
       <div class="stat wide"><span>Produtos ativos</span><b id="st-prod">0</b></div>
     </div>
     <div class="stats" style="margin-bottom:10px">
@@ -148,16 +156,12 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       <p class="muted" style="margin:4px 0 0">Todos os estados. Não é o total de vendas.</p>
       <div id="chart7" class="chart"></div>
     </div>
-    <div class="card stack" style="margin-top:10px">
-      <strong>Recomeçar contagem</strong>
-      <p class="muted" id="placar-nota" style="margin:0"></p>
-      <button type="button" class="full" id="placar-reset">Recomeçar a partir de agora</button>
-      <button type="button" class="full" id="placar-tudo" hidden>Contar tudo outra vez</button>
-    </div>
+    
 
     </div>
     <div data-view="site" hidden>
-    <h2>Site</h2>
+    <button type="button" class="ghost" data-ir="mais">← Voltar</button>
+    <h2>Imagens do site</h2>
     <p class="muted img-note">Aqui escolhes o que os clientes veem no site: os slides do banner e as capas dos jogos.</p>
     <details class="sec">
       <summary><span>Slides do banner</span><span class="badge" id="banner-count">0</span></summary>
@@ -177,6 +181,9 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden>
     </div>
     <div data-view="mais" hidden>
+    <h2>O que queres fazer?</h2>
+    <button type="button" class="full grande" data-ir="resumo">📊 Ver as vendas</button>
+    <button type="button" class="full grande" data-ir="site">🖼️ Mudar imagens do site</button>
     <h2>Cópia de segurança</h2>
     <div class="card stack">
       <p class="muted" style="margin:0">Guarda os ficheiros num lugar privado.</p>
@@ -188,6 +195,13 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       <p class="muted" style="margin:0">Visitas reais ao site, medidas pelo Cloudflare, sem cookies. Abre com a tua conta do Cloudflare.</p>
       <a class="lnk" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener noreferrer">Ver estatísticas reais</a>
     </div>
+    <h2>Contagem do resumo</h2>
+    <div class="card stack">
+      <strong>Recomeçar contagem</strong>
+      <p class="muted" id="placar-nota" style="margin:0"></p>
+      <button type="button" class="full" id="placar-reset">Recomeçar a partir de agora</button>
+      <button type="button" class="full" id="placar-tudo" hidden>Contar tudo outra vez</button>
+    </div>
     <h2>Sessão</h2>
     <div class="card stack">
       <button type="button" class="ghost" id="logout-btn">Terminar sessão</button>
@@ -195,9 +209,9 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     </div>
     <nav class="tabs" aria-label="Secções do painel">
       <button type="button" data-tab="pedidos" class="on" aria-current="page" aria-label="Pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="tab-pend" hidden></b></button>
-      <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Produtos</span></button>
-      <button type="button" data-tab="resumo" aria-label="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Resumo</span></button>
-      <button type="button" data-tab="site" aria-label="Site"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Site</span></button>
+      <button type="button" data-tab="produtos" aria-label="Produtos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Preços</span></button>
+      
+      
       <button type="button" data-tab="mais" aria-label="Mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button>
     </nav>
   </section>
@@ -207,6 +221,6 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
-<script src="js/admin.js?v=4"></script>
+<script src="js/admin.js?v=5"></script>
 </body>
 </html>
