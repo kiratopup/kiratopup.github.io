@@ -3,7 +3,9 @@
 (function(){
 var URL_PAY='https://tgvyfodlmjheblzkeczx.supabase.co/functions/v1/epay-pay';
 var SIM=/\/teste\//.test(location.pathname);
-var KiraPay=window.KiraPay={on:SIM,abrir:abrir};
+var KiraPay=window.KiraPay={on:SIM,abrir:abrir,fechar:fechar,metodo:function(m){if(aberto)aberto.metodo(m);},numeroOk:numeroOk,limpo:limpo};
+function limpo(v){return String(v).replace(/\s/g,'').replace(/^\+?258/,'');}
+function numeroOk(m,v){return (m==='mpesa'?/^8[45]\d{7}$/:/^8[67]\d{7}$/).test(limpo(v));}
 
 function pedir(dados){
 if(SIM)return simular(dados);
@@ -23,7 +25,8 @@ function el(tag,css,texto){var e=document.createElement(tag);if(css)e.style.cssT
 var aberto=null;
 function fechar(){if(!aberto)return;var c=aberto.code;clearTimeout(aberto.timer);aberto.fundo.remove();aberto=null;document.dispatchEvent(new CustomEvent('kirapay-fechou',{detail:{code:c}}));}
 
-function abrir(order,waUrl){
+// opts {dentro, numero}: paga dentro do passo 3, sem segunda janela
+function abrir(order,waUrl,opts){
 fechar();
 var fundo=el('div','position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center');
 var caixa=el('div','background:var(--bg2);color:var(--t);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))');
@@ -52,11 +55,14 @@ var sair=el('button','flex:1','Fechar');sair.type='button';sair.className='btn g
 acoes.appendChild(sair);
 if(waUrl){var wa=el('a','flex:1;text-align:center','Pagar pelo WhatsApp');wa.className='btn g';wa.href=waUrl;wa.target='_blank';wa.rel='noopener';acoes.appendChild(wa);}
 [titulo,sub,linha,num,aviso,pagar,acoes].forEach(function(x){caixa.appendChild(x);});
-fundo.appendChild(caixa);document.body.appendChild(fundo);
+if(opts){
+fundo=caixa;caixa.style.cssText='margin-top:12px';caixa.removeAttribute('role');titulo.hidden=true;
+opts.dentro.appendChild(caixa);
+}else{fundo.appendChild(caixa);document.body.appendChild(fundo);}
 pintar();
-var eu=aberto={fundo:fundo,timer:null,code:order.code};
+var eu=aberto={fundo:fundo,timer:null,code:order.code,metodo:function(m){metodo=m;aviso.textContent='';pintar();}};
 
-function soltar(texto){linha.style.display='flex';aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
+function soltar(texto){if(opts){opts.ocupado(false);}else linha.style.display='flex';aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
 function esperar(fim){
 eu.timer=setTimeout(function(){
 pedir({action:'status',token:order.token}).then(function(r){
@@ -74,6 +80,7 @@ else esperar(fim);
 pagar.addEventListener('click',function(){
 var n=num.value.replace(/\s/g,'').replace(/^\+?258/,'');
 if(!(metodo==='mpesa'?/^8[45]\d{7}$/:/^8[67]\d{7}$/).test(n)){aviso.textContent='Número errado. M-Pesa: 84 ou 85. e-Mola: 86 ou 87.';return;}
+if(opts)opts.ocupado(true);
 pagar.disabled=true;pagar.textContent='A aguardar...';aviso.textContent='A enviar o pedido ao celular...';
 pedir({action:'pay',token:order.token,method:metodo,phone:n}).then(function(){
 if(aberto!==eu)return;
@@ -81,6 +88,7 @@ aviso.textContent='📲 Confirma no teu celular com o PIN.';
 esperar(Date.now()+180000);
 },function(e){if(aberto===eu)soltar(e.message==='Failed to fetch'||e.name==='AbortError'?'Sem ligação. Tenta outra vez.':e.message);});
 });
+if(opts){num.value=opts.numero;pagar.click();}
 }
 
 if(!SIM){

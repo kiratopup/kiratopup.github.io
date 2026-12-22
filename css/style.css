@@ -1833,3 +1833,10 @@ html body .w .hero-track { padding:13px 13px 0 !important; gap:8px; scroll-paddi
 html body .hero-track .hero-slide { flex:0 0 88%; border-radius:13px !important; scroll-snap-align:start; }
 html body .hero-track.so1 .hero-slide:only-child { flex-basis:100%; }
 /* Megas escondido por agora: menu com 3 separadores */
+
+/* número de pagamento no passo 3 */
+#sh-num { width:100%; box-sizing:border-box; min-height:52px; margin-top:12px; padding:0 14px; border-radius:8px; border:1px solid var(--el); background:var(--card); color:var(--t); font-size:16px; }
+#sh-numerro { margin:8px 0 0; color:#EF4444; font-size:13px; font-weight:700; }
+#sh-pay.parado { pointer-events:none; opacity:.7; }
+
+#sh .row[hidden] { display:none; }
