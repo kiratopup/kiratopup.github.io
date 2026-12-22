@@ -143,4 +143,3 @@ html body .w .hero-track { padding:13px 13px 0 !important; gap:8px; scroll-paddi
 html body .hero-track .hero-slide { flex:0 0 88%; border-radius:13px !important; scroll-snap-align:start; }
 html body .hero-track.so1 .hero-slide:only-child { flex-basis:100%; }
 /* Megas escondido por agora: menu com 3 separadores */
-html body nav.bot { grid-template-columns:repeat(3,1fr); }
