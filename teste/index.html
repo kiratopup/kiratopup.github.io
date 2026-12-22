@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GcVpvm7Alq7kGK99aqKS1DsE4I1fE968fOgLqIVvXU4=' https://challenges.cloudflare.com https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tgvyfodlmjheblzkeczx.supabase.co; connect-src 'self' https://tgvyfodlmjheblzkeczx.supabase.co https://challenges.cloudflare.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* SÓ TESTE: nada é gravado na base real */
 (function(){
 var real=window.fetch.bind(window);
@@ -19,10 +18,12 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 })();
 </script>
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://kiratopup.github.io/">
 <title>TESTE · KIRATOPUP | Recargas Free Fire, PUBG, MLBB e COD em Moçambique</title>
 <meta name="description" content="Compra diamantes Free Fire, passes PUBG, MLBB e COD em Moçambique. Entrega rápida pelo ID. Paga com M-Pesa ou e-Mola.">
+<!-- SEO, partilha e PWA -->
 <meta name="theme-color" content="#0B0B0D">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../images/icone-maskable-512.png">
@@ -39,14 +40,15 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 <meta property="og:image:alt" content="KIRA TOP UP: recargas gaming em Moçambique">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F5B800'/%3E%3Cstop offset='1' stop-color='%23F5B800'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='800' fill='%2317191F' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<!-- Ligações antecipadas e estilos -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tgvyfodlmjheblzkeczx.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=16zk">
+<link rel="stylesheet" href="css/style.css?v=17">
 <link rel="stylesheet" href="css/design.css?v=8">
 <script src="js/banner-cedo.js?v=1"></script>
-<style>/* SÓ TESTE */body{padding-top:32px!important}header{top:32px!important}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"KIRA TOP UP","url":"https://kiratopup.github.io/","logo":"https://kiratopup.github.io/images/icone-maskable-512.png","description":"Recargas de jogos mobile em Moçambique: Free Fire, PUBG, MLBB, Honor of Kings, COD Mobile e outros. Paga em meticais com M-Pesa ou e-Mola.","areaServed":"MZ","email":"kiratopupx@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+258878329226","availableLanguage":"pt"},"sameAs":["https://www.facebook.com/profile.php?id=61596961964802","https://www.instagram.com/kiratopup","https://www.youtube.com/@KIRATOPUP"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Como compro diamantes Free Fire em Moçambique?","acceptedAnswer":{"@type":"Answer","text":"Escolhe o jogo e o pacote, escreve o teu ID, paga por M-Pesa ou e-Mola e envia o comprovativo no WhatsApp."}},{"@type":"Question","name":"Que formas de pagamento aceitam?","acceptedAnswer":{"@type":"Answer","text":"M-Pesa e e-Mola. Os preços estão em meticais (MT)."}},{"@type":"Question","name":"Quanto tempo demora a recarga?","acceptedAnswer":{"@type":"Answer","text":"De 1 a 15 minutos depois de confirmarmos o pagamento. Nas horas de muito movimento pode demorar mais."}},{"@type":"Question","name":"Preciso de criar conta ou dar a palavra-passe do jogo?","acceptedAnswer":{"@type":"Answer","text":"Não. Só precisas do ID do jogador (e do Zone ID, no MLBB). Nunca pedimos a tua palavra-passe do jogo."}},{"@type":"Question","name":"Que jogos posso recarregar?","acceptedAnswer":{"@type":"Answer","text":"Free Fire, PUBG, MLBB, Honor of Kings, COD Mobile e outros. A lista completa está na aba Explorar."}},{"@type":"Question","name":"Paguei e não recebi. O que faço?","acceptedAnswer":{"@type":"Answer","text":"Envia-nos no WhatsApp o código KT e o comprovativo. Analisamos o caso e fazemos a entrega em falta ou devolvemos o valor."}},{"@type":"Question","name":"Posso pedir reembolso?","acceptedAnswer":{"@type":"Answer","text":"Sim, até 48 horas depois do pagamento, se a recarga não foi entregue. Depois de entregue na conta indicada não há reembolso, incluindo quando o ID foi escrito errado. Confirma os dados antes de pagar."}},{"@type":"Question","name":"Onde vejo o meu pedido?","acceptedAnswer":{"@type":"Answer","text":"Na aba Pedidos, neste telemóvel, com o teu código KT."}}]}</script>
+<style>/* SÓ TESTE */body{padding-top:32px!important}header{top:32px!important}</style>
 </head>
 <body>
 <div role="note" style="position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;background:#B91C1C;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px">TESTE: não pagar · nada é gravado</div>
@@ -81,6 +83,7 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 </nav>
 <!-- CONTEÚDO PRINCIPAL COM VIEWS -->
 <main id="app" class="w">
+<div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
 
   <!-- ===== VIEW: INÍCIO ===== -->
   <section data-view="inicio" class="view on">
@@ -118,80 +121,80 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     <!-- Faixa de logos -->
     <div class="marquee" id="marquee" aria-hidden="true" hidden><div class="marquee-faixa" id="marquee-faixa"></div></div>
 
-  <footer class="ft ft-home">
-  <div class="ft-in">
-    <strong style="font-size:18px">KIRA TOP UP</strong>
-    <div class="ft-soc">
-      <a href="https://www.facebook.com/profile.php?id=61596961964802" target="_blank" rel="noopener noreferrer" aria-label="Facebook da KIRA TOP UP"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-      <a href="https://www.instagram.com/kiratopup" target="_blank" rel="noopener noreferrer" aria-label="Instagram da KIRA TOP UP"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg></a>
-      <a href="https://www.youtube.com/@KIRATOPUP" target="_blank" rel="noopener noreferrer" aria-label="YouTube da KIRA TOP UP"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>
-    </div>
-    <p>Recargas de diamantes e passes para jogos mobile em Moçambique.</p>
-    <a class="btn" href="https://wa.me/258878329226" target="_blank" rel="noopener">Falar pelo WhatsApp</a>
-    <p>Email: <a href="mailto:kiratopupx@gmail.com">kiratopupx@gmail.com</a></p>
-    <div class="ft-links">
-      <button type="button" data-go="ajuda" data-anchor="termos">Termos e políticas</button>
-      <button type="button" data-go="ajuda" data-anchor="privacidade">Privacidade</button>
-    </div>
-    <p class="ft-copy">© 2026 KIRA TOP UP. Todos os direitos reservados.</p>
-  </div>
-</footer>
-    <a class="mg-cta" href="#mg-order">Continuar</a>
-</div>
-</section>
-
-  <!-- ===== VIEW: PEDIDOS ===== -->
-  <!-- ===== VIEW: MEGAS ===== -->
-  <section data-view="megas" class="view" id="mg">
-  <section class="mg-intro">
-    <h1>Megas e pacotes</h1>
-    <p>Escolhe a rede, o pacote e o número. O pedido segue para o WhatsApp, onde confirmamos tudo antes de qualquer pagamento.</p>
-    <p class="mg-demo" id="mg-demo" hidden>Pacotes de exemplo: os valores reais ainda estão a ser confirmados.</p>
+    <footer class="ft ft-home">
+      <div class="ft-in">
+        <strong style="font-size:18px">KIRA TOP UP</strong>
+        <div class="ft-soc">
+          <a href="https://www.facebook.com/profile.php?id=61596961964802" target="_blank" rel="noopener noreferrer" aria-label="Facebook da KIRA TOP UP"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="https://www.instagram.com/kiratopup" target="_blank" rel="noopener noreferrer" aria-label="Instagram da KIRA TOP UP"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg></a>
+          <a href="https://www.youtube.com/@KIRATOPUP" target="_blank" rel="noopener noreferrer" aria-label="YouTube da KIRA TOP UP"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>
+        </div>
+        <p>Recargas de diamantes e passes para jogos mobile em Moçambique.</p>
+        <a class="btn" href="https://wa.me/258878329226" target="_blank" rel="noopener">Falar pelo WhatsApp</a>
+        <p>Email: <a href="mailto:kiratopupx@gmail.com">kiratopupx@gmail.com</a></p>
+        <div class="ft-links">
+          <button type="button" data-go="ajuda" data-anchor="termos">Termos e políticas</button>
+          <button type="button" data-go="ajuda" data-anchor="privacidade">Privacidade</button>
+        </div>
+        <p class="ft-copy">© 2026 KIRA TOP UP. Todos os direitos reservados.</p>
+      </div>
+    </footer>
   </section>
 
-  <div class="mg-layout">
-    <div class="mg-flow">
-      <section aria-labelledby="mg-h-op">
-        <h2 id="mg-h-op">Qual é a tua rede?</h2>
-        <div class="mg-ops" id="mg-ops">
-          <button type="button" class="mg-op" data-op="vodacom" aria-pressed="false"><i></i>Vodacom</button>
-          <button type="button" class="mg-op" data-op="movitel" aria-pressed="false"><i></i>Movitel</button>
-          <button type="button" class="mg-op" data-op="tmcel" aria-pressed="false"><i></i>Tmcel</button>
-        </div>
-      </section>
+  <!-- ===== VIEW: MEGAS ===== -->
+  <section data-view="megas" class="view" id="mg">
+    <section class="mg-intro">
+      <h1>Megas e pacotes</h1>
+      <p>Escolhe a rede, o pacote e o número. O pedido segue para o WhatsApp, onde confirmamos tudo antes de qualquer pagamento.</p>
+      <p class="mg-demo" id="mg-demo" hidden>Pacotes de exemplo: os valores reais ainda estão a ser confirmados.</p>
+    </section>
 
-      <section aria-labelledby="mg-h-pk">
-        <h2 id="mg-h-pk">Pacotes</h2>
-        <div class="mg-cats" id="mg-cats" role="group" aria-label="Categoria"></div>
-        <div class="mg-subs" id="mg-subs" role="group" aria-label="Combinação" hidden></div>
-        <div class="mg-tabs" id="mg-tabs" role="group" aria-label="Período" hidden></div>
-        <div class="mg-list" id="mg-list" aria-live="polite">
-          <div class="mg-empty"><b>Escolhe uma rede</b>Os pacotes disponíveis aparecem aqui.</div>
-        </div>
-      </section>
+    <div class="mg-layout">
+      <div class="mg-flow">
+        <section aria-labelledby="mg-h-op">
+          <h2 id="mg-h-op">Qual é a tua rede?</h2>
+          <div class="mg-ops" id="mg-ops">
+            <button type="button" class="mg-op" data-op="vodacom" aria-pressed="false"><i></i>Vodacom</button>
+            <button type="button" class="mg-op" data-op="movitel" aria-pressed="false"><i></i>Movitel</button>
+            <button type="button" class="mg-op" data-op="tmcel" aria-pressed="false"><i></i>Tmcel</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="mg-h-pk">
+          <h2 id="mg-h-pk">Pacotes</h2>
+          <div class="mg-cats" id="mg-cats" role="group" aria-label="Categoria"></div>
+          <div class="mg-subs" id="mg-subs" role="group" aria-label="Combinação" hidden></div>
+          <div class="mg-tabs" id="mg-tabs" role="group" aria-label="Período" hidden></div>
+          <div class="mg-list" id="mg-list" aria-live="polite">
+            <div class="mg-empty"><b>Escolhe uma rede</b>Os pacotes disponíveis aparecem aqui.</div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="mg-order" id="mg-order" aria-labelledby="mg-h-or">
+        <h2 id="mg-h-or">O teu pedido</h2>
+        <dl class="mg-sum">
+          <div><dt>Rede</dt><dd id="mg-s-op">—</dd></div>
+          <div><dt>Pacote</dt><dd id="mg-s-pk">—</dd></div>
+          <div class="mg-total"><dt>Total</dt><dd id="mg-s-price">—</dd></div>
+        </dl>
+        <label for="mg-phone">Número que vai receber o pacote</label>
+        <div class="mg-phone"><span>+258</span><input id="mg-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="84 123 4567"></div>
+        <p class="mg-msg" id="mg-msg" role="alert"></p>
+        <button type="button" class="mg-cta" id="mg-cta" disabled>Enviar pedido pelo WhatsApp</button>
+        <p class="mg-note">Nenhum pagamento é feito nesta página. Nunca partilhes o teu PIN.</p>
+      </aside>
+    </div>
+    <a class="mg-cta" href="#mg-order">Continuar</a>
+    <!-- NOTA: o </div> a seguir não tem abertura correspondente; o navegador ignora-o. Remover quando se testar. -->
     </div>
 
-    <aside class="mg-order" id="mg-order" aria-labelledby="mg-h-or">
-      <h2 id="mg-h-or">O teu pedido</h2>
-      <dl class="mg-sum">
-        <div><dt>Rede</dt><dd id="mg-s-op">—</dd></div>
-        <div><dt>Pacote</dt><dd id="mg-s-pk">—</dd></div>
-        <div class="mg-total"><dt>Total</dt><dd id="mg-s-price">—</dd></div>
-      </dl>
-      <label for="mg-phone">Número que vai receber o pacote</label>
-      <div class="mg-phone"><span>+258</span><input id="mg-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="84 123 4567"></div>
-      <p class="mg-msg" id="mg-msg" role="alert"></p>
-      <button type="button" class="mg-cta" id="mg-cta" disabled>Enviar pedido pelo WhatsApp</button>
-      <p class="mg-note">Nenhum pagamento é feito nesta página. Nunca partilhes o teu PIN.</p>
-    </aside>
-  </div>
-  <a class="mg-cta" href="#mg-order">Continuar</a>
-</div>
-  <div class="mg-dock" id="mg-dock" hidden>
-  <div><small id="mg-dk-name"></small><b id="mg-dk-price"></b></div>
-  <a class="mg-cta" href="#mg-order">Continuar</a>
-</div>
-</section>
+    <!-- Barra fixa "Continuar" (Megas) -->
+    <div class="mg-dock" id="mg-dock" hidden>
+      <div><small id="mg-dk-name"></small><b id="mg-dk-price"></b></div>
+      <a class="mg-cta" href="#mg-order">Continuar</a>
+    </div>
+  </section>
 
   <!-- ===== VIEW: PEDIDOS ===== -->
   <section data-view="pedidos" class="view">
@@ -275,7 +278,9 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
     </div>
 
     <div class="pg" id="sh-pg"><i class="on"></i><i></i><i></i></div>
-<div data-step="1">
+
+    <div class="kira-reserva" role="status" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #F59E0B;border-radius:12px;font-size:14px"><strong>Atenção:</strong> não foi possível carregar os preços actuais. Os preços mostrados podem estar desactualizados. Confirma o valor antes de pagar.</div>
+    <div data-step="1">
       <p class="grp">1. Escolhe o pacote</p>
       <div class="pk" id="sh-packs"></div>
     </div>
@@ -310,9 +315,9 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       <div id="sh-pagar"></div>
       <p style="margin:10px 0 0;font-size:12px;color:var(--m)">Ao confirmares, aceitas os Termos e a Política de reembolso.</p>
     </div>
-<div id="turnstile-box" class="espera">
-  <div class="cf-turnstile" data-sitekey="0x4AAAAAAGW8rabFl2cdgHjT" data-theme="dark" data-appearance="interaction-only"></div>
-</div>
+    <div id="turnstile-box" class="espera">
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGW8rabFl2cdgHjT" data-theme="dark" data-appearance="interaction-only"></div>
+    </div>
     <div class="row">
       <button class="btn g" id="sh-back" hidden>Voltar</button>
       <button class="btn" id="sh-next" disabled>Continuar</button>
@@ -320,18 +325,15 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
   </div>
 </div>
 
-<script>setTimeout(function(){var s=document.querySelector(".hero-slide.sk");if(s)s.classList.remove("sk")},8000)</script>
+<!-- SCRIPTS: site (dados, pagamento, app, megas) -->
 <script src="js/games-data.js?v=1"></script>
 <script src="js/epay.js?v=4"></script>
-<script>
-(function(){var d=document.querySelector('nav.bot'),l=window.scrollY;if(!d)return;
-window.addEventListener('scroll',function(){var y=window.scrollY;d.classList.toggle('hide',y>l+4&&y>140);if(y<l-4)d.classList.remove('hide');l=y;},{passive:true});})();
-</script>
 <script src="js/app.js?v=21"></script>
 <script src="js/megas-dados.js?v=1"></script>
 <script src="js/megas.js?v=1"></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
+<!-- SCRIPTS: externos (Turnstile, Supabase) -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
 <script src="js/supabase-init.js?v=1"></script>
 <!-- KIRA: movimentos (v1) -->
 <script src="js/motion.js?v=1"></script>
