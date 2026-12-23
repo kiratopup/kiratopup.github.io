@@ -1715,3 +1715,11 @@ a.btn.wa, a.btn.wa.sec, a.btn[href*="wa.me"] { background:#25D366; border-color:
 .ft.ft-home .ft-soc { gap:var(--s1); }
 .ft.ft-home .ft-soc a { width:34px; height:34px; }
 .ft.ft-home .ft-in p.ft-copy { font-size:12px; }
+/* Rodapé a toda a largura */
+.ft.ft-home .ft-in { max-width:none; width:100%; }
+.ft.ft-home .ft-pay span { flex:1; text-align:center; padding:var(--s1); }
+.ft.ft-home .ft-cols { grid-template-columns:1fr 1fr; gap:var(--s3); }
+.ft.ft-home .ft-soc { align-items:center; width:100%; border-top:1px solid var(--el); border-bottom:1px solid var(--el); padding:4px 0; }
+.ft.ft-home .ft-soc span { margin-right:auto; font-size:13px; color:var(--m); }
+.ft.ft-home .ft-soc a { width:44px; height:40px; }
+.ft.ft-home .ft-in p.ft-copy { width:100%; max-width:none; text-align:center; }
