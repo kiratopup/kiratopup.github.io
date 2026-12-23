@@ -1702,11 +1702,17 @@ body::after {
 /* WhatsApp sempre no verde do WhatsApp */
 a.btn.wa, a.btn.wa.sec, a.btn[href*="wa.me"] { background:#25D366; border-color:#25D366; color:#062b16; }
 
-/* Rodapé em escala 8 / 13 / 21 / 34 */
-.ft.ft-home { margin:34px 0 var(--s3); padding:var(--s4) 0 0; }
-.ft.ft-home .ft-in { gap:var(--s2); max-width:340px; margin:0 auto; }
-.ft.ft-home .ft-in p { font-size:var(--f0); line-height:1.6; max-width:280px; }
-.ft.ft-home .ft-in a.btn { display:flex; justify-content:center; width:100%; box-sizing:border-box; }
-.ft.ft-home .ft-links { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--s3); width:100%; margin-top:var(--s2); padding-top:var(--s2); border-top:1px solid var(--el); }
-.ft.ft-home .ft-links button { padding:0; min-height:44px; font-size:var(--f0); font-weight:500; text-align:left; text-decoration:none; color:var(--m); }
-.ft.ft-home .ft-in p.ft-copy { font-size:12px; max-width:none; margin-top:var(--s1); }
+/* Rodapé compacto, escala 8 / 13 / 21 */
+.ft.ft-home { margin:var(--s3) 0 var(--s2); padding:var(--s2) 0 0; }
+.ft.ft-home .ft-in { grid-template-columns:1fr auto; gap:var(--s1) var(--s2); align-items:center; max-width:420px; margin:0 auto; text-align:left; }
+.ft.ft-home .ft-in > * { grid-column:1 / -1; }
+.ft.ft-home .ft-in > strong { grid-column:1; justify-self:start; font-size:var(--f1) !important; }
+.ft.ft-home .ft-soc { grid-column:2; gap:0; }
+.ft.ft-home .ft-soc a { width:40px; height:40px; }
+.ft.ft-home .ft-desc { display:none; }
+.ft.ft-home .ft-in a.btn { display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; padding:0 var(--s2); font-size:14px; }
+.ft.ft-home .ft-links { display:flex; flex-wrap:wrap; justify-content:center; gap:0 var(--s2); }
+.ft.ft-home .ft-links button { min-height:34px; padding:0; font-size:12px; font-weight:500; text-decoration:none; color:var(--m); }
+.ft.ft-home .ft-in p { font-size:12px; text-align:center; }
+.ft.ft-home .ft-mail { order:1; }
+.ft.ft-home .ft-copy { order:2; }
