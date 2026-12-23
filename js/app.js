@@ -16,7 +16,7 @@ var STORE_THEME='kira_theme_v1';
 var STORE_VIEW='kira_view_v1';
 var WHATSAPP_NUMBER='258878329226'; // número do WhatsApp (código do país 258 + número, sem + nem espaços)
 var PAYMENT={ // dados para receber o pagamento (preenche: num = número, name = nome do titular)
-mpesa:{num:'',name:''},
+mpesa:{num:'856355588',name:'CENILDO CÉSAR'},
 emola:{num:'871603029',name:'CENILDO CÉSAR'}
 };
 var STATUS=['Enviado ao WhatsApp','Pendente','Pago','Entregue','Cancelado'];
