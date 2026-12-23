@@ -1701,3 +1701,12 @@ body::after {
 
 /* WhatsApp sempre no verde do WhatsApp */
 a.btn.wa, a.btn.wa.sec, a.btn[href*="wa.me"] { background:#25D366; border-color:#25D366; color:#062b16; }
+
+/* Rodapé em escala 8 / 13 / 21 / 34 */
+.ft.ft-home { margin:34px 0 var(--s3); padding:var(--s4) 0 0; }
+.ft.ft-home .ft-in { gap:var(--s2); max-width:340px; margin:0 auto; }
+.ft.ft-home .ft-in p { font-size:var(--f0); line-height:1.6; max-width:280px; }
+.ft.ft-home .ft-in a.btn { display:flex; justify-content:center; width:100%; box-sizing:border-box; }
+.ft.ft-home .ft-links { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--s3); width:100%; margin-top:var(--s2); padding-top:var(--s2); border-top:1px solid var(--el); }
+.ft.ft-home .ft-links button { padding:0; min-height:44px; font-size:var(--f0); font-weight:500; text-align:left; text-decoration:none; color:var(--m); }
+.ft.ft-home .ft-in p.ft-copy { font-size:12px; max-width:none; margin-top:var(--s1); }
