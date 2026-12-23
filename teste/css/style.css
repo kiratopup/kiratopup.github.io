@@ -1702,17 +1702,16 @@ body::after {
 /* WhatsApp sempre no verde do WhatsApp */
 a.btn.wa, a.btn.wa.sec, a.btn[href*="wa.me"] { background:#25D366; border-color:#25D366; color:#062b16; }
 
-/* Rodapé compacto, escala 8 / 13 / 21 */
+/* Rodapé em colunas, escala 8 / 13 / 21 */
 .ft.ft-home { margin:var(--s3) 0 var(--s2); padding:var(--s2) 0 0; }
-.ft.ft-home .ft-in { grid-template-columns:1fr auto; gap:var(--s1) var(--s2); align-items:center; max-width:420px; margin:0 auto; text-align:left; }
-.ft.ft-home .ft-in > * { grid-column:1 / -1; }
-.ft.ft-home .ft-in > strong { grid-column:1; justify-self:start; font-size:var(--f1) !important; }
-.ft.ft-home .ft-soc { grid-column:2; gap:0; }
-.ft.ft-home .ft-soc a { width:40px; height:40px; }
-.ft.ft-home .ft-desc { display:none; }
-.ft.ft-home .ft-in a.btn { display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box; min-height:44px; padding:0 var(--s2); font-size:14px; }
-.ft.ft-home .ft-links { display:flex; flex-wrap:wrap; justify-content:center; gap:0 var(--s2); }
-.ft.ft-home .ft-links button { min-height:34px; padding:0; font-size:12px; font-weight:500; text-decoration:none; color:var(--m); }
-.ft.ft-home .ft-in p { font-size:12px; text-align:center; }
-.ft.ft-home .ft-mail { order:1; }
-.ft.ft-home .ft-copy { order:2; }
+.ft.ft-home .ft-in { display:flex; flex-direction:column; align-items:stretch; gap:var(--s2); max-width:420px; margin:0 auto; text-align:left; }
+.ft.ft-home .ft-pay { display:flex; gap:var(--s1); }
+.ft.ft-home .ft-pay span { padding:5px var(--s2); border-radius:6px; background:#fff; color:#111; font-size:12px; font-weight:800; }
+.ft.ft-home .ft-cols { display:grid; grid-template-columns:1fr 1fr; gap:var(--s2); }
+.ft.ft-home .ft-cols > div { display:flex; flex-direction:column; align-items:flex-start; }
+.ft.ft-home h4 { margin:0 0 4px; font-size:12px; font-weight:700; color:var(--m); }
+.ft.ft-home .ft-cols button, .ft.ft-home .ft-cols a { display:flex; align-items:center; min-height:30px; padding:0; border:0; background:none; font-size:13px; font-weight:500; text-align:left; text-decoration:none; color:var(--color-text); }
+.ft.ft-home .ft-cols a.ft-wa { color:#25D366; font-weight:700; }
+.ft.ft-home .ft-soc { gap:var(--s1); }
+.ft.ft-home .ft-soc a { width:34px; height:34px; }
+.ft.ft-home .ft-in p.ft-copy { font-size:12px; }
