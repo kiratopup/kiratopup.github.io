@@ -70,7 +70,7 @@ applyTheme(next);
 localStorage.setItem(STORE_THEME,next);
 });
 }
-document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-go'));var t=b.getAttribute('data-anchor');var e=t&&document.getElementById(t);if(e)e.scrollIntoView({behavior:'smooth'});});});
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-go'));var t=b.getAttribute('data-anchor');var e=t&&document.getElementById(t);if(e&&e.tagName==='DETAILS')e.open=true;if(e)e.scrollIntoView({behavior:'smooth'});});});
 function showView(name){
 var views=$$('.view');
 var found=false;
@@ -789,3 +789,5 @@ entrar(r);
 }).catch(function(e){console.warn('Banner:',e);});
 });
 })();
+// KIRA: abrir uma política pelo link (#termos, #reembolsos…)
+window.addEventListener('load',function(){var h=location.hash.slice(1);if(/^(termos|privacidade|pagamentos|entregas|reembolsos|suporte)$/.test(h)){var b=document.querySelector('[data-go="ajuda"][data-anchor="'+h+'"]');if(b)b.click();}});

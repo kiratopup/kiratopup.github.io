@@ -1686,3 +1686,8 @@ body::after {
   nav.bot button, nav.bot .dk-ic { transition:none; }
   nav.bot button:active { transform:none; }
 }
+
+/* Ajuda: grupos das dúvidas e políticas */
+[data-view=ajuda] .fa-g { margin:18px 0 2px; font-size:13px; font-weight:700; color:var(--m); text-transform:uppercase; letter-spacing:.06em; }
+[data-view=ajuda] details.fa { scroll-margin-top:80px; }
+[data-view=ajuda] .fa p + p { padding-top:0; }
