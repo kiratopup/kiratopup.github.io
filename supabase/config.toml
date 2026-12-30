@@ -1,0 +1,9 @@
+# Estas funções fazem a sua própria autenticação (tracking_token, assinatura HMAC, token do cron).
+[functions.epay-pay]
+verify_jwt = false
+
+[functions.epay-check]
+verify_jwt = false
+
+[functions.epay-webhook]
+verify_jwt = false

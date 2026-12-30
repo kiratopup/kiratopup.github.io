@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { epayConfig, syncPayment } from "../_shared/epay.ts";
 
-// Chamada pelo pg_cron. Pergunta a ePay o estado dos pendentes; quem marca como pago e o epay-webhook.
+// Chamada pelo pg_cron. Consulta os pendentes na ePay e grava o resultado pela RPC epay_confirm.
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -11,28 +12,18 @@ Deno.serve(async (req: Request) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: ok } = await db.rpc("kira_epay_check_token", { p_token: token });
   if (ok !== true) return json({ error: "Nao autorizado." }, 401);
-  const key = (Deno.env.get("KIRA_EPAY_LIVE_KEY") ?? "").trim();
-  if (!key.startsWith("sk_live_")) return json({ error: "ePay nao configurada." }, 503);
+  const cfg = epayConfig((n) => Deno.env.get(n));
+  if (!cfg.ok) return json({ error: "ePay nao configurada." }, 503);
 
-  // Recentes (10 min): sempre. Antigos (ate 24 h): so na primeira passagem de cada minuto.
-  const window = new Date().getSeconds() < 10 ? 24 * 60 : 10;
+  // Recentes (10 min): sempre. Antigos (ate 7 dias): so na primeira passagem de cada minuto.
+  const window = new Date().getSeconds() < 10 ? 7 * 24 * 60 : 10;
   const since = new Date(Date.now() - window * 60000).toISOString();
   const { data: pending, error } = await db.from("epay_payments").select("provider_id")
     .eq("status", "pendente").gt("created_at", since).order("created_at", { ascending: false }).limit(20);
   if (error) return json({ error: "Erro interno." }, 500);
 
-  const results = await Promise.all((pending ?? []).map(async (p) => {
-    try {
-      const r = await fetch(`https://checkout.epay.co.mz/api/v1/payments/${encodeURIComponent(p.provider_id)}/status`, {
-        headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-        signal: AbortSignal.timeout(8000),
-      });
-      const body = await r.json().catch(() => null);
-      return `${r.status}:${body?.status ?? "?"}`;
-    } catch {
-      return "indisponivel";
-    }
-  }));
+  const results = await Promise.all((pending ?? []).map((p: any) =>
+    syncPayment(db, p.provider_id, cfg).catch(() => "erro")));
   console.log("verificacao epay", results.length, results.join(","));
   return json({ checked: results.length });
 });
