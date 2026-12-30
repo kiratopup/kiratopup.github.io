@@ -1,0 +1,1 @@
+Ficheiro de teste para confirmar a permissao de commit. Pode ser apagado.
