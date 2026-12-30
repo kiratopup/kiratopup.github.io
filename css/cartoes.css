@@ -1,0 +1,26 @@
+/* Cartões de jogos da página inicial (carregar DEPOIS de style.css) */
+html body #games#games.rows .fil-track { gap:14px; padding:4px 0 10px; scroll-snap-type:x proximity; }
+html body #games#games.rows .fil-track .pc { flex:0 0 clamp(132px,38vw,184px); aspect-ratio:auto; align-self:stretch; }
+html body #games#games.grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; }
+@media(min-width:600px) { html body #games#games.grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(min-width:900px) { html body #games#games.grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+html body #games#games .pc {
+  display:flex; flex-direction:column; justify-content:flex-start; min-width:0; padding:0;
+  background:none; border:0; border-radius:14px; box-shadow:none; overflow:visible; text-align:left; transform:none;
+}
+html body #games#games .pc .im {
+  position:relative; flex:none; width:100%; height:0!important; padding:0 0 133.333%!important;
+  border-radius:14px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--color-border);
+}
+html body #games#games .pc .im img { transition:transform .25s ease; }
+html body #games#games .pc .bd { position:static; display:flex; flex-direction:column; justify-content:flex-start; flex:none; gap:3px; padding:9px 2px 0; background:none; }
+html body #games#games .pc h3 {
+  margin:0; font-size:14px; line-height:1.3; font-weight:700; color:var(--t); text-shadow:none;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+html body #games#games .pc small:not(:empty) {
+  display:block; position:static; margin:0; padding:0; background:none; border:0;
+  font-size:12px; font-weight:500; text-transform:none; letter-spacing:0; color:var(--m)!important;
+}
+html body #games#games .pc .go { margin:2px 0 0; padding:0; border:0; font-size:12px; font-weight:700; }
+@media(hover:hover) and (pointer:fine) { html body #games#games .pc:hover .im img { transform:scale(1.04); } }
