@@ -143,15 +143,6 @@ html body #games#games .pc small { display:none; }
 html body #games#games .pc .go { margin:2px 0 0; padding:0; border:0; font-size:12px; font-weight:500; color:var(--m); }
 @media(hover:hover) and (pointer:fine) { html body #games#games .pc:hover .im img { transform:scale(1.04); } }
 
-/* ===== Organização: categorias em grelha, sem deslizar para o lado ===== */
-html body #games#games.rows .fil-track { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; overflow:visible; scroll-snap-type:none; padding-block:4px 10px; }
-html body #games#games.rows .fil-track .pc { width:100%; }
-html body #games#games.rows .fil-nav { display:none; }
-/* só corta a lista quando há "Ver todos" para mostrar o resto */
-html body:has(#cats button[data-cat="all"].on) #games#games.rows .fil:has(.fil-all) .pc:nth-child(n+5) { display:none; }
-html body:has(#cats button.on:not([data-cat="all"])) #games#games.rows .fil-all { display:none; }
-@media(min-width:600px) { html body #games#games.rows .fil-track { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media(min-width:900px) {
-  html body #games#games.rows .fil-track { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  html body:has(#cats button[data-cat="all"].on) #games#games.rows .fil:has(.fil-all) .pc:nth-child(5) { display:flex; }
-}
+/* Tamanho dos cartões: 2 inteiros + ponta do 3.º no telemóvel; preços alinhados */
+html body #games#games.rows .fil-track .pc { flex:0 0 calc((100% - 28px) / 2.2); max-width:184px; }
+html body #games#games .pc h3 { min-height:2.6em; }
