@@ -32,3 +32,6 @@ if(alvo)new MutationObserver(agendar).observe(alvo,{childList:true,subtree:true}
 document.addEventListener('DOMContentLoaded',agendar);
 agendar();
 })();
+
+/* Só aparência: tamanho dos cartões dos jogos (o style.css é grande demais para editar daqui) */
+(function(){var s=document.createElement('style');s.textContent='html body #games#games.rows .fil-track .pc{flex:0 0 calc((100% - 28px) / 2.2);max-width:184px}html body #games#games .pc h3{min-height:2.6em}';document.head.appendChild(s);})();
