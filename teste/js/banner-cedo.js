@@ -19,3 +19,6 @@ return Array.isArray(d)?d:null;})
 .catch(function(){return null;});
 }catch(e){}
 })();
+
+/* Só aparência: tira a imagem antiga do Free Fire que aparecia antes dos banners */
+(function(){var s=document.createElement('style');s.textContent='html body .w .hero-track .hero-slide.ph{background:#17171A}html body .hero-slide.ph .hc{visibility:hidden}';document.head.appendChild(s);})();
