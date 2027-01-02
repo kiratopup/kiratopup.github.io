@@ -38,7 +38,10 @@ var base=WHATSAPP_NUMBER?('https://wa.me/'+String(WHATSAPP_NUMBER).replace(/\D/g
 return base+'?text='+encodeURIComponent(msg);
 }
 function loadOrders(){try{return JSON.parse(localStorage.getItem(STORE_ORDERS)||'[]');}catch(e){return [];}}
-function saveOrders(a){localStorage.setItem(STORE_ORDERS,JSON.stringify(a));}
+function saveOrders(a){
+try{localStorage.setItem(STORE_ORDERS,JSON.stringify(a));return true;}
+catch(e){console.warn('Histórico local:',e);return false;}
+}
 function packLabel(g,p){
 if(p.label)return p.label;
 if(g.cat==='passes')return 'Passe';
@@ -249,6 +252,7 @@ var shNext=$('#sh-next'),shBack=$('#sh-back'),shPay=$('#sh-pay');
 var sumPack=$('#sum-pack'),sumId=$('#sum-id'),sumTotal=$('#sum-total');
 var pgDots=$$('#sh-pg i');
 var state={game:null,pack:null,playerId:'',zoneId:'',pay:null,step:1};
+var shReturnFocus=null;
 function ffIdOk(v){return /^[0-9]{8,12}$/.test(v)&&!/^([0-9])\1+$/.test(v)&&'01234567890123456789'.indexOf(v)<0&&'98765432109876543210'.indexOf(v)<0;}
 function idOk(){if(state.game&&/^ff(-ass|-pass)?$/.test(state.game.id))return ffIdOk(state.playerId);if(state.game&&state.game.riot)return /^[^#\s][^#]{1,15}#[A-Za-z0-9]{3,5}$/.test(state.playerId);return state.playerId.length>=(state.game&&state.game.card?9:5)&&(!state.game||!state.game.zone||state.zoneId.length>=3);}
 function rotuloContinuar(){return state.pack?'Continuar, '+fmtMZN(state.pack.p):'Continuar';}
@@ -330,6 +334,7 @@ function openSheet(gameId,preselect){
 limparPagamento();
 var g=GAMES.filter(function(x){return x.id===gameId;})[0];
 if(!g||!sh||g.soon)return;
+shReturnFocus=document.activeElement;
 shTitle.textContent=g.name;
 shSub.textContent=g.packs.length+' pacotes disponíveis'+(/^ff(-|$)/.test(g.id)?' · Região MENA':'');
 if(shImg){
@@ -351,6 +356,7 @@ shNext.textContent=rotuloContinuar();
 }
 sh.classList.add('on');
 document.body.style.overflow='hidden';
+if(shClose)shClose.focus();
 }
 function closeSheet(){
 if(!sh)return;
@@ -358,6 +364,9 @@ if($('#sh-pagar').firstChild&&window.KiraPay)KiraPay.fechar();
 limparPagamento();
 sh.classList.remove('on');
 document.body.style.overflow='';
+var target=shReturnFocus;
+shReturnFocus=null;
+if(target&&document.contains(target))target.focus();
 }
 if(gamesEl){
 gamesEl.addEventListener('click',function(e){
@@ -368,6 +377,17 @@ openSheet(b.getAttribute('data-id'));
 var shClose=$('#sh-close');
 if(shClose)shClose.addEventListener('click',closeSheet);
 if(sh)sh.addEventListener('click',function(e){if(e.target===sh)closeSheet();});
+document.addEventListener('keydown',function(e){
+if(!sh||!sh.classList.contains('on'))return;
+if(e.key==='Escape'){e.preventDefault();closeSheet();return;}
+if(e.key!=='Tab')return;
+var focusable=$$('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])',sh)
+.filter(function(el){return !el.closest('[hidden]')&&el.getClientRects().length>0;});
+if(!focusable.length){e.preventDefault();if(shClose)shClose.focus();return;}
+var first=focusable[0],last=focusable[focusable.length-1];
+if(e.shiftKey&&(document.activeElement===first||!sh.contains(document.activeElement))){e.preventDefault();last.focus();}
+else if(!e.shiftKey&&(document.activeElement===last||!sh.contains(document.activeElement))){e.preventDefault();first.focus();}
+});
 if(shPacks){
 shPacks.addEventListener('click',function(e){
 var b=e.target.closest('.po');if(!b)return;
@@ -412,6 +432,7 @@ if(!state.pack)return;
 showStep(2);
 shBack.hidden=false;
 shNext.disabled=!idOk();
+shId.focus();
 } else if(state.step===2){
 if(!idOk())return;
 showStep(3);
@@ -421,6 +442,8 @@ sumId.textContent=state.playerId+(state.zoneId?' ('+state.zoneId+')':'');
 sumTotal.textContent=fmtMZN(state.pack.p);
 shNext.textContent=window.KiraPay&&KiraPay.on?'Confirmar e pagar':'Confirmar e abrir WhatsApp';
 shNext.disabled=true;
+var paymentChoice=shPay.querySelector('.po');
+if(paymentChoice)paymentChoice.focus();
 } else {
 if(!state.pay)return;
 if(window.KiraPay&&KiraPay.on){
@@ -480,7 +503,7 @@ if(window.turnstile)window.turnstile.reset();
 shBack.disabled=false;
 var arr=loadOrders();
 arr.unshift(order);
-saveOrders(arr);
+if(!saveOrders(arr))alert('O pedido '+order.code+' foi registado, mas não foi possível guardar o histórico neste dispositivo. Não repitas o pedido; continua pelo pagamento ou WhatsApp.');
 if(window.KiraPay&&KiraPay.on&&order.token){pagarNaFolha(order);}
 else{closeSheet();renderOrders();showView('pedidos');window.location.href=waLink(order);}
 },function(e){
@@ -498,10 +521,13 @@ showStep(1);
 shBack.hidden=true;
 shNext.textContent=rotuloContinuar();
 shNext.disabled=!state.pack;
+var selectedPack=shPacks.querySelector('.po.sel');
+if(selectedPack)selectedPack.focus();
 } else if(state.step===3){
 showStep(2);
 shNext.textContent='Continuar';
 shNext.disabled=!idOk();
+shId.focus();
 }
 });
 }
@@ -655,7 +681,7 @@ var calmo=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: redu
 var n=0,timer=null,pausa=false,raf=0;
 function lista(){return track.querySelectorAll('.hero-slide');}
 function ir(i){var l=lista();if(!l.length)return;i=(i+l.length)%l.length;n=i;track.scrollTo({left:l[i].offsetLeft,behavior:calmo?'auto':'smooth'});}
-function auto(){clearInterval(timer);return;if(calmo||pausa||lista().length<2)return;timer=setInterval(function(){if(!document.hidden&&!pausa)ir(n+1);},5000);}
+function auto(){clearInterval(timer);if(calmo||pausa||lista().length<2)return;timer=setInterval(function(){if(!document.hidden&&!pausa)ir(n+1);},5000);}
 function parar(){pausa=true;clearInterval(timer);}
 function seguir(){pausa=false;auto();}
 track.addEventListener('scroll',function(){

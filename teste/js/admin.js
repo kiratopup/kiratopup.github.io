@@ -2,6 +2,14 @@
 (function () {
   var SUPABASE_URL = "https://tgvyfodlmjheblzkeczx.supabase.co";
   var SUPABASE_KEY = "sb_publishable_pRwONHqgNXRA18Ex_uk8bA_lsFjKb_S";
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    var loginBox = document.getElementById('login-box');
+    var loginMessage = document.getElementById('login-msg');
+    if (loginBox) loginBox.hidden = false;
+    if (loginMessage) loginMessage.textContent = 'Não foi possível carregar o serviço de autenticação. Verifica a ligação e atualiza a página.';
+    console.error('Supabase SDK failed to load; admin sign-in is unavailable.');
+    return;
+  }
   // Sessão só dura enquanto a aba estiver aberta: ao fechar o navegador, é preciso entrar outra vez
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }

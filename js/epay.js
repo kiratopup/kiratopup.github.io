@@ -23,11 +23,21 @@ return Promise.resolve({status:fim&&!simFalha?'pago':'pendente',payment:fim?(sim
 
 function el(tag,css,texto){var e=document.createElement(tag);if(css)e.style.cssText=css;if(texto)e.textContent=texto;return e;}
 var aberto=null;
-function fechar(){if(!aberto)return;var c=aberto.code;clearTimeout(aberto.timer);aberto.fundo.remove();aberto=null;document.dispatchEvent(new CustomEvent('kirapay-fechou',{detail:{code:c}}));}
+function fechar(){
+if(!aberto)return;
+var c=aberto.code,target=aberto.returnFocus;
+clearTimeout(aberto.timer);
+if(aberto.keyHandler)document.removeEventListener('keydown',aberto.keyHandler);
+aberto.fundo.remove();
+aberto=null;
+document.dispatchEvent(new CustomEvent('kirapay-fechou',{detail:{code:c}}));
+if(target&&document.contains(target))target.focus();
+}
 
 // opts {dentro, numero}: paga dentro do passo 3, sem segunda janela
 function abrir(order,waUrl,opts){
 fechar();
+var returnFocus=document.activeElement;
 var fundo=el('div','position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center');
 var caixa=el('div','background:var(--bg2);color:var(--t);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))');
 caixa.setAttribute('role','dialog');caixa.setAttribute('aria-label','Pagar pedido');
@@ -60,7 +70,21 @@ fundo=caixa;caixa.style.cssText='margin-top:12px';caixa.removeAttribute('role');
 opts.dentro.appendChild(caixa);
 }else{fundo.appendChild(caixa);document.body.appendChild(fundo);}
 pintar();
-var eu=aberto={fundo:fundo,timer:null,code:order.code,metodo:function(m){metodo=m;aviso.textContent='';pintar();}};
+var eu=aberto={fundo:fundo,timer:null,code:order.code,returnFocus:returnFocus,keyHandler:null,metodo:function(m){metodo=m;aviso.textContent='';pintar();}};
+if(!opts){
+eu.keyHandler=function(e){
+if(e.key==='Escape'){e.preventDefault();fechar();return;}
+if(e.key!=='Tab')return;
+var itens=Array.prototype.slice.call(caixa.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]'))
+.filter(function(x){return !x.hidden&&x.getClientRects().length>0;});
+if(!itens.length){e.preventDefault();num.focus();return;}
+var primeiro=itens[0],ultimo=itens[itens.length-1];
+if(e.shiftKey&&(document.activeElement===primeiro||!caixa.contains(document.activeElement))){e.preventDefault();ultimo.focus();}
+else if(!e.shiftKey&&(document.activeElement===ultimo||!caixa.contains(document.activeElement))){e.preventDefault();primeiro.focus();}
+};
+document.addEventListener('keydown',eu.keyHandler);
+setTimeout(function(){if(aberto===eu)num.focus();},0);
+}
 
 function soltar(texto){if(opts){opts.ocupado(false);}else linha.style.display='flex';aviso.textContent=texto;pagar.disabled=false;pagar.textContent='Tentar outra vez';}
 function esperar(fim){
