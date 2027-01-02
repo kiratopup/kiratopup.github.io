@@ -314,8 +314,8 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
       </div>
       <p class="grp" style="margin-top:16px">Método de pagamento</p>
       <div class="pm" id="sh-pay">
-        <button class="po" data-pay="mpesa"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>M-Pesa</span></button>
-        <button class="po" data-pay="emola"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>e-Mola</span></button>
+        <button class="po" data-pay="mpesa" aria-pressed="false"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>M-Pesa</span></button>
+        <button class="po" data-pay="emola" aria-pressed="false"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>e-Mola</span></button>
       </div>
       <input class="f" id="sh-num" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Número que vai pagar" hidden>
       <p id="sh-numerro" role="alert" hidden></p>
@@ -335,8 +335,10 @@ return Promise.resolve(new Response(JSON.stringify({error:t,message:t,code:'TEST
 
 <!-- SCRIPTS: site (dados, pagamento, app, megas) -->
 <script src="js/games-data.js?v=1"></script>
-<script src="js/epay.js?v=4"></script>
-<script src="js/app.js?v=24"></script>
+<script src="js/epay.js?v=5"></script>
+<script src="js/kira-storage.js?v=1"></script>
+<script src="js/checkout-validation.js?v=1"></script>
+<script src="js/app.js?v=25"></script>
 <script src="js/megas-dados.js?v=1"></script>
 <script src="js/megas.js?v=1"></script>
 <!-- SCRIPTS: externos (Turnstile, Supabase) -->

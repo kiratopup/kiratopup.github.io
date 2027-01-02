@@ -24,6 +24,8 @@ repository.
 │   ├── games-data.js          Local product metadata and fallback catalog
 │   ├── epay.js                Optional ePay client flow
 │   ├── banner-cedo.js         Early banner request and image prioritization
+│   ├── kira-storage.js        Safe JSON storage with memory fallback
+│   ├── checkout-validation.js Shared checkout and phone validation
 │   ├── megas-dados.js         Static mobile-package catalog
 │   ├── megas.js               Mobile-package selection and WhatsApp handoff
 │   ├── motion.js              Image loading and checkout-sheet gestures
@@ -198,8 +200,9 @@ the screen merely to make the view reachable.
 
 There are no backend or browser end-to-end tests in this repository. The
 dependency-free Node test suite checks local asset references, catalog
-integrity, and mobile-payment number validation. JavaScript syntax is checked
-separately.
+integrity, mobile-payment and game-ID validation, unavailable/corrupt local
+storage, script wiring, and initial order status. JavaScript syntax is checked
+separately. The suite does not replace browser end-to-end or backend testing.
 
 The stated target of 1,000 orders per minute has not been measured or
 validated. The frontend currently performs catalog reads on page load,

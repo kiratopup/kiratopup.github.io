@@ -87,21 +87,24 @@ test('unverified Megas catalog stays out of customer navigation', () => {
 });
 
 test('customer scripts keep their global dependencies in load order', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const scripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
   const requiredOrder = [
     'js/games-data.js',
     'js/epay.js',
+    'js/kira-storage.js',
+    'js/checkout-validation.js',
     'js/app.js',
     'js/megas-dados.js',
     'js/megas.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js',
     'js/supabase-init.js',
   ];
-  const positions = requiredOrder.map((name) => scripts.findIndex((src) => src.startsWith(name)));
-
-  assert.ok(positions.every((position) => position >= 0), 'all required scripts should be loaded');
-  assert.deepEqual(positions, positions.slice().sort((a, b) => a - b), 'scripts should retain dependency order');
+  for (const page of ['index.html', 'teste/index.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const scripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
+    const positions = requiredOrder.map((name) => scripts.findIndex((src) => src.startsWith(name)));
+    assert.ok(positions.every((position) => position >= 0), `${page} should load all required scripts`);
+    assert.deepEqual(positions, positions.slice().sort((a, b) => a - b), `${page} should retain dependency order`);
+  }
 });
 
 test('M-Pesa and e-Mola phone validation accepts only their supported prefixes', () => {
@@ -136,5 +139,92 @@ test('admin shows an explicit sign-in error when its Supabase client is unavaila
     vm.runInNewContext(fs.readFileSync(path.join(root, script), 'utf8'), context);
     assert.equal(loginBox.hidden, false, `${script} should show the login panel`);
     assert.match(loginMessage.textContent, /autenticação/, `${script} should explain the failure`);
+  }
+});
+
+test('checkout validation handles M-Pesa, e-Mola, Free Fire, Riot, and generic game IDs', () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'js/checkout-validation.js'), 'utf8'), context);
+  const validation = context.window.KiraValidation;
+
+  assert.equal(validation.initialPendingStatus, 1);
+  assert.equal(validation.phoneOk('mpesa', '84 123 4567'), true);
+  assert.equal(validation.phoneOk('mpesa', '+258851234567'), true);
+  assert.equal(validation.phoneOk('emola', '861234567'), true);
+  assert.equal(validation.phoneOk('emola', '841234567'), false);
+  assert.equal(validation.phoneOk('mpesa', '861234567'), false);
+  assert.equal(validation.ffIdOk('482173965'), true);
+  assert.equal(validation.ffIdOk('111111111'), false);
+  assert.equal(validation.ffIdOk('1234567890123'), false);
+  assert.equal(validation.idOk({ id: 'valorant', riot: true }, 'Kira#1234', ''), true);
+  assert.equal(validation.idOk({ id: 'valorant', riot: true }, 'Kira 1234', ''), false);
+  assert.equal(validation.idOk({ id: 'mlbb', zone: true }, '123456789', '1234'), true);
+  assert.equal(validation.idOk({ id: 'mlbb', zone: true }, '123456789', ''), false);
+  assert.equal(validation.idOk({ id: 'steam', card: true }, '841234567'), true);
+});
+
+test('safe storage covers unavailable and corrupt browser storage', () => {
+  const unavailable = {
+    window: Object.defineProperty({}, 'localStorage', {
+      get() { throw new Error('storage unavailable'); }
+    }),
+  };
+  unavailable.console = { error() {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'js/kira-storage.js'), 'utf8'), unavailable);
+  assert.equal(unavailable.window.KiraStorage.write('kira_orders_v1', [{ code: 'KT-1' }]), false);
+  assert.deepEqual(unavailable.window.KiraStorage.getArray('kira_orders_v1'), [{ code: 'KT-1' }]);
+  assert.equal(unavailable.window.KiraStorage.write('kira_theme_v1', 'dark'), false);
+
+  const corruptStore = { data: new Map([['kira_orders_v1', '{bad-json']]) };
+  corruptStore.window = {
+    localStorage: {
+      getItem(key) { return corruptStore.data.has(key) ? corruptStore.data.get(key) : null; },
+      setItem(key, value) { corruptStore.data.set(key, value); },
+      removeItem(key) { corruptStore.data.delete(key); },
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'js/kira-storage.js'), 'utf8'), corruptStore);
+  const corruptOrders = corruptStore.window.KiraStorage.getArray('kira_orders_v1');
+  assert.equal(Array.isArray(corruptOrders), true);
+  assert.equal(corruptOrders.length, 0);
+});
+
+test('safe storage preserves newer memory values until they can be persisted', () => {
+  const state = {
+    available: false,
+    data: new Map([['kira_theme_v1', JSON.stringify('light')]]),
+  };
+  const context = {
+    window: {
+      get localStorage() {
+        if (!state.available) throw new Error('storage unavailable');
+        return {
+          getItem(key) { return state.data.has(key) ? state.data.get(key) : null; },
+          setItem(key, value) { state.data.set(key, value); },
+          removeItem(key) { state.data.delete(key); },
+        };
+      },
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'js/kira-storage.js'), 'utf8'), context);
+  assert.equal(context.window.KiraStorage.write('kira_theme_v1', 'dark'), false);
+  state.available = true;
+  assert.equal(context.window.KiraStorage.read('kira_theme_v1', 'light'), 'dark');
+  assert.equal(context.window.KiraStorage.write('kira_theme_v1', 'dark'), true);
+  assert.equal(context.window.KiraStorage.read('kira_theme_v1', 'light'), 'dark');
+});
+
+test('checkout markup and checkout state use accessible payment controls', () => {
+  for (const page of ['index.html', 'teste/index.html']) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /id="sh" role="dialog" aria-modal="true"/);
+    assert.match(html, /data-pay="mpesa" aria-pressed="false"/);
+    assert.match(html, /data-pay="emola" aria-pressed="false"/);
+  }
+
+  for (const script of ['js/app.js', 'teste/js/app.js']) {
+    const code = fs.readFileSync(path.join(root, script), 'utf8');
+    assert.match(code, /status:window\.KiraValidation\?KiraValidation\.initialPendingStatus:1/);
+    assert.match(code, /aria-pressed/, `${script} should update selected package/payment state`);
   }
 });

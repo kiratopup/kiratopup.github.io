@@ -4,8 +4,8 @@
 var URL_PAY='https://tgvyfodlmjheblzkeczx.supabase.co/functions/v1/epay-pay';
 var SIM=/\/teste\//.test(location.pathname);
 var KiraPay=window.KiraPay={on:SIM,abrir:abrir,fechar:fechar,metodo:function(m){if(aberto)aberto.metodo(m);},numeroOk:numeroOk,limpo:limpo};
-function limpo(v){return String(v).replace(/\s/g,'').replace(/^\+?258/,'');}
-function numeroOk(m,v){return (m==='mpesa'?/^8[45]\d{7}$/:/^8[67]\d{7}$/).test(limpo(v));}
+function limpo(v){return window.KiraValidation?KiraValidation.normalizePhone(v):String(v).replace(/\s/g,'').replace(/^\+?258/,'');}
+function numeroOk(m,v){return window.KiraValidation?KiraValidation.phoneOk(m,v):(m==='mpesa'?/^8[45]\d{7}$/:/^8[67]\d{7}$/).test(limpo(v));}
 
 function pedir(dados){
 if(SIM)return simular(dados);
@@ -41,6 +41,7 @@ var returnFocus=document.activeElement;
 var fundo=el('div','position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center');
 var caixa=el('div','background:var(--bg2);color:var(--t);width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))');
 caixa.setAttribute('role','dialog');caixa.setAttribute('aria-label','Pagar pedido');
+caixa.setAttribute('aria-modal','true');
 var titulo=el('p','margin:0 0 4px;font-size:18px;font-weight:800');
 var sub=el('p','margin:0 0 12px;font-size:13px;color:var(--m)',(SIM?'TESTE, sem dinheiro. ':'')+'Pedido '+order.code);
 var metodo=order.pay==='mpesa'?'mpesa':'emola';
@@ -66,7 +67,7 @@ acoes.appendChild(sair);
 if(waUrl){var wa=el('a','flex:1;text-align:center','Pagar pelo WhatsApp');wa.className='btn g';wa.href=waUrl;wa.target='_blank';wa.rel='noopener';acoes.appendChild(wa);}
 [titulo,sub,linha,num,aviso,pagar,acoes].forEach(function(x){caixa.appendChild(x);});
 if(opts){
-fundo=caixa;caixa.style.cssText='margin-top:12px';caixa.removeAttribute('role');titulo.hidden=true;
+fundo=caixa;caixa.style.cssText='margin-top:12px';caixa.removeAttribute('role');caixa.removeAttribute('aria-modal');titulo.hidden=true;
 opts.dentro.appendChild(caixa);
 }else{fundo.appendChild(caixa);document.body.appendChild(fundo);}
 pintar();
